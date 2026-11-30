@@ -103,6 +103,13 @@ export function PracticeCard({ module, practice, status, focused }: Props) {
               <p>{tx(practice.why)}</p>
             </section>
 
+            {practice.scenario && (
+              <section className="scenario">
+                <h4 className="label">{t('practice.scenario')}</h4>
+                <p>{tx(practice.scenario)}</p>
+              </section>
+            )}
+
             {practice.diagram && <Diagram spec={practice.diagram} compact />}
 
             <section>

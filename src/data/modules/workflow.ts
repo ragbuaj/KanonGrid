@@ -67,6 +67,13 @@ function assertTransition(from: OrderStatus, to: OrderStatus) {
 }
 // UPDATE orders SET status = 'paid' WHERE id = $1 AND status = 'created'`,
       },
+      scenario: {
+        id: 'Webhook "pembayaran berhasil" dari payment gateway tiba terlambat, setelah pesanan dibatalkan otomatis karena timeout. Kode langsung mengubah status ke "dibayar", gudang mengirim barang, dan stoknya ternyata sudah dijual ke pembeli lain.',
+        en: 'A "payment succeeded" webhook arrived late, after the order had auto-cancelled on timeout. The code set the status straight to "paid", the warehouse shipped it, and the stock had already been sold to someone else.',
+      },
+      references: [
+        { label: 'Stately — State machines and statecharts', url: 'https://stately.ai/docs/state-machines-and-statecharts' },
+      ],
       tags: ['state machine', 'status', 'transitions', 'invariants'],
     },
     {
@@ -93,6 +100,13 @@ function assertTransition(from: OrderStatus, to: OrderStatus) {
           'For human approval steps, define escalation when nobody responds.',
         ],
       },
+      scenario: {
+        id: 'Sebuah toko online menahan stok untuk pesanan yang menunggu transfer bank. Tanpa batas waktu, ratusan pesanan yang tidak pernah dibayar menahan stok berminggu-minggu, sehingga produk terlihat habis padahal barangnya ada di gudang.',
+        en: 'An online store reserved stock for orders awaiting bank transfer. With no deadline, hundreds of unpaid orders held stock for weeks, so products showed as sold out while the goods sat in the warehouse.',
+      },
+      references: [
+        { label: 'Temporal — Durable timers (TypeScript)', url: 'https://docs.temporal.io/develop/typescript/timers' },
+      ],
       tags: ['timeout', 'deadline', 'reminder', 'approval'],
     },
     {
@@ -117,6 +131,14 @@ function assertTransition(from: OrderStatus, to: OrderStatus) {
           'In Temporal, workflow code must be deterministic; external calls (APIs, databases) belong in activities.',
         ],
       },
+      scenario: {
+        id: 'Langkah "tagih kartu" timeout setelah 30 detik, padahal tagihan sebenarnya sudah berhasil di sisi payment gateway. Workflow mengulang langkah itu dan pelanggan ditagih dua kali. Dengan idempotency key, request kedua mengembalikan hasil tagihan yang pertama.',
+        en: 'A "charge card" step timed out at 30 seconds although the charge had already succeeded at the gateway. The workflow retried and the customer was charged twice. With an idempotency key, the second request returns the first charge\'s result.',
+      },
+      references: [
+        { label: 'Stripe — Idempotent requests', url: 'https://docs.stripe.com/api/idempotent_requests' },
+        { label: 'Temporal — Workflow definition (deterministic constraints)', url: 'https://docs.temporal.io/workflow-definition' },
+      ],
       tags: ['idempotency', 'retry', 'temporal', 'activities'],
     },
     {
@@ -135,6 +157,14 @@ function assertTransition(from: OrderStatus, to: OrderStatus) {
         id: ['Simpan posisi langkah saat ini di storage yang tahan restart.', 'Sediakan tampilan untuk melihat proses yang macet dan menjalankannya ulang.'],
         en: ['Store the current step in durable storage.', 'Provide a view to find stuck processes and resume them.'],
       },
+      scenario: {
+        id: 'Email pengingat "trial berakhir 3 hari lagi" dijadwalkan dengan setTimeout di server. Setiap deploy membuat semua jadwal itu hilang, sehingga sebagian besar user tidak pernah menerima pengingat dan langsung kehilangan akses.',
+        en: 'A "trial ends in 3 days" reminder was scheduled with setTimeout on the server. Every deploy wiped those timers, so most users never got the reminder and simply lost access.',
+      },
+      references: [
+        { label: 'Temporal — Understanding Temporal', url: 'https://docs.temporal.io/evaluate/understanding-temporal' },
+        { label: 'AWS — What is Step Functions?', url: 'https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html' },
+      ],
       tags: ['durable execution', 'temporal', 'step functions', 'long-running'],
     },
     {
@@ -153,6 +183,13 @@ function assertTransition(from: OrderStatus, to: OrderStatus) {
         id: ['Tulis riwayat di transaksi yang sama dengan perubahan status.', 'Tampilkan timeline ini di halaman admin.'],
         en: ['Write history in the same transaction as the status change.', 'Show this timeline in the admin panel.'],
       },
+      scenario: {
+        id: 'Pelanggan komplain pesanannya dibatalkan tanpa alasan. Dengan riwayat transisi, tim support langsung melihat: "dibatalkan oleh sistem, alasan: pembayaran tidak diterima dalam 24 jam", lalu bisa menjelaskan dan menawarkan pemesanan ulang.',
+        en: 'A customer complained their order was cancelled for no reason. With transition history, support immediately saw "cancelled by system, reason: no payment within 24 hours", explained it, and offered to reorder.',
+      },
+      references: [
+        { label: 'Martin Fowler — Event Sourcing', url: 'https://martinfowler.com/eaaDev/EventSourcing.html' },
+      ],
       tags: ['history', 'timeline', 'support', 'audit'],
     },
     {
@@ -171,6 +208,13 @@ function assertTransition(from: OrderStatus, to: OrderStatus) {
         id: ['Simpan versi definisi di setiap instance proses.', 'Hapus kode versi lama setelah semua instance-nya selesai.'],
         en: ['Store the definition version on every process instance.', 'Remove old version code once all its instances finish.'],
       },
+      scenario: {
+        id: 'Tim menambahkan langkah "verifikasi KYC" di tengah proses onboarding lalu deploy. Sebanyak 2.000 onboarding yang sedang berjalan mencoba melanjutkan dari langkah yang urutannya sudah bergeser, dan semuanya macet dengan error.',
+        en: 'The team inserted a "KYC verification" step mid-onboarding and deployed. About 2,000 in-flight onboardings tried to resume from steps whose order had shifted, and all got stuck with errors.',
+      },
+      references: [
+        { label: 'Temporal — Versioning (TypeScript)', url: 'https://docs.temporal.io/develop/typescript/versioning' },
+      ],
       tags: ['versioning', 'migration', 'long-running', 'deploy'],
     },
   ],

@@ -41,6 +41,14 @@ export const mediaProcessing: Module = {
         id: ['Simpan status per file: uploaded, processing, ready, failed.', 'Job pemrosesan harus aman diulang: nama file hasil ditentukan dari ID file asli.'],
         en: ['Track status per file: uploaded, processing, ready, failed.', 'Processing jobs must be retry-safe: output names derive from the original file ID.'],
       },
+      scenario: {
+        id: 'Upload video 200 MB diproses langsung di request API. Proses transcode makan waktu 90 detik, request timeout di 60 detik, dan user mengunggah ulang berkali-kali, sehingga server penuh dengan proses transcode yang sama.',
+        en: 'A 200 MB video upload was processed inside the API request. Transcoding took 90 seconds, the request timed out at 60, and users re-uploaded repeatedly, flooding servers with duplicate transcodes.',
+      },
+      references: [
+        { label: 'Azure Architecture Center — Asynchronous Request-Reply pattern', url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/async-request-reply' },
+        { label: 'Azure Architecture Center — Queue-Based Load Leveling', url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling' },
+      ],
       tags: ['async', 'queue', 'workers', 'status'],
     },
     {
@@ -67,6 +75,14 @@ export const mediaProcessing: Module = {
           'Scan documents and archives with antivirus before others can download them.',
         ],
       },
+      scenario: {
+        id: 'Foto rumah yang diunggah ke marketplace properti masih menyimpan koordinat GPS di EXIF, sehingga alamat persis penjual bisa dilihat siapa saja. Di kasus lain, satu file PNG kurang dari 1 MB yang mengaku berukuran 60.000 × 60.000 piksel membuat worker kehabisan memori. Pillow, misalnya, secara default memberi peringatan untuk gambar di atas sekitar 89 juta piksel.',
+        en: 'House photos uploaded to a property marketplace still had GPS coordinates in EXIF, exposing sellers\' exact addresses. In another case, a PNG under 1 MB declaring 60,000 × 60,000 pixels crashed a worker out of memory. Pillow, for example, warns by default on images above about 89 million pixels.',
+      },
+      references: [
+        { label: 'OWASP File Upload Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html' },
+        { label: 'Pillow — Image.open and decompression bomb protection', url: 'https://pillow.readthedocs.io/en/stable/reference/Image.html' },
+      ],
       tags: ['validation', 'magic bytes', 'exif', 'decompression bomb'],
     },
     {
@@ -91,6 +107,14 @@ export const mediaProcessing: Module = {
           "Workers don't get access to the main database or secrets they don't need.",
         ],
       },
+      scenario: {
+        id: 'Pada 2016, celah ImageTragick (CVE-2016-3714) memungkinkan file gambar yang direkayasa menjalankan perintah di server yang memprosesnya dengan ImageMagick. Layanan yang menjalankan ImageMagick dengan policy ketat di worker terisolasi jauh lebih terlindungi.',
+        en: 'In 2016, ImageTragick (CVE-2016-3714) let crafted image files execute commands on servers processing them with ImageMagick. Services running ImageMagick with a strict policy in isolated workers were far better protected.',
+      },
+      references: [
+        { label: 'ImageTragick', url: 'https://imagetragick.com/' },
+        { label: 'ImageMagick — Security policy', url: 'https://imagemagick.org/script/security-policy.php' },
+      ],
       tags: ['sandbox', 'imagemagick', 'ffmpeg', 'least privilege'],
     },
     {
@@ -109,6 +133,13 @@ export const mediaProcessing: Module = {
         id: ['Batasi ukuran ke daftar tetap, misalnya 320, 640, 1280, dan 1920 piksel.', 'Pakai srcset dan sizes di HTML supaya browser memilih ukuran yang pas.'],
         en: ['Limit sizes to a fixed list, e.g. 320, 640, 1280, and 1920 pixels.', 'Use srcset and sizes in HTML so browsers pick the right size.'],
       },
+      scenario: {
+        id: 'Halaman katalog menampilkan 40 foto produk ukuran asli (rata-rata 3 MB) sebagai thumbnail 200 piksel. Halaman jadi 120 MB dan butuh lebih dari satu menit untuk dimuat di jaringan seluler. Dengan varian WebP 400 piksel, totalnya turun di bawah 2 MB.',
+        en: 'A catalog page showed 40 full-size product photos (about 3 MB each) as 200-pixel thumbnails. The page weighed 120 MB and took over a minute on mobile data. With 400-pixel WebP variants, it dropped below 2 MB.',
+      },
+      references: [
+        { label: 'web.dev — Responsive images', url: 'https://web.dev/learn/design/responsive-images' },
+      ],
       tags: ['avif', 'webp', 'srcset', 'image cdn'],
     },
     {
@@ -133,6 +164,14 @@ export const mediaProcessing: Module = {
           'Cap upload duration and size per plan.',
         ],
       },
+      scenario: {
+        id: 'Platform kursus online menyajikan video MP4 1080p asli. Siswa di daerah dengan sinyal 3G terus mengalami buffering dan banyak yang berhenti menonton. Setelah beralih ke HLS dengan beberapa kualitas, video otomatis turun ke 360p dan tetap bisa diputar.',
+        en: 'An online course platform served original 1080p MP4s. Students on 3G kept buffering and many stopped watching. After switching to multi-bitrate HLS, playback automatically dropped to 360p and kept going.',
+      },
+      references: [
+        { label: 'RFC 8216 — HTTP Live Streaming', url: 'https://datatracker.ietf.org/doc/html/rfc8216' },
+        { label: 'Apple — HTTP Live Streaming', url: 'https://developer.apple.com/streaming/' },
+      ],
       tags: ['hls', 'dash', 'transcoding', 'video'],
     },
     {
@@ -157,6 +196,14 @@ export const mediaProcessing: Module = {
           'Move rarely accessed originals to cold storage with lifecycle rules.',
         ],
       },
+      scenario: {
+        id: 'Aplikasi menghapus foto profil asli saat user menghapus akun, tapi lupa menghapus lima varian ukurannya. Selain biaya storage yang terus naik, foto itu masih bisa diakses lewat URL CDN lama, padahal user sudah meminta datanya dihapus.',
+        en: 'An app deleted original profile photos on account deletion but forgot their five size variants. Besides growing storage costs, the photos were still reachable via old CDN URLs after the user asked for deletion.',
+      },
+      references: [
+        { label: 'AWS — Managing the lifecycle of objects (S3)', url: 'https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html' },
+        { label: 'MDN — Cache-Control (immutable)', url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control' },
+      ],
       tags: ['originals', 'immutable urls', 'lifecycle', 'storage cost'],
     },
   ],

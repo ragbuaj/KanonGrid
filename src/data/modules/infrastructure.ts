@@ -49,6 +49,13 @@ export const infrastructure: Module = {
         id: ['Mengubah resource production lewat console tanpa mencatatnya di kode'],
         en: ['Changing production resources in the console without reflecting it in code'],
       },
+      scenario: {
+        id: 'Saat insiden, seorang engineer membuka port database di security group lewat console "sebentar saja" dan lupa menutupnya. Tiga bulan kemudian, port itu ditemukan oleh pemindai otomatis. Kalau perubahan harus lewat PR, port itu terlihat dan dibahas saat review.',
+        en: 'During an incident, an engineer opened a database port in a security group via the console "just for a moment" and forgot to close it. Three months later an automated scanner found it. Had changes required a PR, the open port would have been seen and discussed in review.',
+      },
+      references: [
+        { label: 'HashiCorp — Automate Terraform with CI/CD', url: 'https://developer.hashicorp.com/terraform/tutorials/automation/automate-terraform' },
+      ],
       tags: ['terraform', 'opentofu', 'infrastructure as code', 'gitops'],
     },
     {
@@ -65,16 +72,24 @@ export const infrastructure: Module = {
       },
       how: {
         id: [
-          'Pakai backend seperti S3 (Terraform 1.10+ mendukung lock bawaan lewat use_lockfile), GCS, atau Terraform Cloud.',
+          'Pakai backend seperti S3 (Terraform 1.10+ mendukung lock bawaan lewat use_lockfile; lock lewat DynamoDB sudah deprecated), GCS, atau HCP Terraform.',
           'Pecah state per environment dan per komponen supaya kesalahan di satu tempat tidak merusak semuanya.',
           'Batasi siapa yang bisa membaca bucket state.',
         ],
         en: [
-          'Use a backend like S3 (Terraform 1.10+ supports native locking via use_lockfile), GCS, or Terraform Cloud.',
+          'Use a backend like S3 (Terraform 1.10+ supports native locking via use_lockfile; DynamoDB locking is deprecated), GCS, or HCP Terraform.',
           'Split state per environment and component so one mistake has a smaller blast radius.',
           'Restrict who can read the state bucket.',
         ],
       },
+      scenario: {
+        id: 'Dua engineer menjalankan terraform apply dari laptop masing-masing di waktu yang sama dengan state lokal yang berbeda. Akibatnya, sebuah load balancer terhapus dan dibuat ulang, dan situs down 15 menit. Dengan state remote dan lock, apply kedua akan menunggu atau ditolak.',
+        en: 'Two engineers ran terraform apply from their laptops at the same time with different local state. A load balancer was destroyed and recreated, taking the site down for 15 minutes. With remote state and locking, the second apply would have waited or been refused.',
+      },
+      references: [
+        { label: 'Terraform — S3 backend (state locking)', url: 'https://developer.hashicorp.com/terraform/language/backend/s3' },
+        { label: 'Terraform — Sensitive data in state', url: 'https://developer.hashicorp.com/terraform/language/state/sensitive-data' },
+      ],
       tags: ['terraform state', 'locking', 'blast radius', 'secrets'],
     },
     {
@@ -101,6 +116,13 @@ export const infrastructure: Module = {
           'Monitor OOMKilled events and throttling.',
         ],
       },
+      scenario: {
+        id: 'Sebuah service Java tanpa limit memori pelan-pelan bocor memori dan menghabiskan RAM node, sehingga pod lain di node yang sama ikut dikeluarkan (evicted). Dengan limit memori, hanya pod yang bocor yang di-restart (OOMKilled).',
+        en: 'A Java service with no memory limit slowly leaked and consumed the node\'s RAM, causing other pods on that node to be evicted. With a memory limit, only the leaking pod would have been restarted (OOMKilled).',
+      },
+      references: [
+        { label: 'Kubernetes — Resource Management for Pods and Containers', url: 'https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/' },
+      ],
       tags: ['kubernetes', 'requests', 'limits', 'oomkilled'],
     },
     {
@@ -118,13 +140,21 @@ export const infrastructure: Module = {
       how: {
         id: [
           'Liveness: cek ringan bahwa proses masih merespons, tanpa dependency.',
-          'Readiness: boleh mengecek dependency penting, supaya pod yang belum siap tidak diberi trafik.',
+          'Readiness: boleh mengecek dependency penting supaya pod yang belum siap tidak diberi trafik, tapi ingat: kalau semua pod mengecek dependency yang sama, gangguan dependency membuat semua pod tidak siap sekaligus.',
         ],
         en: [
           'Liveness: a cheap check that the process responds, without dependencies.',
-          "Readiness: may check critical dependencies so pods that aren't ready get no traffic.",
+          "Readiness: may check critical dependencies so pods that aren't ready get no traffic, but if every pod checks the same dependency, an outage there makes all pods unready at once.",
         ],
       },
+      scenario: {
+        id: 'Liveness probe sebuah API mengecek koneksi ke database. Saat database failover selama 30 detik, semua pod gagal liveness dan di-restart bersamaan. Begitu database pulih, semua pod masih sibuk start ulang, sehingga gangguan 30 detik berubah jadi outage 10 menit.',
+        en: 'An API\'s liveness probe checked the database connection. During a 30-second database failover, every pod failed liveness and restarted at once. When the database came back, all pods were still booting, turning a 30-second blip into a 10-minute outage.',
+      },
+      references: [
+        { label: 'Kubernetes — Liveness, Readiness, and Startup Probes', url: 'https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/' },
+        { label: 'Kubernetes — Probes (pod lifecycle)', url: 'https://kubernetes.io/docs/concepts/workloads/pods/probes/' },
+      ],
       tags: ['liveness', 'readiness', 'health check', 'kubernetes'],
     },
     {
@@ -158,6 +188,13 @@ export const infrastructure: Module = {
   setTimeout(() => process.exit(1), 25_000).unref();
 });`,
       },
+      scenario: {
+        id: 'Setiap deploy, monitoring mencatat lonjakan error 502 selama beberapa detik. Penyebabnya, aplikasi langsung mati saat menerima SIGTERM sementara load balancer masih mengirim request ke pod itu. Jeda preStop dan server.close() menghilangkan lonjakan tersebut.',
+        en: 'Every deploy showed a few seconds of 502 spikes. The app exited immediately on SIGTERM while the load balancer still routed requests to the pod. A preStop delay plus server.close() removed the spikes.',
+      },
+      references: [
+        { label: 'Kubernetes — Pod Lifecycle: termination of Pods', url: 'https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/' },
+      ],
       tags: ['sigterm', 'graceful shutdown', 'zero downtime', 'prestop'],
     },
     {
@@ -176,6 +213,13 @@ export const infrastructure: Module = {
         id: ['Bedakan environment hanya lewat variabel (ukuran, jumlah replica), bukan kode yang berbeda.', 'Pertimbangkan environment preview per PR untuk perubahan besar.'],
         en: ['Differ environments only by variables (size, replica count), not different code.', 'Consider per-PR preview environments for big changes.'],
       },
+      scenario: {
+        id: 'Bug zona waktu hanya muncul di production. Ternyata seseorang pernah mengubah timezone server production lewat SSH setahun lalu, dan perubahan itu tidak pernah tercatat di mana pun.',
+        en: 'A timezone bug appeared only in production. It turned out someone had changed the production server timezone over SSH a year earlier, and it was never recorded anywhere.',
+      },
+      references: [
+        { label: 'The Twelve-Factor App — Dev/prod parity', url: 'https://12factor.net/dev-prod-parity' },
+      ],
       tags: ['immutable infrastructure', 'environment parity', 'modules', 'preview environments'],
     },
   ],

@@ -291,6 +291,8 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--border-
 .practice-body p, .practice-body li { font-size: 15px; }
 .label { font-size: 12px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
 .label-danger { color: var(--danger-text); }
+.scenario { background: var(--surface-2); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 10px 12px; }
+.scenario .label { color: var(--text-2); }
 .list-num, .list-avoid, .list-refs { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
 .list-avoid li::marker { color: var(--danger-text); }
 .list-refs a { display: inline-flex; align-items: center; gap: 4px; }

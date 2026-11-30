@@ -53,6 +53,13 @@ SET stock = stock - 1
 WHERE id = $1 AND stock >= 1;
 -- 1 baris berubah = berhasil, 0 baris = stok habis`,
       },
+      scenario: {
+        id: 'Flash sale 100 unit sepatu dibuka pukul 12.00. Kode membaca stok lalu menguranginya di langkah terpisah, sehingga 137 pesanan berhasil dibuat dan 37 pembeli harus dibatalkan sambil menerima permintaan maaf.',
+        en: 'A flash sale for 100 pairs of shoes opened at noon. The code read stock and decremented it in separate steps, so 137 orders succeeded and 37 buyers had to be cancelled with an apology.',
+      },
+      references: [
+        { label: 'PostgreSQL — UPDATE', url: 'https://www.postgresql.org/docs/current/sql-update.html' },
+      ],
       tags: ['race condition', 'atomic', 'inventory', 'flash sale'],
     },
     {
@@ -88,6 +95,14 @@ ALTER TABLE bookings ADD CONSTRAINT no_double_booking
 -- period bertipe tstzrange; dua booking ruangan sama yang waktunya
 -- tumpang tindih akan ditolak database`,
       },
+      scenario: {
+        id: 'Aplikasi booking ruang rapat mengecek "apakah jadwal bentrok?" sebelum menyimpan. Dua orang menekan tombol pesan di detik yang sama, keduanya lolos pengecekan, dan ruangan yang sama terpesan dua kali. Exclusion constraint membuat database menolak booking kedua.',
+        en: 'A meeting room app checked "is there a conflict?" before saving. Two people clicked book in the same second, both passed the check, and the room was double-booked. An exclusion constraint makes the database reject the second booking.',
+      },
+      references: [
+        { label: 'PostgreSQL — Constraints (exclusion constraints)', url: 'https://www.postgresql.org/docs/current/ddl-constraints.html' },
+        { label: 'PostgreSQL — btree_gist', url: 'https://www.postgresql.org/docs/current/btree-gist.html' },
+      ],
       tags: ['unique constraint', 'exclusion constraint', 'double booking', 'postgres'],
     },
     {
@@ -114,6 +129,13 @@ ALTER TABLE bookings ADD CONSTRAINT no_double_booking
           'In APIs, use ETag and If-Match headers (412 on mismatch).',
         ],
       },
+      scenario: {
+        id: 'Admin A mengubah harga produk, sementara admin B yang membuka form sejak 10 menit sebelumnya mengubah deskripsinya. B menyimpan belakangan dan harga kembali ke angka lama tanpa ada yang sadar, sampai pelanggan membeli dengan harga yang salah.',
+        en: 'Admin A changed a product\'s price while admin B, whose form had been open for 10 minutes, edited the description. B saved last and the price silently reverted, until customers bought at the wrong price.',
+      },
+      references: [
+        { label: 'MDN — If-Match', url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/If-Match' },
+      ],
       tags: ['optimistic locking', 'version', 'etag', 'lost update'],
     },
     {
@@ -140,6 +162,13 @@ ALTER TABLE bookings ADD CONSTRAINT no_double_booking
           "For database-backed job queues, use FOR UPDATE SKIP LOCKED so workers don't wait on each other.",
         ],
       },
+      scenario: {
+        id: 'Transfer saldo A→B mengunci akun A dulu, sementara transfer B→A di waktu yang sama mengunci akun B dulu. Keduanya saling menunggu sampai database membatalkan salah satunya karena deadlock. Mengunci berdasarkan urutan ID akun menghilangkan masalah ini.',
+        en: 'A transfer A→B locked account A first while a concurrent B→A transfer locked B first. Each waited on the other until the database aborted one as a deadlock. Locking in account ID order removes the problem.',
+      },
+      references: [
+        { label: 'PostgreSQL — Explicit Locking', url: 'https://www.postgresql.org/docs/current/explicit-locking.html' },
+      ],
       tags: ['select for update', 'deadlock', 'skip locked', 'transactions'],
     },
     {
@@ -164,6 +193,13 @@ ALTER TABLE bookings ADD CONSTRAINT no_double_booking
           'With SERIALIZABLE, add automatic retries when transactions fail with a serialization failure (SQLSTATE 40001).',
         ],
       },
+      scenario: {
+        id: 'Aturan rumah sakit: minimal satu dokter jaga per shift. Dua dokter mengajukan cuti di detik yang sama. Masing-masing transaksi melihat masih ada satu dokter lain, keduanya disetujui, dan shift malam itu kosong. SERIALIZABLE akan menggagalkan salah satunya.',
+        en: 'Hospital rule: at least one doctor on call per shift. Two doctors requested leave in the same second. Each transaction saw one other doctor remaining, both were approved, and the night shift was empty. SERIALIZABLE would have failed one of them.',
+      },
+      references: [
+        { label: 'PostgreSQL — Transaction Isolation', url: 'https://www.postgresql.org/docs/current/transaction-iso.html' },
+      ],
       tags: ['isolation level', 'serializable', 'write skew', 'retry'],
     },
     {
@@ -188,7 +224,13 @@ ALTER TABLE bookings ADD CONSTRAINT no_double_booking
           'If you need cross-service locks, every write carries an increasing fencing token and storage rejects older tokens.',
         ],
       },
-      references: [{ label: 'Martin Kleppmann — How to do distributed locking', url: 'https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html' }],
+      scenario: {
+        id: 'Job pembuat invoice bulanan memakai lock Redis dengan TTL 30 detik. Satu worker berhenti sejenak karena GC selama 40 detik, lock-nya kedaluwarsa dan diambil worker lain, lalu keduanya menulis, sehingga ratusan pelanggan menerima invoice ganda.',
+        en: 'A monthly invoicing job used a Redis lock with a 30-second TTL. One worker paused 40 seconds for GC, its lock expired and another worker took it, then both wrote, and hundreds of customers got duplicate invoices.',
+      },
+      references: [
+        { label: 'Martin Kleppmann — How to do distributed locking', url: 'https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html' },
+      ],
       tags: ['distributed lock', 'fencing token', 'redis', 'lease'],
     },
   ],

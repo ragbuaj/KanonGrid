@@ -60,6 +60,8 @@ export interface Practice {
   summary: L;
   why: L;
   how: LList;
+  /** Contoh kasus nyata atau skenario konkret yang menunjukkan masalahnya terjadi. */
+  scenario?: L;
   avoid?: LList;
   example?: CodeExample;
   diagram?: DiagramSpec;

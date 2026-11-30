@@ -49,6 +49,14 @@ export const multiTenancy: Module = {
           'Hybrids are common: small tenants in the pool, enterprise tenants on their own database.',
         ],
       },
+      scenario: {
+        id: 'Sebuah aplikasi HR SaaS memulai dengan tabel bersama untuk 500 UKM. Tiga tahun kemudian, sebuah bank meminta datanya disimpan di database terpisah dengan kunci enkripsi sendiri. Karena seluruh kode berasumsi satu database, tim butuh enam bulan untuk menambahkan dukungan model silo.',
+        en: 'An HR SaaS started with shared tables for 500 small businesses. Three years later a bank required its data in a separate database with its own encryption key. Because all code assumed one database, adding silo support took the team six months.',
+      },
+      references: [
+        { label: 'AWS — SaaS Tenant Isolation Strategies', url: 'https://docs.aws.amazon.com/whitepapers/latest/saas-tenant-isolation-strategies/saas-tenant-isolation-strategies.html' },
+        { label: 'Azure Architecture Center — Architectural approaches for multitenancy', url: 'https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/approaches/overview' },
+      ],
       tags: ['isolation', 'pool', 'silo', 'saas', 'tenant'],
     },
     {
@@ -66,12 +74,12 @@ export const multiTenancy: Module = {
       how: {
         id: [
           'Di Postgres, aktifkan RLS dan set tenant per transaksi dengan SET LOCAL.',
-          'Aplikasi konek dengan role yang bukan pemilik tabel, atau pakai FORCE ROW LEVEL SECURITY, karena pemilik tabel melewati RLS secara default.',
+          'Aplikasi konek dengan role yang bukan pemilik tabel, atau pakai FORCE ROW LEVEL SECURITY, karena pemilik tabel melewati RLS secara default. Superuser dan role BYPASSRLS selalu melewati RLS, jadi jangan dipakai oleh aplikasi.',
           'Tambahkan test otomatis: user tenant A yang meminta ID milik tenant B harus mendapat 404.',
         ],
         en: [
           'In Postgres, enable RLS and set the tenant per transaction with SET LOCAL.',
-          'Connect with a role that does not own the tables, or use FORCE ROW LEVEL SECURITY, because table owners bypass RLS by default.',
+          'Connect with a role that does not own the tables, or use FORCE ROW LEVEL SECURITY, because table owners bypass RLS by default. Superusers and BYPASSRLS roles always bypass RLS, so never use them for the app.',
           "Add automated tests: a tenant A user requesting tenant B's IDs must get a 404.",
         ],
       },
@@ -92,6 +100,13 @@ SET LOCAL app.tenant_id = '6f1c...';
 SELECT * FROM invoices; -- otomatis hanya milik tenant ini
 COMMIT;`,
       },
+      scenario: {
+        id: 'Developer menambahkan endpoint laporan baru dan lupa menulis WHERE tenant_id. Selama dua hari, admin toko A bisa melihat omzet toko B lewat halaman laporan. Dengan RLS, query yang sama hanya akan mengembalikan data toko A walaupun filternya lupa ditulis.',
+        en: 'A developer added a new report endpoint and forgot WHERE tenant_id. For two days, store A\'s admin could see store B\'s revenue on the report page. With RLS, the same query would have returned only store A\'s data even without the filter.',
+      },
+      references: [
+        { label: 'PostgreSQL — Row Security Policies', url: 'https://www.postgresql.org/docs/current/ddl-rowsecurity.html' },
+      ],
       tags: ['row level security', 'postgres', 'data leak', 'tenant_id'],
     },
     {
@@ -118,6 +133,13 @@ COMMIT;`,
           'Store the tenant ID in job payloads and restore the context when the job runs.',
         ],
       },
+      scenario: {
+        id: 'Dashboard di-cache dengan key "dashboard:summary" tanpa ID tenant. Tenant pertama yang membuka halaman setelah cache kosong mengisi cache, lalu tenant lain melihat angka penjualan milik tenant pertama sampai cache kedaluwarsa.',
+        en: 'A dashboard was cached under "dashboard:summary" with no tenant ID. The first tenant to load the page after the cache expired filled it, and other tenants saw that tenant\'s sales numbers until it expired again.',
+      },
+      references: [
+        { label: 'Azure Architecture Center — Map requests to tenants', url: 'https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/map-requests' },
+      ],
       tags: ['tenant context', 'cache key', 'background jobs', 'authorization'],
     },
     {
@@ -144,6 +166,13 @@ COMMIT;`,
           'Move very large tenants to their own shard or database.',
         ],
       },
+      scenario: {
+        id: 'Di akhir bulan, satu distributor besar mengunggah 2 juta baris transaksi. Semua worker sibuk memproses import itu, sehingga 300 tenant kecil yang hanya ingin mengunduh invoice harus menunggu hampir tiga jam.',
+        en: 'At month end, one large distributor uploaded 2 million transaction rows. Every worker was busy with that import, so 300 small tenants who only wanted to download invoices waited almost three hours.',
+      },
+      references: [
+        { label: 'Azure Architecture Center — Noisy Neighbor antipattern', url: 'https://learn.microsoft.com/en-us/azure/architecture/antipatterns/noisy-neighbor/noisy-neighbor' },
+      ],
       tags: ['noisy neighbor', 'quota', 'fairness', 'sharding'],
     },
     {
@@ -170,6 +199,13 @@ COMMIT;`,
           'Test single-tenant restores regularly.',
         ],
       },
+      scenario: {
+        id: 'Seorang pelanggan tidak sengaja menghapus semua data produknya. Karena backup hanya tersedia untuk seluruh database, satu-satunya cara memulihkannya adalah restore ke server sementara lalu menyalin baris milik tenant itu secara manual, yang memakan waktu seharian.',
+        en: 'A customer accidentally deleted all their product data. Since backups covered only the whole database, the only fix was restoring to a temporary server and manually copying that tenant\'s rows back, which took a full day.',
+      },
+      references: [
+        { label: 'Azure Architecture Center — Tenant lifecycle considerations', url: 'https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/tenant-lifecycle' },
+      ],
       tags: ['provisioning', 'offboarding', 'export', 'restore'],
     },
     {
@@ -194,6 +230,13 @@ COMMIT;`,
           'Keep per-tenant config and feature flags in one place.',
         ],
       },
+      scenario: {
+        id: 'Tagihan cloud naik 40% dalam sebulan tanpa tahu sebabnya. Setelah pemakaian diukur per tenant, ternyata satu tenant paket gratis menjalankan integrasi yang memanggil API setiap detik.',
+        en: 'The cloud bill rose 40% in a month with no clear cause. Once usage was measured per tenant, it turned out one free-plan tenant ran an integration calling the API every second.',
+      },
+      references: [
+        { label: 'Azure Architecture Center — Measure consumption in multitenant solutions', url: 'https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/measure-consumption' },
+      ],
       tags: ['observability', 'cardinality', 'cost', 'tenant config'],
     },
   ],

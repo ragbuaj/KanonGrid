@@ -66,6 +66,14 @@ export const auditLog: Module = {
   "requestId": "req_8c1..."
 }`,
       },
+      scenario: {
+        id: 'Data 10.000 pelanggan diekspor dari panel admin. Audit log hanya mencatat "export by admin", padahal ada lima admin yang memakai akun bersama, sehingga tidak bisa dipastikan siapa pelakunya. Kalau setiap admin punya akun sendiri dan IP serta request ID ikut tercatat, pelakunya bisa ditemukan dalam hitungan menit.',
+        en: 'Data on 10,000 customers was exported from the admin panel. The audit log only said "export by admin", but five admins shared that account, so nobody could tell who did it. With individual accounts plus IP and request ID logged, it would have taken minutes.',
+      },
+      references: [
+        { label: 'OWASP Logging Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html' },
+        { label: 'OWASP Logging Vocabulary Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html' },
+      ],
       tags: ['audit trail', 'actor', 'impersonation', 'compliance'],
     },
     {
@@ -84,6 +92,13 @@ export const auditLog: Module = {
         id: ['Kalau perubahan gagal di-commit, event audit-nya juga tidak tercatat, begitu juga sebaliknya.', 'Pantau jeda dan antrean outbox audit.'],
         en: ['If the change fails to commit, its audit event is not recorded either, and vice versa.', 'Monitor audit outbox lag and backlog.'],
       },
+      scenario: {
+        id: 'Audit event dikirim langsung ke layanan log setelah perubahan disimpan. Saat layanan log itu down 20 menit, semua perubahan role selama periode itu tidak tercatat, padahal justru di periode itulah seorang mantan karyawan menaikkan aksesnya sendiri.',
+        en: 'Audit events were sent straight to the logging service after saving changes. When it was down for 20 minutes, no role changes from that window were recorded, which was exactly when a former employee escalated their own access.',
+      },
+      references: [
+        { label: 'microservices.io — Transactional outbox', url: 'https://microservices.io/patterns/data/transactional-outbox.html' },
+      ],
       tags: ['outbox', 'transaction', 'durability', 'evidence'],
     },
     {
@@ -110,6 +125,13 @@ export const auditLog: Module = {
           'Optional: a hash chain, where each event stores the previous hash so deletions in the middle are detectable.',
         ],
       },
+      scenario: {
+        id: 'Orang dalam yang menyalahgunakan akses database juga menghapus baris audit miliknya. Kalau role aplikasi tidak punya izin DELETE dan salinan audit disimpan dengan Object Lock di akun lain, jejaknya tetap utuh.',
+        en: 'An insider abusing database access also deleted their own audit rows. If the app role had no DELETE permission and audit copies were kept under Object Lock in another account, the trail would have survived.',
+      },
+      references: [
+        { label: 'AWS — S3 Object Lock', url: 'https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html' },
+      ],
       tags: ['append-only', 'worm', 'object lock', 'hash chain'],
     },
     {
@@ -128,6 +150,13 @@ export const auditLog: Module = {
         id: ['Tentukan masa simpan sesuai kebutuhan regulasi dan kontrak pelanggan.', 'Akses baca audit log juga ikut dicatat.'],
         en: ['Set retention based on regulatory and customer contract requirements.', 'Reading the audit log is itself audited.'],
       },
+      scenario: {
+        id: 'Auditor meminta bukti siapa saja yang mengakses data gaji selama 12 bulan terakhir. Tim hanya bisa menunjukkan 14 hari, karena event audit tercampur di log aplikasi yang otomatis dihapus setelah dua minggu.',
+        en: 'An auditor asked who accessed payroll data over the past 12 months. The team could show only 14 days, because audit events lived in app logs that were deleted after two weeks.',
+      },
+      references: [
+        { label: 'OWASP Logging Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html' },
+      ],
       tags: ['retention', 'access control', 'logging', 'separation'],
     },
     {
@@ -152,7 +181,13 @@ export const auditLog: Module = {
           'On deletion requests, decide which audit records must be kept for legal obligations and document the legal basis (see the Privacy module).',
         ],
       },
-      references: [{ label: 'OWASP Logging Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html' }],
+      scenario: {
+        id: 'Audit log menyimpan isi request lengkap, termasuk password baru saat user menggantinya. Saat log itu bocor, ribuan password dalam bentuk teks biasa ikut terbuka, walaupun di database utama sudah di-hash.',
+        en: 'The audit log stored full request bodies, including new passwords on change. When the log leaked, thousands of plain-text passwords leaked with it, even though the main database stored them hashed.',
+      },
+      references: [
+        { label: 'OWASP Logging Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html' },
+      ],
       tags: ['pii', 'masking', 'data minimization', 'retention'],
     },
     {
@@ -177,6 +212,13 @@ export const auditLog: Module = {
           'Alert on actions like disabling MFA, adding a new owner, or bulk data exports.',
         ],
       },
+      scenario: {
+        id: 'Admin sebuah perusahaan menerima alert "MFA dimatikan untuk akun finance@" pada pukul 2 pagi. Karena alert itu, akun yang dibajak bisa dikunci sebelum penyerang sempat mengubah rekening tujuan pembayaran.',
+        en: 'A company admin got an alert at 2 AM: "MFA disabled for finance@". Thanks to that alert, the hijacked account was locked before the attacker could change payout bank details.',
+      },
+      references: [
+        { label: 'OWASP Top 10 — A09:2021 Security Logging and Monitoring Failures', url: 'https://owasp.org/Top10/A09_2021-Security_Logging_and_Monitoring_Failures/' },
+      ],
       tags: ['siem', 'enterprise', 'alerting', 'export'],
     },
   ],

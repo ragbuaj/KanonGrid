@@ -5,6 +5,9 @@ import type { DiagramSpec, L, LList, Module } from '../data/types';
 
 const order = groups.flatMap((g) => g.modules);
 
+/** Modul yang setiap itemnya wajib punya contoh kasus dan referensi. Modul lain menyusul. */
+const FULL_STANDARD = new Set(['multi-tenancy', 'audit-log', 'concurrency', 'infrastructure', 'workflow', 'media-processing']);
+
 // Muat semua file modul langsung (eager) untuk divalidasi.
 const files = import.meta.glob<Record<string, unknown>>('../data/modules/*.ts', { eager: true });
 const modules: Module[] = Object.values(files)
@@ -108,6 +111,11 @@ describe('konten modul', () => {
           expect(filled(p.why), 'why').toBe(true);
           expect(filledList(p.how), 'how').toBe(true);
           expect(p.how.id.length, 'jumlah langkah how ID dan EN sama').toBe(p.how.en.length);
+          if (p.scenario) expect(filled(p.scenario), 'scenario').toBe(true);
+          if (FULL_STANDARD.has(m.id)) {
+            expect(p.scenario, 'modul ini wajib punya contoh kasus di setiap item').toBeDefined();
+            expect(p.references?.length ?? 0, 'modul ini wajib punya referensi di setiap item').toBeGreaterThan(0);
+          }
           if (p.avoid) {
             expect(filledList(p.avoid), 'avoid').toBe(true);
             expect(p.avoid.id.length, 'jumlah avoid ID dan EN sama').toBe(p.avoid.en.length);

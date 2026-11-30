@@ -102,6 +102,9 @@ src/
 3. Daftarkan ID modul baru ke salah satu kelompok di `src/data/order.json` (urutan tampil), lalu jalankan `npm test`. Test akan gagal kalau ada teks yang hanya satu bahasa, ID dobel, atau panah diagram yang menunjuk ke node yang tidak ada.
    _Add the new module ID to a group in `src/data/order.json` (display order), then run `npm test`. Tests fail on single-language text, duplicate IDs, or diagram edges pointing to missing nodes._
 
+4. Setiap item sebaiknya punya `scenario` (contoh kasus konkret) dan minimal satu `references`. Untuk modul yang terdaftar di `FULL_STANDARD` (`src/__tests__/content.test.ts`), keduanya wajib.
+   _Each item should have a `scenario` (a concrete example case) and at least one `references` entry. Modules listed in `FULL_STANDARD` require both._
+
 > ⚠️ ID practice dipakai sebagai kunci progres di browser user. Jangan ganti ID yang sudah dirilis.
 > _Practice IDs are used as progress keys in users' browsers. Don't rename released IDs._
 

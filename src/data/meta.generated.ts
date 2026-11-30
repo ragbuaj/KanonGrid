@@ -3397,6 +3397,520 @@ export const moduleMetas: ModuleMeta[] = [
     ]
   },
   {
+    "id": "frontend-performance",
+    "code": "FP",
+    "name": {
+      "id": "Frontend Performance",
+      "en": "Frontend Performance"
+    },
+    "description": {
+      "id": "Membuat halaman cepat tampil, cepat merespons, dan stabil, terutama di HP dengan jaringan lambat.",
+      "en": "Making pages render fast, respond quickly, and stay stable, especially on phones with slow networks."
+    },
+    "file": "frontendPerformance",
+    "practices": [
+      {
+        "id": "fp-measure-field",
+        "priority": "must",
+        "title": {
+          "id": "Ukur dari user nyata, bukan hanya laptop developer",
+          "en": "Measure real users, not just your laptop"
+        },
+        "summary": {
+          "id": "Pantau Core Web Vitals dari data lapangan (RUM), lalu pakai Lighthouse untuk mencari penyebabnya.",
+          "en": "Track Core Web Vitals from field data (RUM), and use Lighthouse to find causes."
+        },
+        "tags": [
+          "core web vitals",
+          "rum",
+          "lighthouse",
+          "lcp",
+          "inp",
+          "cls"
+        ]
+      },
+      {
+        "id": "fp-js-budget",
+        "priority": "should",
+        "title": {
+          "id": "Batasi ukuran JavaScript dan pecah per halaman",
+          "en": "Budget JavaScript and split it per route"
+        },
+        "summary": {
+          "id": "Tetapkan batas ukuran bundle, pecah kode per halaman, dan muat fitur berat hanya saat dibutuhkan.",
+          "en": "Set a bundle size budget, split code per route, and load heavy features only when needed."
+        },
+        "tags": [
+          "bundle size",
+          "code splitting",
+          "lazy loading",
+          "performance budget"
+        ]
+      },
+      {
+        "id": "fp-images",
+        "priority": "must",
+        "title": {
+          "id": "Optimalkan gambar",
+          "en": "Optimize images"
+        },
+        "summary": {
+          "id": "Pakai format modern, ukuran sesuai layar, lazy load di bawah layar, dan selalu tulis width/height.",
+          "en": "Use modern formats, right-sized images, lazy loading below the fold, and always set width/height."
+        },
+        "tags": [
+          "images",
+          "avif",
+          "webp",
+          "srcset",
+          "lazy loading",
+          "cls"
+        ]
+      },
+      {
+        "id": "fp-critical-path",
+        "priority": "should",
+        "title": {
+          "id": "Percepat jalur render pertama",
+          "en": "Speed up the critical rendering path"
+        },
+        "summary": {
+          "id": "Kurangi resource yang memblokir render: font, CSS, dan script pihak ketiga.",
+          "en": "Reduce render-blocking resources: fonts, CSS, and third-party scripts."
+        },
+        "tags": [
+          "render blocking",
+          "fonts",
+          "third party",
+          "preconnect"
+        ]
+      },
+      {
+        "id": "fp-responsiveness",
+        "priority": "should",
+        "title": {
+          "id": "Jaga main thread tetap ringan",
+          "en": "Keep the main thread light"
+        },
+        "summary": {
+          "id": "Pecah pekerjaan panjang, virtualisasi daftar panjang, dan hindari render ulang yang tidak perlu.",
+          "en": "Break up long tasks, virtualize long lists, and avoid unnecessary re-renders."
+        },
+        "tags": [
+          "inp",
+          "long tasks",
+          "web worker",
+          "virtualization"
+        ]
+      },
+      {
+        "id": "fp-caching-assets",
+        "priority": "should",
+        "title": {
+          "id": "Cache aset statis dengan benar",
+          "en": "Cache static assets correctly"
+        },
+        "summary": {
+          "id": "Aset dengan hash di nama file di-cache selamanya; HTML selalu dicek ulang.",
+          "en": "Hashed asset files are cached forever; HTML is always revalidated."
+        },
+        "tags": [
+          "cache-control",
+          "cdn",
+          "brotli",
+          "http2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "accessibility",
+    "code": "AX",
+    "name": {
+      "id": "Accessibility",
+      "en": "Accessibility"
+    },
+    "description": {
+      "id": "Membuat aplikasi bisa dipakai semua orang, termasuk pengguna screen reader, keyboard, dan penglihatan terbatas.",
+      "en": "Making the app usable by everyone, including screen reader, keyboard-only, and low-vision users."
+    },
+    "file": "accessibility",
+    "practices": [
+      {
+        "id": "a11y-semantic-html",
+        "priority": "must",
+        "title": {
+          "id": "Pakai elemen HTML yang semestinya",
+          "en": "Use the right HTML elements"
+        },
+        "summary": {
+          "id": "Tombol pakai <button>, link pakai <a>, form pakai <label>. ARIA hanya untuk yang tidak bisa diwakili HTML.",
+          "en": "Buttons use <button>, links use <a>, forms use <label>. Use ARIA only for what HTML cannot express."
+        },
+        "tags": [
+          "semantic html",
+          "aria",
+          "landmarks",
+          "headings"
+        ]
+      },
+      {
+        "id": "a11y-keyboard",
+        "priority": "must",
+        "title": {
+          "id": "Semua fitur bisa dipakai dengan keyboard",
+          "en": "Everything works with a keyboard"
+        },
+        "summary": {
+          "id": "Setiap aksi bisa dicapai dengan Tab/Enter/Space/Esc, dan fokus selalu terlihat jelas.",
+          "en": "Every action is reachable with Tab/Enter/Space/Esc, and focus is always clearly visible."
+        },
+        "tags": [
+          "keyboard",
+          "focus",
+          "focus trap",
+          "dialog"
+        ]
+      },
+      {
+        "id": "a11y-contrast",
+        "priority": "must",
+        "title": {
+          "id": "Kontras warna yang cukup",
+          "en": "Sufficient color contrast"
+        },
+        "summary": {
+          "id": "Teks normal minimal 4,5:1, teks besar dan komponen UI minimal 3:1. Jangan sampaikan informasi hanya lewat warna.",
+          "en": "Normal text at least 4.5:1, large text and UI components at least 3:1. Never convey information by color alone."
+        },
+        "tags": [
+          "contrast",
+          "color",
+          "wcag",
+          "dark mode"
+        ]
+      },
+      {
+        "id": "a11y-forms",
+        "priority": "must",
+        "title": {
+          "id": "Form yang aksesibel",
+          "en": "Accessible forms"
+        },
+        "summary": {
+          "id": "Setiap input punya label, error dijelaskan dalam teks dan terhubung ke field-nya.",
+          "en": "Every input has a label, and errors are described in text and linked to their field."
+        },
+        "tags": [
+          "forms",
+          "labels",
+          "errors",
+          "aria-describedby"
+        ]
+      },
+      {
+        "id": "a11y-images-media",
+        "priority": "should",
+        "title": {
+          "id": "Teks alternatif untuk gambar dan media",
+          "en": "Text alternatives for images and media"
+        },
+        "summary": {
+          "id": "Gambar bermakna diberi alt yang menjelaskan isinya; gambar dekoratif diberi alt kosong. Video diberi caption.",
+          "en": "Meaningful images get alt text describing them; decorative images get empty alt. Videos get captions."
+        },
+        "tags": [
+          "alt text",
+          "captions",
+          "icons",
+          "media"
+        ]
+      },
+      {
+        "id": "a11y-target-motion",
+        "priority": "should",
+        "title": {
+          "id": "Target sentuh besar dan hormati preferensi gerak",
+          "en": "Large touch targets and respect motion preferences"
+        },
+        "summary": {
+          "id": "Target sentuh minimal 24×24 px (lebih baik 44×44), dan kurangi animasi saat prefers-reduced-motion aktif.",
+          "en": "Touch targets at least 24×24 px (44×44 is better), and reduce animation when prefers-reduced-motion is on."
+        },
+        "tags": [
+          "touch target",
+          "mobile",
+          "reduced motion",
+          "animation"
+        ]
+      },
+      {
+        "id": "a11y-testing",
+        "priority": "should",
+        "title": {
+          "id": "Uji aksesibilitas secara otomatis dan manual",
+          "en": "Test accessibility automatically and manually"
+        },
+        "summary": {
+          "id": "Jalankan axe di CI, lalu uji manual dengan keyboard dan screen reader untuk alur utama.",
+          "en": "Run axe in CI, then test key flows manually with a keyboard and a screen reader."
+        },
+        "tags": [
+          "axe",
+          "screen reader",
+          "testing",
+          "wcag"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "i18n",
+    "code": "IN",
+    "name": {
+      "id": "Internationalization (i18n)",
+      "en": "Internationalization (i18n)"
+    },
+    "description": {
+      "id": "Menyiapkan aplikasi untuk banyak bahasa, zona waktu, mata uang, dan format angka sejak awal.",
+      "en": "Preparing the app for many languages, time zones, currencies, and number formats from the start."
+    },
+    "file": "i18n",
+    "practices": [
+      {
+        "id": "i18n-externalize-strings",
+        "priority": "must",
+        "title": {
+          "id": "Pisahkan semua teks dari kode",
+          "en": "Externalize all user-facing text"
+        },
+        "summary": {
+          "id": "Simpan teks UI di file terjemahan dengan kunci, bukan hardcode di komponen.",
+          "en": "Keep UI text in translation files with keys, not hardcoded in components."
+        },
+        "tags": [
+          "translation",
+          "i18next",
+          "formatjs",
+          "strings"
+        ]
+      },
+      {
+        "id": "i18n-no-concatenation",
+        "priority": "must",
+        "title": {
+          "id": "Jangan merangkai kalimat dari potongan",
+          "en": "Don't build sentences from fragments"
+        },
+        "summary": {
+          "id": "Pakai template dengan placeholder dan aturan jamak (plural), bukan menggabungkan string.",
+          "en": "Use templates with placeholders and plural rules, not string concatenation."
+        },
+        "tags": [
+          "plural",
+          "icu messageformat",
+          "concatenation"
+        ]
+      },
+      {
+        "id": "i18n-dates-timezones",
+        "priority": "must",
+        "title": {
+          "id": "Simpan waktu dalam UTC, tampilkan di zona waktu user",
+          "en": "Store time in UTC, display in the user time zone"
+        },
+        "summary": {
+          "id": "Database menyimpan timestamp UTC; konversi ke zona waktu user hanya saat ditampilkan.",
+          "en": "The database stores UTC timestamps; convert to the user time zone only when displaying."
+        },
+        "tags": [
+          "timezone",
+          "utc",
+          "iso 8601",
+          "iana",
+          "timestamptz"
+        ]
+      },
+      {
+        "id": "i18n-numbers-currency",
+        "priority": "should",
+        "title": {
+          "id": "Format angka dan mata uang sesuai locale",
+          "en": "Format numbers and currency per locale"
+        },
+        "summary": {
+          "id": "Pakai Intl.NumberFormat; jangan format manual dengan titik dan koma.",
+          "en": "Use Intl.NumberFormat; never format by hand with dots and commas."
+        },
+        "tags": [
+          "intl",
+          "currency",
+          "number format",
+          "iso 4217"
+        ]
+      },
+      {
+        "id": "i18n-layout-flex",
+        "priority": "should",
+        "title": {
+          "id": "Layout yang tahan teks lebih panjang dan RTL",
+          "en": "Layouts that survive longer text and RTL"
+        },
+        "summary": {
+          "id": "Siapkan ruang untuk teks yang lebih panjang dan gunakan CSS logical properties.",
+          "en": "Leave room for longer text and use CSS logical properties."
+        },
+        "tags": [
+          "rtl",
+          "logical properties",
+          "pseudo-locale",
+          "layout"
+        ]
+      },
+      {
+        "id": "i18n-locale-negotiation",
+        "priority": "nice",
+        "title": {
+          "id": "Penentuan bahasa yang bisa diubah user",
+          "en": "Language selection users can override"
+        },
+        "summary": {
+          "id": "Tebak bahasa dari browser, tapi selalu sediakan pilihan bahasa dan simpan pilihannya.",
+          "en": "Guess from the browser language, but always offer a switcher and remember the choice."
+        },
+        "tags": [
+          "locale",
+          "language switcher",
+          "hreflang",
+          "seo"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mobile-offline",
+    "code": "MO",
+    "name": {
+      "id": "Mobile & Offline Sync",
+      "en": "Mobile & Offline Sync"
+    },
+    "description": {
+      "id": "Backend dan aplikasi mobile yang tetap berfungsi dengan sinyal buruk, sinkron dengan aman, dan tidak rusak oleh versi aplikasi lama.",
+      "en": "Backends and mobile apps that keep working on bad connections, sync safely, and survive old app versions."
+    },
+    "file": "mobileOffline",
+    "practices": [
+      {
+        "id": "mo-old-versions",
+        "priority": "must",
+        "title": {
+          "id": "API harus mendukung versi aplikasi lama",
+          "en": "APIs must support old app versions"
+        },
+        "summary": {
+          "id": "Aplikasi mobile tidak ter-update serentak. Jaga kompatibilitas mundur dan tetapkan versi minimum yang didukung.",
+          "en": "Mobile apps do not update all at once. Stay backward compatible and set a minimum supported version."
+        },
+        "tags": [
+          "backward compatibility",
+          "force update",
+          "app version",
+          "api versioning"
+        ]
+      },
+      {
+        "id": "mo-offline-first",
+        "priority": "should",
+        "title": {
+          "id": "Offline-first untuk alur utama",
+          "en": "Offline-first for core flows"
+        },
+        "summary": {
+          "id": "Simpan data dan aksi user secara lokal dulu, lalu sinkronkan saat koneksi tersedia.",
+          "en": "Store data and user actions locally first, then sync when a connection is available."
+        },
+        "tags": [
+          "offline first",
+          "local database",
+          "sqlite",
+          "indexeddb"
+        ]
+      },
+      {
+        "id": "mo-idempotent-sync",
+        "priority": "must",
+        "title": {
+          "id": "Sinkronisasi yang idempotent",
+          "en": "Idempotent sync"
+        },
+        "summary": {
+          "id": "Setiap aksi di antrian punya ID unik dari client, supaya pengiriman ulang tidak membuat data dobel.",
+          "en": "Every queued action carries a client-generated unique ID so resends never create duplicates."
+        },
+        "tags": [
+          "idempotency",
+          "sync",
+          "retry",
+          "uuid"
+        ]
+      },
+      {
+        "id": "mo-conflict-resolution",
+        "priority": "should",
+        "title": {
+          "id": "Tentukan cara menyelesaikan konflik",
+          "en": "Decide how conflicts are resolved"
+        },
+        "summary": {
+          "id": "Pilih aturan yang jelas saat data diubah di dua tempat: last-write-wins, versi/merge per field, atau CRDT.",
+          "en": "Pick a clear rule for data edited in two places: last-write-wins, per-field versioning/merge, or CRDTs."
+        },
+        "tags": [
+          "conflict resolution",
+          "last write wins",
+          "crdt",
+          "versioning"
+        ]
+      },
+      {
+        "id": "mo-secure-storage",
+        "priority": "must",
+        "title": {
+          "id": "Simpan token di secure storage",
+          "en": "Keep tokens in secure storage"
+        },
+        "summary": {
+          "id": "Token dan secret di perangkat disimpan di Keychain (iOS) atau Keystore (Android), bukan SharedPreferences/AsyncStorage biasa.",
+          "en": "Tokens and secrets on device go into Keychain (iOS) or Keystore (Android), not plain SharedPreferences/AsyncStorage."
+        },
+        "tags": [
+          "keychain",
+          "keystore",
+          "secure storage",
+          "tokens"
+        ]
+      },
+      {
+        "id": "mo-network-efficiency",
+        "priority": "nice",
+        "title": {
+          "id": "Hemat kuota dan baterai",
+          "en": "Save data and battery"
+        },
+        "summary": {
+          "id": "Kirim data secukupnya, gabungkan request, dan hindari polling yang terlalu sering.",
+          "en": "Send only what is needed, batch requests, and avoid frequent polling."
+        },
+        "tags": [
+          "battery",
+          "data usage",
+          "push",
+          "polling"
+        ]
+      }
+    ]
+  },
+  {
     "id": "privacy",
     "code": "PV",
     "name": {

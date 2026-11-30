@@ -61,6 +61,61 @@ Prompt hanya berisi checklist, tidak ada data dari repo kamu yang dikirim ke Kan
 
 _EN: Export → **For AI** gives a prompt any coding agent can run against your repo. It replies with evidence and a progress JSON you paste back via **Paste from AI**. The evidence lands in each item's **Note**, and existing notes are sent as context in the next prompt._
 
+## MCP server
+
+Server [MCP](https://modelcontextprotocol.io/) lokal (stdio) supaya agen coding (Claude Code, Codex, Cursor, dll.) bisa membaca checklist dan mencatat progres langsung, tanpa salin-tempel prompt. Progres ditulis ke `kanongrid-progress.json` di repo yang sedang dikerjakan agen, lalu kamu impor di KanonGrid lewat **Ekspor** → **Impor file** → **Gabungkan**.
+
+_EN: A local stdio [MCP](https://modelcontextprotocol.io/) server, so coding agents can query the checklist and record progress directly. Progress goes to `kanongrid-progress.json` in the repo the agent works in; import it in KanonGrid via **Export** → **Import file** → **Merge**._
+
+1. Build sekali di folder KanonGrid / Build once in the KanonGrid folder:
+
+   ```bash
+   npm install
+   npm run mcp:build   # menghasilkan / outputs mcp/dist/server.js
+   ```
+
+2. Daftarkan ke Claude Code (sekali untuk semua repo) / Register with Claude Code (once, for every repo):
+
+   ```bash
+   claude mcp add --scope user kanongrid -- node /path/to/KanonGrid/mcp/dist/server.js
+   ```
+
+3. Klien lain (Cursor, Codex, Claude Desktop, dll.) / Other clients, generic JSON config:
+
+   ```json
+   {
+     "mcpServers": {
+       "kanongrid": {
+         "command": "node",
+         "args": ["/path/to/KanonGrid/mcp/dist/server.js"],
+         "env": { "KANONGRID_ROOT": "/path/to/your/repo" }
+       }
+     }
+   }
+   ```
+
+   `KANONGRID_ROOT` opsional: default-nya folder kerja (cwd) saat klien menjalankan server. Isi kalau klienmu tidak menjalankan server dari folder repo. / Optional: defaults to the working directory the client starts the server in. Set it if your client does not start servers from the repo folder.
+
+Jangan daftarkan `npm run mcp` ke klien: npm menulis log ke stdout (mengganggu protokol) dan mengganti cwd ke folder KanonGrid. `npm run mcp` hanya untuk mencoba server secara manual. / Don't register `npm run mcp` with a client: npm prints to stdout and changes the cwd to the KanonGrid folder. Use it only to try the server by hand.
+
+| Tool | Fungsi / What it does |
+|---|---|
+| `list_modules(lang?)` | Semua modul: id, nama, jumlah practice, jumlah Wajib / All modules with practice and must counts |
+| `get_module(id, lang?)` | Practice satu modul: prioritas + ringkasan / A module's practices with priority and summary |
+| `get_practice(id, lang?)` | Detail lengkap: why, how, avoid, contoh, referensi / Full detail |
+| `search_practices(query, lang?, limit?)` | Cari lintas bahasa di judul, ringkasan, tag / Cross-language search |
+| `get_progress(path?)` | Baca file progres / Read the progress file |
+| `list_open_items(module?, priority?, path?, lang?)` | Item yang belum `done`/`na` / Items not yet done or N/A |
+| `set_progress(items, path?)` | Gabungkan `{id, status: 'done' \| 'na' \| null, note?}` ke file progres / Merge status and notes into the progress file |
+
+`lang` = `id` atau `en` (default `en`). Contoh permintaan ke agen / Example prompt:
+
+```text
+Pakai tool kanongrid: cek modul authentication di repo ini, lalu catat yang sudah ada dengan set_progress (bukti path/file:baris di note).
+```
+
+Keamanan / Safety: `set_progress` mengecek semua ID dulu (satu ID salah = tidak ada yang ditulis), hanya menulis file `.json`, tidak menimpa file yang bukan format KanonGrid, dan menulis secara atomik (file sementara + rename). Path relatif tidak boleh keluar dari folder kerja (termasuk lewat symlink); path absolut hanya dipakai kalau disebut eksplisit. / Validates every id first, writes only `.json` files, never overwrites a non-KanonGrid file, writes atomically, and keeps relative paths inside the working directory (symlinks included).
+
 ## Menjalankan secara lokal / Running locally
 
 Butuh Node.js 22.18+ (untuk menjalankan generator ringkasan modul) / Requires Node.js 22.18+ (to run the module summary generator).

@@ -14,14 +14,21 @@
     "typecheck": "tsc -b",
     "pretest": "npm run gen:meta",
     "test": "vitest run",
-    "og": "node scripts/generate-og.mjs"
+    "og": "node scripts/generate-og.mjs",
+    "premcp:build": "npm run gen:meta",
+    "mcp:build": "tsc -p mcp/tsconfig.json && vite build --config mcp/vite.config.ts",
+    "premcp": "npm run mcp:build",
+    "mcp": "node mcp/dist/server.js"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
+    "@types/node": "^22.20.7",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^5.0.0",

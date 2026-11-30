@@ -428,3 +428,11 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--border-
 .skeleton-line.w-60 { width: 60%; height: 16px; }
 .skeleton-line.w-90 { width: 90%; }
 @keyframes pulse { 50% { opacity: 0.45; } }
+
+/* ---------- Cadangan progres (ekspor/impor) ---------- */
+.backup { border-top: 1px solid var(--border); padding-top: 14px; display: grid; gap: 8px; }
+.backup-title { font-size: 15px; }
+.backup-review { margin-top: 4px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); display: grid; gap: 6px; }
+.backup-msg { display: flex; align-items: center; gap: 6px; font-size: 14px; margin-top: 4px; }
+.backup-msg.is-error { color: var(--danger-text); }
+.backup-msg.is-success { color: var(--accent); }

@@ -32,7 +32,7 @@ export function Dialog({ open, onClose, labelledBy, variant = 'center', classNam
         onCloseRef.current();
       } else if (e.key === 'Tab' && panel) {
         const focusables = panel.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), input, textarea, select, [tabindex]:not([tabindex="-1"])',
+          'a[href], button:not([disabled]), input:not([type="hidden"]):not([hidden]):not([disabled]), textarea, select, [tabindex]:not([tabindex="-1"])',
         );
         if (!focusables.length) return;
         const firstEl = focusables[0];

@@ -1,0 +1,135 @@
+import { useMemo, useRef, useState, type ChangeEvent } from 'react';
+import type { ModuleMeta, ProgressMap } from '../data/types';
+import { useLang } from '../i18n/LangContext';
+import type { UIKey } from '../i18n/ui';
+import { downloadText } from '../lib/clipboard';
+import { getProgress, replaceProgress } from '../lib/progress';
+import {
+  applyImport,
+  MAX_FILE_BYTES,
+  parseProgressFile,
+  progressFilename,
+  serializeProgress,
+  type ImportMode,
+  type ParseResult,
+} from '../lib/progressTransfer';
+import { Icon } from './Icon';
+
+type Pending = Extract<ParseResult, { ok: true }>;
+type Status =
+  | { kind: 'idle' }
+  // Simpan kunci teks, bukan teksnya, supaya pesan ikut berganti saat bahasa diganti.
+  | { kind: 'error'; key: UIKey }
+  | { kind: 'pending'; data: Pending }
+  | { kind: 'done'; count: number };
+
+/** Ekspor progres ke file .json dan impor kembali (di browser atau perangkat lain). */
+export function ProgressBackup({ modules, progress }: { modules: ModuleMeta[]; progress: ProgressMap }) {
+  const { lang, t } = useLang();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const importBtnRef = useRef<HTMLButtonElement>(null);
+  /** Nomor urut pemilihan file; hasil baca file yang lebih lama diabaikan. */
+  const requestRef = useRef(0);
+  const [status, setStatus] = useState<Status>({ kind: 'idle' });
+
+  const knownIds = useMemo(() => new Set(modules.flatMap((m) => m.practices.map((p) => p.id))), [modules]);
+  const currentCount = Object.keys(progress).length;
+
+  const onExport = () => {
+    downloadText(progressFilename(), serializeProgress(progress), 'application/json;charset=utf-8');
+  };
+
+  const onFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // supaya file yang sama bisa dipilih lagi
+    if (!file) return;
+    const request = ++requestRef.current;
+    if (file.size > MAX_FILE_BYTES) {
+      setStatus({ kind: 'error', key: 'backup.error.too-large' });
+      return;
+    }
+    let text: string;
+    try {
+      text = await file.text();
+    } catch {
+      if (request === requestRef.current) setStatus({ kind: 'error', key: 'backup.error.read' });
+      return;
+    }
+    if (request !== requestRef.current) return; // user sudah memilih file lain
+    const result = parseProgressFile(text, knownIds);
+    setStatus(result.ok ? { kind: 'pending', data: result } : { kind: 'error', key: `backup.error.${result.error}` });
+  };
+
+  /** Tombol yang sedang difokus akan hilang dari layar, jadi kembalikan fokus ke tombol Impor. */
+  const focusImport = () => requestAnimationFrame(() => importBtnRef.current?.focus());
+
+  const onApply = (mode: ImportMode) => {
+    if (status.kind !== 'pending') return;
+    if (mode === 'replace' && currentCount > 0 && !window.confirm(t('backup.replaceConfirm', { n: currentCount }))) return;
+    // Baca progres terbaru langsung dari penyimpanan, bukan dari props yang mungkin sudah usang.
+    const persisted = replaceProgress(applyImport(getProgress(), status.data.progress, mode));
+    setStatus(persisted ? { kind: 'done', count: Object.keys(status.data.progress).length } : { kind: 'error', key: 'backup.error.save' });
+    focusImport();
+  };
+
+  const onCancel = () => {
+    setStatus({ kind: 'idle' });
+    focusImport();
+  };
+
+  const formatDate = (iso?: string) => {
+    if (!iso) return null;
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return null;
+    return d.toLocaleString(lang === 'id' ? 'id-ID' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' });
+  };
+  const exportedAt = status.kind === 'pending' ? formatDate(status.data.exportedAt) : null;
+
+  return (
+    <section className="backup" aria-labelledby="backup-title">
+      <h3 id="backup-title" className="backup-title">{t('backup.title')}</h3>
+      <p className="muted small">{t('backup.lead')}</p>
+
+      <div className="dialog-actions">
+        <button type="button" className="btn" onClick={onExport}>
+          <Icon name="download" size={16} /> {t('backup.export')}
+        </button>
+        <button ref={importBtnRef} type="button" className="btn" onClick={() => fileRef.current?.click()}>
+          <Icon name="upload" size={16} /> {t('backup.import')}
+        </button>
+        <input ref={fileRef} type="file" accept=".json,application/json" hidden tabIndex={-1} onChange={onFile} />
+      </div>
+
+      {/* Satu live region (polite) untuk semua status, supaya tidak dibacakan dua kali. */}
+      <div aria-live="polite">
+        {status.kind === 'error' && <p className="backup-msg is-error">{t(status.key)}</p>}
+
+        {status.kind === 'pending' && (
+          <div className="backup-review">
+            <p>{t('backup.summary', { done: status.data.done, na: status.data.na })}</p>
+            {status.data.ignored > 0 && <p className="muted small">{t('backup.ignored', { n: status.data.ignored })}</p>}
+            {exportedAt && <p className="muted small">{t('backup.exportedAt', { date: exportedAt })}</p>}
+            <p className="muted small">{t('backup.mergeHint')}</p>
+            <div className="dialog-actions">
+              <button type="button" className="btn btn-ghost" onClick={onCancel}>
+                {t('backup.cancel')}
+              </button>
+              <button type="button" className="btn" onClick={() => onApply('replace')}>
+                {t('backup.replace')}
+              </button>
+              <button type="button" className="btn btn-primary" onClick={() => onApply('merge')}>
+                {t('backup.merge')}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {status.kind === 'done' && (
+          <p className="backup-msg is-success">
+            <Icon name="check" size={16} /> {t('backup.done', { n: status.count })}
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}

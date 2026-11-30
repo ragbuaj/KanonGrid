@@ -5,6 +5,7 @@ const PATHS = {
   chevronRight: 'M9 6l6 6l-6 6',
   arrowLeft: 'M19 12H5M11 6l-6 6l6 6',
   download: 'M12 4v11M7 10l5 5l5-5M5 20h14',
+  upload: 'M12 15V4M7 9l5-5l5 5M5 20h14',
   grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
   home: 'M4 11l8-7l8 7M6 9.5V20h12V9.5',
   x: 'M6 6l12 12M18 6L6 18',

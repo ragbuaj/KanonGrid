@@ -5,6 +5,7 @@ import { copyText, downloadText } from '../lib/clipboard';
 import { toMarkdown } from '../lib/exportMarkdown';
 import { Dialog } from './Dialog';
 import { Icon } from './Icon';
+import { ProgressBackup } from './ProgressBackup';
 
 interface Props {
   open: boolean;
@@ -72,6 +73,8 @@ export function ExportDialog({ open, onClose, modules, currentModule, progress }
           <Icon name="download" size={16} /> {t('export.download')}
         </button>
       </div>
+
+      <ProgressBackup modules={modules} progress={progress} />
     </Dialog>
   );
 }

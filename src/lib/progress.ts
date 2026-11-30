@@ -32,14 +32,17 @@ export function sanitize(input: unknown): ProgressMap {
   return out;
 }
 
-function write(next: ProgressMap) {
+/** @returns false kalau gagal disimpan permanen (progres tetap jalan di memori sampai tab ditutup). */
+function write(next: ProgressMap): boolean {
   cache = next;
+  let persisted = true;
   try {
     localStorage.setItem(KEY, JSON.stringify(next));
   } catch {
-    /* penyimpanan penuh atau diblokir: progres tetap jalan di memori sampai tab ditutup */
+    persisted = false; // penyimpanan penuh atau diblokir (mis. mode privat)
   }
   listeners.forEach((l) => l());
+  return persisted;
 }
 
 export function setStatus(practiceId: string, status: PracticeStatus | null) {
@@ -47,6 +50,19 @@ export function setStatus(practiceId: string, status: PracticeStatus | null) {
   if (status) next[practiceId] = status;
   else delete next[practiceId];
   write(next);
+}
+
+/** Progres saat ini (salinan), mis. untuk diekspor atau digabung dengan hasil impor. */
+export function getProgress(): ProgressMap {
+  return { ...read() };
+}
+
+/**
+ * Mengganti seluruh progres sekaligus (dipakai oleh fitur impor).
+ * @returns false kalau browser menolak menyimpan, jadi progres akan hilang saat halaman ditutup.
+ */
+export function replaceProgress(next: ProgressMap): boolean {
+  return write(sanitize(next));
 }
 
 export function resetModule(mod: StatsSource) {

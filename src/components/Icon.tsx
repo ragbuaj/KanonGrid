@@ -18,6 +18,7 @@ const PATHS = {
   external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
   reset: 'M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5',
   filter: 'M4 5h16l-6 8v6l-4-2v-4z',
+  note: 'M5 4h10l4 4v12H5zM14 4v5h5M8 13h8M8 17h5',
 } as const;
 
 export type IconName = keyof typeof PATHS;

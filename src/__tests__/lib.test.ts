@@ -127,6 +127,13 @@ describe('export markdown', () => {
     expect(md).toContain('- [ ] ~~Support MFA~~ (N/A) — _Should_');
   });
 
+  it('menulis catatan di bawah item', () => {
+    const md = toMarkdown([mod], { 'p-hash': 'done' }, 'en', { 'p-hash': 'src/auth/hash.go:42\nargon2id' });
+    expect(md).toContain('- [x] Hash passwords — _Must_\n  - Note: src/auth/hash.go:42 argon2id');
+    const id = toMarkdown([mod], {}, 'id', { 'p-hash': 'cek nanti' });
+    expect(id).toContain('  - Catatan: cek nanti');
+  });
+
   it('memakai heading per modul saat ekspor semua', () => {
     const md = toMarkdown([mod, { ...mod, id: 'x', name: l('Lain', 'Other') }], {}, 'id');
     expect(md).toContain('# KanonGrid — Checklist');

@@ -125,6 +125,15 @@ const id = {
   'profile.cta.setup': 'Atur profil',
   'profile.cta.edit': 'Ubah profil',
   'profile.skipped': 'Dilewati (profil)',
+  'note.label': 'Catatan',
+  'note.add': 'Tambah catatan',
+  'note.has': 'Ada catatan',
+  'note.field': 'Catatan atau bukti',
+  'note.hint': 'Mis. src/auth/hash.go:42 atau link PR. Maks. 500 karakter, tersimpan otomatis.',
+  'note.error.save': 'Browser menolak menyimpan catatan. Catatan hanya bertahan sampai tab ditutup.',
+  'backup.notes': 'Termasuk {n} catatan.',
+  'backup.replaceConfirmNotes': 'Ganti {n} item progres dan {m} catatan sekarang dengan isi file? Ini tidak bisa dibatalkan.',
+  'module.resetConfirmNotes': 'Hapus semua centang dan catatan di modul ini?',
 };
 
 export type UIKey = keyof typeof id;
@@ -254,6 +263,15 @@ const en: Record<UIKey, string> = {
   'profile.cta.setup': 'Set up profile',
   'profile.cta.edit': 'Edit profile',
   'profile.skipped': 'Skipped (profile)',
+  'note.label': 'Note',
+  'note.add': 'Add note',
+  'note.has': 'Has note',
+  'note.field': 'Note or evidence',
+  'note.hint': 'E.g. src/auth/hash.go:42 or a PR link. Max 500 characters, saved automatically.',
+  'note.error.save': 'Your browser refused to save the note. It will only last until you close this tab.',
+  'backup.notes': 'Includes {n} notes.',
+  'backup.replaceConfirmNotes': 'Replace your current {n} items and {m} notes with this file? This can’t be undone.',
+  'module.resetConfirmNotes': 'Clear every check and note in this module?',
 };
 
 export const UI: Record<Lang, Record<UIKey, string>> = { id, en };

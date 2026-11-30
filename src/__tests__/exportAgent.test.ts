@@ -21,7 +21,8 @@ describe('toAgentPrompt', () => {
   it('berisi instruksi tugas dan format balasan yang bisa diimpor', () => {
     expect(md).toContain('# KanonGrid');
     expect(md).toContain('"app": "kanongrid"');
-    expect(md).toContain('"version": 1');
+    expect(md).toContain('"version": 2');
+    expect(md).toContain('"notes"');
     expect(md).toContain('kanongrid-progress.json');
   });
 
@@ -59,6 +60,29 @@ describe('toAgentPrompt', () => {
     const filled = json!.replace('<ISO-8601 time>', NOW.toISOString()).replace('<item-id>', 'p-limit').replace('<other-item-id>', 'p-mfa');
     const res = parseProgressFile(filled, new Set(['p-hash', 'p-limit', 'p-mfa']));
     expect(res.ok).toBe(true);
+  });
+
+  it('contoh JSON membawa catatan yang ikut terimpor', () => {
+    const json = md.match(/```json\n([\s\S]*?)```/)?.[1] ?? '';
+    const filled = json.replaceAll('<item-id>', 'p-limit').replaceAll('<other-item-id>', 'p-mfa');
+    const res = parseProgressFile(filled, new Set(['p-limit', 'p-mfa']));
+    expect(res.ok && Object.keys(res.notes ?? {}).sort()).toEqual(['p-limit', 'p-mfa']);
+  });
+
+  it('meminta AI menulis bukti atau alasan di "notes"', () => {
+    expect(md).toMatch(/`notes`/);
+    expect(toAgentPrompt([auth], {}, 'id', NOW)).toMatch(/`notes`/);
+  });
+
+  it('catatan yang sudah ada ikut tampil sebagai konteks (satu baris)', () => {
+    const withNotes = toAgentPrompt([auth], { 'p-hash': 'done', 'p-mfa': 'na' }, 'en', NOW, {
+      'p-hash': 'src/auth/hash.go:42\nargon2id',
+      'p-mfa': 'internal tool, SSO only',
+      'p-limit': 'nginx limit_req?',
+    });
+    expect(withNotes).toMatch(/`p-hash`.*src\/auth\/hash\.go:42 argon2id/);
+    expect(withNotes).toMatch(/`p-mfa`.*internal tool, SSO only/);
+    expect(withNotes).toContain('nginx limit_req?');
   });
 
   it('contoh JSON memakai ID placeholder, bukan ID item asli', () => {

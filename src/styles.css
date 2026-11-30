@@ -452,6 +452,25 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--border-
 .backup-actions .backup-paste-toggle { grid-column: 1 / -1; }
 .review-actions .btn-primary { grid-column: 1 / -1; order: -1; }
 .export-dialog .export-preview { max-height: 40dvh; }
+
+/* ---------- Profil proyek ---------- */
+.profile-cta {
+  display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin: 0 0 24px;
+  padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.profile-cta-text { display: grid; gap: 2px; min-width: 0; }
+.profile-cta-title { font-size: 15px; }
+.profile-cta .btn { white-space: nowrap; }
+.profile-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.profile-q { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); }
+.profile-q-text { font-size: 14px; }
+.profile-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Diredupkan lewat latar dan garis putus-putus, bukan opacity, supaya kontras teks tetap AA. */
+.module-card.is-skipped { background: var(--surface-2); border-style: dashed; }
+@media (min-width: 560px) {
+  .profile-cta { flex-direction: row; align-items: center; justify-content: space-between; }
+  .profile-q { grid-template-columns: minmax(0, 1fr) 160px; align-items: center; }
+}
 @media (min-width: 768px) {
   .backup-actions, .review-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .backup-actions .backup-paste-toggle, .review-actions .btn-primary { grid-column: auto; order: 0; }

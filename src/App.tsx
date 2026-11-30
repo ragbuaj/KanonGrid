@@ -10,6 +10,7 @@ import { HomeView } from './components/HomeView';
 import { Icon } from './components/Icon';
 import { ModuleList } from './components/ModuleList';
 import { ModuleView } from './components/ModuleView';
+import { ProfileDialog } from './components/ProfileDialog';
 import { SearchDialog } from './components/SearchDialog';
 
 export default function App() {
@@ -36,6 +37,7 @@ function Shell({ route }: { route: Route }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const sheetTitleId = useId();
 
   const moduleId = route.view === 'module' ? route.moduleId : undefined;
@@ -66,6 +68,7 @@ function Shell({ route }: { route: Route }) {
     setSearchOpen(false);
     setSheetOpen(false);
     setExportOpen(false);
+    setProfileOpen(false);
   }, [route.view, moduleId, practiceId]);
 
   const switchLang = (next: Lang) => {
@@ -111,7 +114,7 @@ function Shell({ route }: { route: Route }) {
 
         <main id="main" className="main" tabIndex={-1}>
           {route.view === 'home' ? (
-            <HomeView modules={modules} sections={moduleSections} progress={progress} />
+            <HomeView modules={modules} sections={moduleSections} progress={progress} onOpenProfile={() => setProfileOpen(true)} />
           ) : (
             <ModuleView key={moduleId} meta={currentModule} progress={progress} focusPracticeId={practiceId} />
           )}
@@ -152,6 +155,7 @@ function Shell({ route }: { route: Route }) {
       </Dialog>
 
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} modules={modules} />
+      <ProfileDialog open={profileOpen} onClose={() => setProfileOpen(false)} modules={modules} />
       <ExportDialog open={exportOpen} onClose={() => setExportOpen(false)} modules={modules} currentModule={currentModule} progress={progress} />
     </div>
   );

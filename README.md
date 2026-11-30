@@ -15,9 +15,9 @@ KanonGrid groups system design best practices into modules so they are easy to f
 
 | | Indonesia | English |
 |---|---|---|
-| 📚 | 23 modul, 173 best practice dengan prioritas Wajib / Disarankan / Opsional | 23 modules, 173 practices prioritized Must / Should / Nice to have |
+| 📚 | 27 modul, 199 best practice dengan prioritas Wajib / Disarankan / Opsional | 27 modules, 199 practices prioritized Must / Should / Nice to have |
 | 🧭 | Setiap item berisi: kenapa penting, cara praktik, hal yang dihindari, contoh kode, dan referensi | Each item covers why it matters, how to apply it, what to avoid, code examples, and references |
-| 🗺️ | 37 diagram alur (SVG) yang ikut dark mode dan bisa diperbesar | 37 flow diagrams (SVG) that follow dark mode and can be zoomed |
+| 🗺️ | 43 diagram alur (SVG) yang ikut dark mode dan bisa diperbesar | 43 flow diagrams (SVG) that follow dark mode and can be zoomed |
 | 🔎 | Pencarian lintas bahasa dan tag (`/` atau `Ctrl+K`) | Cross-language and tag search (`/` or `Ctrl+K`) |
 | ✅ | Checklist dengan status selesai / N/A, progres tersimpan di browser | Checklist with done / N/A states, progress saved in the browser |
 | 📤 | Ekspor checklist ke Markdown untuk PR, Jira, atau design review | Export checklists to Markdown for PRs, Jira, or design reviews |
@@ -26,7 +26,7 @@ KanonGrid groups system design best practices into modules so they are easy to f
 
 ### Modul / Modules
 
-Authentication · Authorization · Application Security · API Design · Rate Limiting · Database & Data · Caching · Scalability · Reliability & Resilience · Messaging & Events · Background Jobs · Distributed Transactions (Saga) · Real-time · Webhooks & Integrations · Observability · File Storage · Search · Payments · Notifications · AI/LLM Integration · Privacy & Data Protection · Testing & Quality · Deployment & Operations
+Authentication · Authorization · Application Security · API Design · Architecture & Service Boundaries · Rate Limiting · Database & Data · Caching · Scalability · Reliability & Resilience · Multi-region & Disaster Recovery · Messaging & Events · Background Jobs · Distributed Transactions (Saga) · Real-time · Webhooks & Integrations · Observability · Incident Management & On-call · File Storage · Search · Payments · Notifications · AI/LLM Integration · Privacy & Data Protection · Testing & Quality · Cost Efficiency (FinOps) · Deployment & Operations
 
 ---
 

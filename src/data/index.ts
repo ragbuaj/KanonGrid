@@ -1,5 +1,6 @@
 import { aiLlm } from './modules/aiLlm';
 import { apiDesign } from './modules/apiDesign';
+import { architecture } from './modules/architecture';
 import { authentication } from './modules/authentication';
 import { authorization } from './modules/authorization';
 import { backgroundJobs } from './modules/backgroundJobs';
@@ -8,7 +9,10 @@ import { database } from './modules/database';
 import { deployment } from './modules/deployment';
 import { distributedTransactions } from './modules/distributedTransactions';
 import { fileStorage } from './modules/fileStorage';
+import { finops } from './modules/finops';
+import { incidentManagement } from './modules/incidentManagement';
 import { messaging } from './modules/messaging';
+import { multiRegion } from './modules/multiRegion';
 import { notification } from './modules/notification';
 import { observability } from './modules/observability';
 import { payment } from './modules/payment';
@@ -29,17 +33,20 @@ export const modules: Module[] = [
   authorization,
   security,
   apiDesign,
+  architecture,
   rateLimiting,
   database,
   caching,
   scalability,
   reliability,
+  multiRegion,
   messaging,
   backgroundJobs,
   distributedTransactions,
   realtime,
   webhooks,
   observability,
+  incidentManagement,
   fileStorage,
   search,
   payment,
@@ -47,5 +54,6 @@ export const modules: Module[] = [
   aiLlm,
   privacy,
   testing,
+  finops,
   deployment,
 ];

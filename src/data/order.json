@@ -2,12 +2,12 @@
   {
     "id": "security",
     "name": { "id": "Keamanan & privasi", "en": "Security & privacy" },
-    "modules": ["authentication", "authorization", "security", "supply-chain-security", "privacy", "rate-limiting"]
+    "modules": ["authentication", "authorization", "security", "supply-chain-security", "privacy", "audit-log", "rate-limiting"]
   },
   {
     "id": "foundations",
     "name": { "id": "Fondasi desain", "en": "Design foundations" },
-    "modules": ["architecture", "api-design", "database", "caching", "search", "file-storage"]
+    "modules": ["architecture", "api-design", "multi-tenancy", "database", "concurrency", "caching", "search", "file-storage"]
   },
   {
     "id": "scale",
@@ -17,12 +17,12 @@
   {
     "id": "async",
     "name": { "id": "Async & integrasi", "en": "Async & integration" },
-    "modules": ["messaging", "background-jobs", "realtime", "webhooks", "notification"]
+    "modules": ["messaging", "background-jobs", "workflow", "realtime", "webhooks", "notification"]
   },
   {
     "id": "domain",
     "name": { "id": "Domain khusus", "en": "Specialized domains" },
-    "modules": ["payment", "ai-llm", "data-pipeline"]
+    "modules": ["payment", "ai-llm", "data-pipeline", "media-processing"]
   },
   {
     "id": "client",
@@ -37,6 +37,6 @@
   {
     "id": "delivery",
     "name": { "id": "Delivery", "en": "Delivery" },
-    "modules": ["testing", "configuration", "feature-flags", "deployment"]
+    "modules": ["testing", "configuration", "infrastructure", "feature-flags", "deployment"]
   }
 ]

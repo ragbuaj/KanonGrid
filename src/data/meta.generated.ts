@@ -15,6 +15,7 @@ export const moduleGroups: ModuleGroup[] = [
       "security",
       "supply-chain-security",
       "privacy",
+      "audit-log",
       "rate-limiting"
     ]
   },
@@ -27,7 +28,9 @@ export const moduleGroups: ModuleGroup[] = [
     "moduleIds": [
       "architecture",
       "api-design",
+      "multi-tenancy",
       "database",
+      "concurrency",
       "caching",
       "search",
       "file-storage"
@@ -55,6 +58,7 @@ export const moduleGroups: ModuleGroup[] = [
     "moduleIds": [
       "messaging",
       "background-jobs",
+      "workflow",
       "realtime",
       "webhooks",
       "notification"
@@ -69,7 +73,8 @@ export const moduleGroups: ModuleGroup[] = [
     "moduleIds": [
       "payment",
       "ai-llm",
-      "data-pipeline"
+      "data-pipeline",
+      "media-processing"
     ]
   },
   {
@@ -106,6 +111,7 @@ export const moduleGroups: ModuleGroup[] = [
     "moduleIds": [
       "testing",
       "configuration",
+      "infrastructure",
       "feature-flags",
       "deployment"
     ]
@@ -917,6 +923,129 @@ export const moduleMetas: ModuleMeta[] = [
     ]
   },
   {
+    "id": "audit-log",
+    "code": "AL",
+    "name": {
+      "id": "Audit Log & Compliance",
+      "en": "Audit Log & Compliance"
+    },
+    "description": {
+      "id": "Mencatat siapa melakukan apa, kapan, dan dari mana, dengan catatan yang lengkap, tidak bisa diubah diam-diam, dan siap dipakai untuk audit maupun investigasi.",
+      "en": "Recording who did what, when, and from where, in a trail that is complete, tamper-evident, and ready for audits and investigations."
+    },
+    "file": "auditLog",
+    "practices": [
+      {
+        "id": "al-what-to-log",
+        "priority": "must",
+        "title": {
+          "id": "Catat field yang lengkap dan konsisten",
+          "en": "Record complete, consistent fields"
+        },
+        "summary": {
+          "id": "Setiap event punya pelaku, aksi, objek, waktu (UTC), asal (IP, user agent, request ID), dan hasilnya (berhasil atau ditolak).",
+          "en": "Every event has the actor, action, target, time (UTC), origin (IP, user agent, request ID), and outcome (success or denied)."
+        },
+        "tags": [
+          "audit trail",
+          "actor",
+          "impersonation",
+          "compliance"
+        ]
+      },
+      {
+        "id": "al-reliable-write",
+        "priority": "must",
+        "title": {
+          "id": "Event audit tidak boleh hilang",
+          "en": "Audit events must not be lost"
+        },
+        "summary": {
+          "id": "Tulis event audit di transaksi yang sama dengan perubahannya, atau lewat outbox, bukan dikirim begitu saja ke pipeline log.",
+          "en": "Write audit events in the same transaction as the change, or through an outbox, not fire-and-forget to a log pipeline."
+        },
+        "tags": [
+          "outbox",
+          "transaction",
+          "durability",
+          "evidence"
+        ]
+      },
+      {
+        "id": "al-tamper-evident",
+        "priority": "should",
+        "title": {
+          "id": "Buat audit log tahan manipulasi",
+          "en": "Make the audit log tamper-evident"
+        },
+        "summary": {
+          "id": "Audit log hanya bisa ditambah, tidak bisa diedit atau dihapus oleh aplikasi maupun admin biasa.",
+          "en": "The audit log is append-only: neither the app nor regular admins can edit or delete entries."
+        },
+        "tags": [
+          "append-only",
+          "worm",
+          "object lock",
+          "hash chain"
+        ]
+      },
+      {
+        "id": "al-separate-app-logs",
+        "priority": "should",
+        "title": {
+          "id": "Pisahkan dari log aplikasi",
+          "en": "Keep it separate from application logs"
+        },
+        "summary": {
+          "id": "Audit log punya skema, masa simpan, dan hak akses sendiri, tidak dicampur dengan log debug.",
+          "en": "Audit logs have their own schema, retention, and access rights, not mixed with debug logs."
+        },
+        "tags": [
+          "retention",
+          "access control",
+          "logging",
+          "separation"
+        ]
+      },
+      {
+        "id": "al-privacy",
+        "priority": "should",
+        "title": {
+          "id": "Jaga data sensitif di dalam audit log",
+          "en": "Protect sensitive data inside the audit log"
+        },
+        "summary": {
+          "id": "Jangan simpan password, token, atau nomor kartu lengkap, dan batasi data pribadi seperlunya.",
+          "en": "Don't store passwords, tokens, or full card numbers, and keep personal data to the minimum needed."
+        },
+        "tags": [
+          "pii",
+          "masking",
+          "data minimization",
+          "retention"
+        ]
+      },
+      {
+        "id": "al-customer-access",
+        "priority": "nice",
+        "title": {
+          "id": "Audit log untuk pelanggan dan alert",
+          "en": "Customer-facing audit log and alerts"
+        },
+        "summary": {
+          "id": "Admin pelanggan bisa mencari dan mengekspor audit log tenant-nya, dan aksi berisiko memicu alert.",
+          "en": "Customer admins can search and export their tenant's audit log, and risky actions trigger alerts."
+        },
+        "tags": [
+          "siem",
+          "enterprise",
+          "alerting",
+          "export"
+        ]
+      }
+    ]
+  },
+  {
     "id": "rate-limiting",
     "code": "RL",
     "name": {
@@ -1351,6 +1480,130 @@ export const moduleMetas: ModuleMeta[] = [
     ]
   },
   {
+    "id": "multi-tenancy",
+    "code": "MT",
+    "name": {
+      "id": "Multi-tenancy & SaaS",
+      "en": "Multi-tenancy & SaaS"
+    },
+    "description": {
+      "id": "Melayani banyak pelanggan (tenant) di satu sistem tanpa data mereka bocor ke satu sama lain, dan tanpa satu tenant besar memperlambat yang lain.",
+      "en": "Serving many customers (tenants) on one system without leaking their data to each other, and without one big tenant slowing everyone else down."
+    },
+    "file": "multiTenancy",
+    "practices": [
+      {
+        "id": "mt-isolation-model",
+        "priority": "must",
+        "title": {
+          "id": "Pilih model isolasi dengan sadar",
+          "en": "Choose the isolation model deliberately"
+        },
+        "summary": {
+          "id": "Tabel bersama dengan kolom tenant_id, schema per tenant, atau database per tenant. Masing-masing punya untung-rugi soal biaya, keamanan, dan operasional.",
+          "en": "Shared tables with a tenant_id column, a schema per tenant, or a database per tenant. Each trades off cost, security, and operations differently."
+        },
+        "tags": [
+          "isolation",
+          "pool",
+          "silo",
+          "saas",
+          "tenant"
+        ]
+      },
+      {
+        "id": "mt-enforce-filter",
+        "priority": "must",
+        "title": {
+          "id": "Paksa filter tenant di lapisan data",
+          "en": "Enforce tenant filtering at the data layer"
+        },
+        "summary": {
+          "id": "Jangan mengandalkan developer selalu ingat menulis WHERE tenant_id. Pakai Row-Level Security atau repository yang otomatis menambahkan filter.",
+          "en": "Don't rely on developers always remembering WHERE tenant_id. Use Row-Level Security or a repository layer that adds the filter automatically."
+        },
+        "tags": [
+          "row level security",
+          "postgres",
+          "data leak",
+          "tenant_id"
+        ]
+      },
+      {
+        "id": "mt-tenant-context",
+        "priority": "must",
+        "title": {
+          "id": "Tentukan tenant sekali dari sumber tepercaya",
+          "en": "Resolve the tenant once from a trusted source"
+        },
+        "summary": {
+          "id": "Ambil tenant dari token yang sudah diverifikasi, lalu bawa di konteks request sampai ke background job, cache key, dan log.",
+          "en": "Take the tenant from a verified token, then carry it in the request context through background jobs, cache keys, and logs."
+        },
+        "tags": [
+          "tenant context",
+          "cache key",
+          "background jobs",
+          "authorization"
+        ]
+      },
+      {
+        "id": "mt-noisy-neighbor",
+        "priority": "should",
+        "title": {
+          "id": "Cegah noisy neighbor",
+          "en": "Prevent noisy neighbors"
+        },
+        "summary": {
+          "id": "Batasi pemakaian per tenant (rate limit, kuota, antrean yang adil) supaya satu tenant besar tidak memperlambat semua yang lain.",
+          "en": "Cap usage per tenant (rate limits, quotas, fair queues) so one big tenant cannot slow everyone else down."
+        },
+        "tags": [
+          "noisy neighbor",
+          "quota",
+          "fairness",
+          "sharding"
+        ]
+      },
+      {
+        "id": "mt-lifecycle",
+        "priority": "should",
+        "title": {
+          "id": "Otomatiskan siklus hidup tenant",
+          "en": "Automate the tenant lifecycle"
+        },
+        "summary": {
+          "id": "Pembuatan, export data, restore, dan penghapusan tenant dilakukan lewat proses otomatis yang teruji, bukan script manual.",
+          "en": "Tenant creation, data export, restore, and deletion run through tested automation, not manual scripts."
+        },
+        "tags": [
+          "provisioning",
+          "offboarding",
+          "export",
+          "restore"
+        ]
+      },
+      {
+        "id": "mt-observability",
+        "priority": "nice",
+        "title": {
+          "id": "Observability dan biaya per tenant",
+          "en": "Per-tenant observability and cost"
+        },
+        "summary": {
+          "id": "Sertakan ID tenant di log dan trace, dan ukur pemakaian resource per tenant.",
+          "en": "Include the tenant ID in logs and traces, and measure resource usage per tenant."
+        },
+        "tags": [
+          "observability",
+          "cardinality",
+          "cost",
+          "tenant config"
+        ]
+      }
+    ]
+  },
+  {
     "id": "database",
     "code": "DB",
     "name": {
@@ -1524,6 +1777,129 @@ export const moduleMetas: ModuleMeta[] = [
           "archive",
           "partition",
           "cleanup"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "concurrency",
+    "code": "CC",
+    "name": {
+      "id": "Concurrency & Konsistensi Data",
+      "en": "Concurrency & Data Consistency"
+    },
+    "description": {
+      "id": "Menjaga data tetap benar saat banyak request mengubah hal yang sama di waktu bersamaan: race condition, lost update, dan double booking.",
+      "en": "Keeping data correct when many requests change the same thing at once: race conditions, lost updates, and double bookings."
+    },
+    "file": "concurrency",
+    "practices": [
+      {
+        "id": "cc-atomic-update",
+        "priority": "must",
+        "title": {
+          "id": "Gabungkan cek dan ubah dalam satu operasi atomik",
+          "en": "Combine check and change into one atomic operation"
+        },
+        "summary": {
+          "id": "Daripada baca dulu lalu tulis, biarkan database mengecek syaratnya di dalam UPDATE yang sama.",
+          "en": "Instead of reading then writing, let the database check the condition inside the same UPDATE."
+        },
+        "tags": [
+          "race condition",
+          "atomic",
+          "inventory",
+          "flash sale"
+        ]
+      },
+      {
+        "id": "cc-constraints",
+        "priority": "must",
+        "title": {
+          "id": "Jaga aturan bisnis dengan constraint database",
+          "en": "Enforce business rules with database constraints"
+        },
+        "summary": {
+          "id": "Pakai unique, check, dan exclusion constraint, bukan hanya pengecekan \"sudah ada belum?\" di aplikasi.",
+          "en": "Use unique, check, and exclusion constraints, not just \"does it exist yet?\" checks in the app."
+        },
+        "tags": [
+          "unique constraint",
+          "exclusion constraint",
+          "double booking",
+          "postgres"
+        ]
+      },
+      {
+        "id": "cc-optimistic-locking",
+        "priority": "should",
+        "title": {
+          "id": "Optimistic locking untuk form yang diedit lama",
+          "en": "Optimistic locking for long-lived edits"
+        },
+        "summary": {
+          "id": "Simpan kolom version, dan UPDATE hanya berhasil kalau version belum berubah sejak data dibaca.",
+          "en": "Keep a version column, and the UPDATE only succeeds if the version is unchanged since the data was read."
+        },
+        "tags": [
+          "optimistic locking",
+          "version",
+          "etag",
+          "lost update"
+        ]
+      },
+      {
+        "id": "cc-pessimistic-locking",
+        "priority": "should",
+        "title": {
+          "id": "Lock baris secukupnya dan sesingkat mungkin",
+          "en": "Lock rows sparingly and briefly"
+        },
+        "summary": {
+          "id": "Pakai SELECT ... FOR UPDATE untuk bagian kritis yang pendek, dengan urutan lock yang konsisten.",
+          "en": "Use SELECT ... FOR UPDATE for short critical sections, with a consistent lock order."
+        },
+        "tags": [
+          "select for update",
+          "deadlock",
+          "skip locked",
+          "transactions"
+        ]
+      },
+      {
+        "id": "cc-isolation-levels",
+        "priority": "should",
+        "title": {
+          "id": "Pahami isolation level yang dipakai",
+          "en": "Know which isolation level you run on"
+        },
+        "summary": {
+          "id": "Default Postgres adalah Read Committed dan MySQL InnoDB adalah Repeatable Read. Keduanya masih mengizinkan anomali seperti write skew.",
+          "en": "Postgres defaults to Read Committed and MySQL InnoDB to Repeatable Read. Both still allow anomalies such as write skew."
+        },
+        "tags": [
+          "isolation level",
+          "serializable",
+          "write skew",
+          "retry"
+        ]
+      },
+      {
+        "id": "cc-distributed-locks",
+        "priority": "nice",
+        "title": {
+          "id": "Hati-hati dengan distributed lock",
+          "en": "Be careful with distributed locks"
+        },
+        "summary": {
+          "id": "Hindari kalau bisa. Kalau terpaksa, pakai lease dengan TTL dan fencing token, dan jangan andalkan lock Redis untuk kebenaran data.",
+          "en": "Avoid them if you can. If you must, use leases with TTLs and fencing tokens, and don't rely on Redis locks for correctness."
+        },
+        "tags": [
+          "distributed lock",
+          "fencing token",
+          "redis",
+          "lease"
         ]
       }
     ]
@@ -2783,6 +3159,129 @@ export const moduleMetas: ModuleMeta[] = [
     ]
   },
   {
+    "id": "workflow",
+    "code": "WF",
+    "name": {
+      "id": "Workflow & State Machine",
+      "en": "Workflows & State Machines"
+    },
+    "description": {
+      "id": "Mengelola proses bisnis bertahap yang bisa berlangsung berjam-jam sampai berhari-hari, dengan status yang jelas, timeout, dan langkah yang aman diulang.",
+      "en": "Managing multi-step business processes that can run for hours or days, with explicit states, timeouts, and safely retryable steps."
+    },
+    "file": "workflow",
+    "practices": [
+      {
+        "id": "wf-explicit-states",
+        "priority": "must",
+        "title": {
+          "id": "Status dan transisi yang eksplisit",
+          "en": "Explicit states and transitions"
+        },
+        "summary": {
+          "id": "Daftarkan status yang ada dan transisi yang diizinkan di satu tempat, lalu tolak transisi lain.",
+          "en": "List the states and allowed transitions in one place, and reject every other transition."
+        },
+        "tags": [
+          "state machine",
+          "status",
+          "transitions",
+          "invariants"
+        ]
+      },
+      {
+        "id": "wf-timeouts",
+        "priority": "must",
+        "title": {
+          "id": "Setiap status menunggu punya timeout",
+          "en": "Every waiting state has a timeout"
+        },
+        "summary": {
+          "id": "Tentukan berapa lama sebuah status boleh menunggu dan apa yang terjadi setelahnya, misalnya batal otomatis dan stok dikembalikan.",
+          "en": "Define how long a state may wait and what happens next, e.g. auto-cancel and release reserved stock."
+        },
+        "tags": [
+          "timeout",
+          "deadline",
+          "reminder",
+          "approval"
+        ]
+      },
+      {
+        "id": "wf-idempotent-steps",
+        "priority": "must",
+        "title": {
+          "id": "Setiap langkah aman diulang",
+          "en": "Every step is safe to retry"
+        },
+        "summary": {
+          "id": "Workflow engine dan job runner akan mengulang langkah yang gagal, jadi setiap langkah harus idempoten.",
+          "en": "Workflow engines and job runners retry failed steps, so every step must be idempotent."
+        },
+        "tags": [
+          "idempotency",
+          "retry",
+          "temporal",
+          "activities"
+        ]
+      },
+      {
+        "id": "wf-durable-execution",
+        "priority": "should",
+        "title": {
+          "id": "Proses panjang disimpan, bukan ditunggu di memori",
+          "en": "Persist long processes, never wait in memory"
+        },
+        "summary": {
+          "id": "Untuk proses yang berlangsung lama, pakai workflow engine (Temporal, AWS Step Functions) atau status yang disimpan di database plus scheduler.",
+          "en": "For long-running processes, use a workflow engine (Temporal, AWS Step Functions) or persisted state plus a scheduler."
+        },
+        "tags": [
+          "durable execution",
+          "temporal",
+          "step functions",
+          "long-running"
+        ]
+      },
+      {
+        "id": "wf-history",
+        "priority": "should",
+        "title": {
+          "id": "Catat riwayat transisi",
+          "en": "Record transition history"
+        },
+        "summary": {
+          "id": "Simpan setiap perpindahan status: dari mana, ke mana, siapa yang memicu, alasannya, dan kapan.",
+          "en": "Store every state change: from, to, who triggered it, why, and when."
+        },
+        "tags": [
+          "history",
+          "timeline",
+          "support",
+          "audit"
+        ]
+      },
+      {
+        "id": "wf-versioning",
+        "priority": "nice",
+        "title": {
+          "id": "Versi workflow saat definisinya berubah",
+          "en": "Version workflows when definitions change"
+        },
+        "summary": {
+          "id": "Proses yang sedang berjalan tetap memakai definisi lamanya, sedangkan proses baru memakai versi baru.",
+          "en": "Running processes keep their old definition while new ones use the new version."
+        },
+        "tags": [
+          "versioning",
+          "migration",
+          "long-running",
+          "deploy"
+        ]
+      }
+    ]
+  },
+  {
     "id": "realtime",
     "code": "RT",
     "name": {
@@ -3606,6 +4105,129 @@ export const moduleMetas: ModuleMeta[] = [
           "pseudonymization",
           "column security",
           "privacy"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "media-processing",
+    "code": "MP",
+    "name": {
+      "id": "Media Processing",
+      "en": "Media Processing"
+    },
+    "description": {
+      "id": "Memproses gambar dan video dari user dengan aman dan hemat: validasi, resize, transcode, dan penyajian lewat CDN.",
+      "en": "Processing user images and video safely and efficiently: validation, resizing, transcoding, and CDN delivery."
+    },
+    "file": "mediaProcessing",
+    "practices": [
+      {
+        "id": "mp-async",
+        "priority": "must",
+        "title": {
+          "id": "Proses media di luar request",
+          "en": "Process media off the request path"
+        },
+        "summary": {
+          "id": "Resize dan transcode dijalankan oleh worker lewat antrean, sementara user melihat status \"sedang diproses\".",
+          "en": "Resizing and transcoding run in workers via a queue while the user sees a \"processing\" status."
+        },
+        "tags": [
+          "async",
+          "queue",
+          "workers",
+          "status"
+        ]
+      },
+      {
+        "id": "mp-validate",
+        "priority": "must",
+        "title": {
+          "id": "Validasi file sebelum diproses",
+          "en": "Validate files before processing"
+        },
+        "summary": {
+          "id": "Cek tipe asli dari isi file (magic bytes), batasi ukuran file dan dimensi gambar, dan hapus metadata EXIF.",
+          "en": "Check the real type from file contents (magic bytes), cap file size and image dimensions, and strip EXIF metadata."
+        },
+        "tags": [
+          "validation",
+          "magic bytes",
+          "exif",
+          "decompression bomb"
+        ]
+      },
+      {
+        "id": "mp-isolate-workers",
+        "priority": "should",
+        "title": {
+          "id": "Isolasi worker media",
+          "en": "Isolate media workers"
+        },
+        "summary": {
+          "id": "Jalankan library media di worker terpisah dengan batas memori, CPU, waktu, dan izin jaringan yang minimal.",
+          "en": "Run media libraries in separate workers with tight memory, CPU, time, and network limits."
+        },
+        "tags": [
+          "sandbox",
+          "imagemagick",
+          "ffmpeg",
+          "least privilege"
+        ]
+      },
+      {
+        "id": "mp-variants",
+        "priority": "should",
+        "title": {
+          "id": "Buat varian ukuran dan format modern",
+          "en": "Generate size variants and modern formats"
+        },
+        "summary": {
+          "id": "Sediakan beberapa ukuran gambar dalam AVIF/WebP dengan fallback, atau pakai image CDN dengan daftar ukuran yang diizinkan.",
+          "en": "Serve several image sizes in AVIF/WebP with fallbacks, or use an image CDN with an allowlist of sizes."
+        },
+        "tags": [
+          "avif",
+          "webp",
+          "srcset",
+          "image cdn"
+        ]
+      },
+      {
+        "id": "mp-video-streaming",
+        "priority": "should",
+        "title": {
+          "id": "Video lewat adaptive streaming",
+          "en": "Serve video with adaptive streaming"
+        },
+        "summary": {
+          "id": "Transcode video ke beberapa kualitas dalam format HLS atau DASH, jangan sajikan file MP4 asli yang besar.",
+          "en": "Transcode videos into several quality levels in HLS or DASH instead of serving large original MP4s."
+        },
+        "tags": [
+          "hls",
+          "dash",
+          "transcoding",
+          "video"
+        ]
+      },
+      {
+        "id": "mp-lifecycle",
+        "priority": "nice",
+        "title": {
+          "id": "Kelola file asli dan varian",
+          "en": "Manage originals and variants"
+        },
+        "summary": {
+          "id": "Simpan file asli untuk diproses ulang nanti, pakai URL varian yang immutable, dan hapus semua varian saat file asli dihapus.",
+          "en": "Keep originals for future reprocessing, use immutable variant URLs, and delete all variants when the original is deleted."
+        },
+        "tags": [
+          "originals",
+          "immutable urls",
+          "lifecycle",
+          "storage cost"
         ]
       }
     ]
@@ -4798,6 +5420,129 @@ export const moduleMetas: ModuleMeta[] = [
           "gitops",
           "terraform",
           "argo cd"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "infrastructure",
+    "code": "IC",
+    "name": {
+      "id": "Infrastructure & Containers",
+      "en": "Infrastructure & Containers"
+    },
+    "description": {
+      "id": "Mengelola infrastruktur sebagai kode dan menjalankan container dengan resource, health check, dan shutdown yang benar.",
+      "en": "Managing infrastructure as code and running containers with the right resources, health checks, and shutdown behavior."
+    },
+    "file": "infrastructure",
+    "practices": [
+      {
+        "id": "ic-iac",
+        "priority": "must",
+        "title": {
+          "id": "Semua infrastruktur ditulis sebagai kode",
+          "en": "All infrastructure defined as code"
+        },
+        "summary": {
+          "id": "Server, database, jaringan, dan izin dibuat lewat Terraform/OpenTofu/Pulumi dan diubah lewat PR, bukan klik di console.",
+          "en": "Servers, databases, networks, and permissions are created with Terraform/OpenTofu/Pulumi and changed via PRs, not console clicks."
+        },
+        "tags": [
+          "terraform",
+          "opentofu",
+          "infrastructure as code",
+          "gitops"
+        ]
+      },
+      {
+        "id": "ic-remote-state",
+        "priority": "must",
+        "title": {
+          "id": "State remote dengan locking dan akses terbatas",
+          "en": "Remote state with locking and restricted access"
+        },
+        "summary": {
+          "id": "Simpan state Terraform di backend remote yang terenkripsi dan punya lock, dan pisahkan state per environment.",
+          "en": "Keep Terraform state in an encrypted remote backend with locking, split per environment."
+        },
+        "tags": [
+          "terraform state",
+          "locking",
+          "blast radius",
+          "secrets"
+        ]
+      },
+      {
+        "id": "ic-resources",
+        "priority": "must",
+        "title": {
+          "id": "Atur resource request dan limit",
+          "en": "Set resource requests and limits"
+        },
+        "summary": {
+          "id": "Setiap container punya request CPU dan memori, plus limit memori, berdasarkan pemakaian yang diukur.",
+          "en": "Every container has CPU and memory requests, plus a memory limit, based on measured usage."
+        },
+        "tags": [
+          "kubernetes",
+          "requests",
+          "limits",
+          "oomkilled"
+        ]
+      },
+      {
+        "id": "ic-probes",
+        "priority": "must",
+        "title": {
+          "id": "Bedakan liveness, readiness, dan startup probe",
+          "en": "Distinguish liveness, readiness, and startup probes"
+        },
+        "summary": {
+          "id": "Readiness menentukan pod menerima trafik atau tidak. Liveness hanya mengecek proses macet. Startup probe memberi waktu untuk aplikasi yang lambat start.",
+          "en": "Readiness decides whether a pod gets traffic. Liveness only checks for a stuck process. Startup probes give slow-starting apps time."
+        },
+        "tags": [
+          "liveness",
+          "readiness",
+          "health check",
+          "kubernetes"
+        ]
+      },
+      {
+        "id": "ic-graceful-shutdown",
+        "priority": "should",
+        "title": {
+          "id": "Shutdown yang rapi",
+          "en": "Graceful shutdown"
+        },
+        "summary": {
+          "id": "Saat menerima SIGTERM, aplikasi berhenti menerima request baru dan menyelesaikan yang sedang berjalan sebelum keluar.",
+          "en": "On SIGTERM, the app stops accepting new requests and finishes in-flight ones before exiting."
+        },
+        "tags": [
+          "sigterm",
+          "graceful shutdown",
+          "zero downtime",
+          "prestop"
+        ]
+      },
+      {
+        "id": "ic-immutable",
+        "priority": "nice",
+        "title": {
+          "id": "Infrastruktur immutable dan environment yang mirip",
+          "en": "Immutable infrastructure and similar environments"
+        },
+        "summary": {
+          "id": "Jangan patch server lewat SSH. Ganti dengan image baru, dan pakai modul yang sama untuk dev, staging, dan production.",
+          "en": "Don't patch servers over SSH. Replace them with new images, and use the same modules for dev, staging, and production."
+        },
+        "tags": [
+          "immutable infrastructure",
+          "environment parity",
+          "modules",
+          "preview environments"
         ]
       }
     ]

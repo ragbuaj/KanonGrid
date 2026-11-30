@@ -15,9 +15,9 @@ KanonGrid groups system design best practices into modules so they are easy to f
 
 | | Indonesia | English |
 |---|---|---|
-| 📚 | 35 modul, 248 best practice dengan prioritas Wajib / Disarankan / Opsional | 35 modules, 248 practices prioritized Must / Should / Nice to have |
+| 📚 | 41 modul, 284 best practice dengan prioritas Wajib / Disarankan / Opsional | 41 modules, 284 practices prioritized Must / Should / Nice to have |
 | 🧭 | Setiap item berisi: kenapa penting, cara praktik, hal yang dihindari, contoh kode, dan referensi | Each item covers why it matters, how to apply it, what to avoid, code examples, and references |
-| 🗺️ | 51 diagram alur (SVG) yang ikut dark mode dan bisa diperbesar | 51 flow diagrams (SVG) that follow dark mode and can be zoomed |
+| 🗺️ | 57 diagram alur (SVG) yang ikut dark mode dan bisa diperbesar | 57 flow diagrams (SVG) that follow dark mode and can be zoomed |
 | 🔎 | Pencarian lintas bahasa di judul, ringkasan, dan tag (`/` atau `Ctrl+K`) | Cross-language search over titles, summaries, and tags (`/` or `Ctrl+K`) |
 | ⚡ | Detail modul dimuat saat dibuka, jadi halaman awal tetap ringan | Module details load on demand, keeping the first load light |
 | ✅ | Checklist dengan status selesai / N/A, progres tersimpan di browser | Checklist with done / N/A states, progress saved in the browser |
@@ -29,14 +29,14 @@ KanonGrid groups system design best practices into modules so they are easy to f
 
 | Kelompok / Group | Modul / Modules |
 |---|---|
-| Keamanan & privasi / Security & privacy | Authentication · Authorization · Application Security · Supply Chain Security · Privacy & Data Protection · Rate Limiting |
-| Fondasi desain / Design foundations | Architecture & Service Boundaries · API Design · Database & Data · Caching · Search · File Storage |
+| Keamanan & privasi / Security & privacy | Authentication · Authorization · Application Security · Supply Chain Security · Privacy & Data Protection · Audit Log & Compliance · Rate Limiting |
+| Fondasi desain / Design foundations | Architecture & Service Boundaries · API Design · Multi-tenancy & SaaS · Database & Data · Concurrency & Data Consistency · Caching · Search · File Storage |
 | Skala & keandalan / Scale & reliability | Scalability · Reliability & Resilience · Multi-region & Disaster Recovery · Distributed Transactions (Saga) |
-| Async & integrasi / Async & integration | Messaging & Events · Background Jobs · Real-time · Webhooks & Integrations · Notifications |
-| Domain khusus / Specialized domains | Payments · AI/LLM Integration · Data Pipeline & Analytics |
+| Async & integrasi / Async & integration | Messaging & Events · Background Jobs · Workflows & State Machines · Real-time · Webhooks & Integrations · Notifications |
+| Domain khusus / Specialized domains | Payments · AI/LLM Integration · Data Pipeline & Analytics · Media Processing |
 | Frontend & klien / Frontend & clients | Frontend Performance · Accessibility · Internationalization (i18n) · Mobile & Offline Sync |
 | Operasional / Operations | Observability · Incident Management & On-call · Cost Efficiency (FinOps) |
-| Delivery | Testing & Quality · Configuration Management · Feature Flags & Experimentation · Deployment & Operations |
+| Delivery | Testing & Quality · Configuration Management · Infrastructure & Containers · Feature Flags & Experimentation · Deployment & Operations |
 
 ---
 

@@ -59,9 +59,9 @@ codes.forEach((code, i) => {
 let px = 80;
 let pills = '';
 for (const [value, label] of [
-  ['35', 'modules'],
-  ['248', 'best practices'],
-  ['51', 'diagrams'],
+  ['41', 'modules'],
+  ['284', 'best practices'],
+  ['57', 'diagrams'],
   ['ID', '· EN'],
 ]) {
   const w = 50 + (value.length + label.length) * 9.4;

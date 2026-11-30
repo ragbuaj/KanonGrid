@@ -544,6 +544,130 @@ export const moduleMetas: ModuleMeta[] = [
     ]
   },
   {
+    "id": "supply-chain-security",
+    "code": "SS",
+    "name": {
+      "id": "Supply Chain Security",
+      "en": "Supply Chain Security"
+    },
+    "description": {
+      "id": "Melindungi jalur dari kode sumber sampai artefak yang berjalan di production: dependency, pipeline CI, dan build.",
+      "en": "Protecting the path from source code to the artifact running in production: dependencies, CI pipelines, and builds."
+    },
+    "file": "supplyChain",
+    "practices": [
+      {
+        "id": "ss-lockfile-ci",
+        "priority": "must",
+        "title": {
+          "id": "Commit lockfile dan install secara deterministik",
+          "en": "Commit lockfiles and install deterministically"
+        },
+        "summary": {
+          "id": "Simpan lockfile di repo dan gunakan perintah install yang patuh lockfile di CI (npm ci, pip install --require-hashes, go mod verify).",
+          "en": "Keep lockfiles in the repo and use lockfile-respecting installs in CI (npm ci, pip install --require-hashes, go mod verify)."
+        },
+        "tags": [
+          "lockfile",
+          "npm ci",
+          "reproducible build",
+          "dependencies"
+        ]
+      },
+      {
+        "id": "ss-pin-actions",
+        "priority": "must",
+        "title": {
+          "id": "Pin GitHub Actions ke commit SHA",
+          "en": "Pin GitHub Actions to a commit SHA"
+        },
+        "summary": {
+          "id": "Rujuk action pihak ketiga dengan SHA lengkap, bukan tag seperti @v4 yang bisa dipindahkan.",
+          "en": "Reference third-party actions by full SHA, not tags like @v4 that can be moved."
+        },
+        "tags": [
+          "github actions",
+          "ci",
+          "pinning",
+          "sha"
+        ]
+      },
+      {
+        "id": "ss-ci-least-privilege",
+        "priority": "must",
+        "title": {
+          "id": "Token CI dengan izin minimal dan tanpa kunci jangka panjang",
+          "en": "Least-privilege CI tokens, no long-lived keys"
+        },
+        "summary": {
+          "id": "Batasi izin token CI per job, dan pakai OIDC untuk deploy ke cloud alih-alih menyimpan access key permanen.",
+          "en": "Restrict CI token permissions per job, and use OIDC for cloud deploys instead of storing permanent access keys."
+        },
+        "tags": [
+          "ci",
+          "oidc",
+          "permissions",
+          "secrets"
+        ]
+      },
+      {
+        "id": "ss-dependency-confusion",
+        "priority": "should",
+        "title": {
+          "id": "Cegah dependency confusion dan typosquatting",
+          "en": "Prevent dependency confusion and typosquatting"
+        },
+        "summary": {
+          "id": "Pakai scope/namespace untuk paket internal, kunci registry per scope, dan periksa nama paket baru dengan teliti.",
+          "en": "Use scopes/namespaces for internal packages, pin registries per scope, and check new package names carefully."
+        },
+        "tags": [
+          "dependency confusion",
+          "typosquatting",
+          "registry",
+          "npm"
+        ]
+      },
+      {
+        "id": "ss-sbom-signing",
+        "priority": "should",
+        "title": {
+          "id": "SBOM dan tanda tangan artefak",
+          "en": "SBOMs and signed artifacts"
+        },
+        "summary": {
+          "id": "Buat daftar komponen (SBOM) untuk setiap build dan tandatangani image/artefak, lalu verifikasi sebelum deploy.",
+          "en": "Generate a component list (SBOM) for every build, sign images/artifacts, and verify them before deploying."
+        },
+        "tags": [
+          "sbom",
+          "cosign",
+          "sigstore",
+          "slsa",
+          "provenance"
+        ]
+      },
+      {
+        "id": "ss-minimal-images",
+        "priority": "nice",
+        "title": {
+          "id": "Image container yang minimal",
+          "en": "Minimal container images"
+        },
+        "summary": {
+          "id": "Pakai base image kecil (distroless/alpine/slim) dan multi-stage build supaya tool build tidak ikut ke production.",
+          "en": "Use small base images (distroless/alpine/slim) and multi-stage builds so build tools never ship to production."
+        },
+        "tags": [
+          "container",
+          "distroless",
+          "multi-stage",
+          "non-root"
+        ]
+      }
+    ]
+  },
+  {
     "id": "api-design",
     "code": "AP",
     "name": {
@@ -2957,6 +3081,129 @@ export const moduleMetas: ModuleMeta[] = [
     ]
   },
   {
+    "id": "data-pipeline",
+    "code": "DA",
+    "name": {
+      "id": "Data Pipeline & Analytics",
+      "en": "Data Pipeline & Analytics"
+    },
+    "description": {
+      "id": "Memindahkan data dari sistem operasional ke analytics secara andal, bisa diulang, terjaga kualitasnya, dan aman untuk data pribadi.",
+      "en": "Moving data from operational systems to analytics reliably, repeatably, with quality checks, and safely for personal data."
+    },
+    "file": "dataPipeline",
+    "practices": [
+      {
+        "id": "da-separate-workloads",
+        "priority": "must",
+        "title": {
+          "id": "Pisahkan analytics dari database aplikasi",
+          "en": "Keep analytics off the application database"
+        },
+        "summary": {
+          "id": "Query laporan berat dijalankan di warehouse atau replica khusus, bukan di database production.",
+          "en": "Run heavy reporting queries in a warehouse or dedicated replica, not the production database."
+        },
+        "tags": [
+          "oltp",
+          "olap",
+          "warehouse",
+          "cdc"
+        ]
+      },
+      {
+        "id": "da-idempotent-jobs",
+        "priority": "must",
+        "title": {
+          "id": "Job data yang bisa diulang dengan aman",
+          "en": "Re-runnable, idempotent data jobs"
+        },
+        "summary": {
+          "id": "Menjalankan ulang job untuk periode yang sama harus menghasilkan data yang sama, tanpa dobel.",
+          "en": "Re-running a job for the same period must produce the same data, without duplicates."
+        },
+        "tags": [
+          "idempotent",
+          "backfill",
+          "partition",
+          "merge"
+        ]
+      },
+      {
+        "id": "da-data-contracts",
+        "priority": "should",
+        "title": {
+          "id": "Kontrak data dengan tim sumber",
+          "en": "Data contracts with source teams"
+        },
+        "summary": {
+          "id": "Sepakati skema, arti kolom, dan aturan perubahan untuk data yang dipakai analytics.",
+          "en": "Agree on schemas, column meanings, and change rules for data consumed by analytics."
+        },
+        "tags": [
+          "data contract",
+          "schema",
+          "ownership",
+          "lineage"
+        ]
+      },
+      {
+        "id": "da-quality-tests",
+        "priority": "should",
+        "title": {
+          "id": "Uji kualitas data otomatis",
+          "en": "Automated data quality tests"
+        },
+        "summary": {
+          "id": "Cek keunikan, nilai kosong, rentang, relasi, dan kesegaran data setiap kali pipeline jalan.",
+          "en": "Check uniqueness, nulls, ranges, relationships, and freshness every time the pipeline runs."
+        },
+        "tags": [
+          "data quality",
+          "dbt",
+          "great expectations",
+          "freshness"
+        ]
+      },
+      {
+        "id": "da-event-time",
+        "priority": "should",
+        "title": {
+          "id": "Bedakan waktu kejadian dan waktu diproses",
+          "en": "Distinguish event time from processing time"
+        },
+        "summary": {
+          "id": "Simpan kapan event terjadi (event time) terpisah dari kapan event diterima, dan siapkan data yang terlambat datang.",
+          "en": "Store when an event happened (event time) separately from when it arrived, and plan for late data."
+        },
+        "tags": [
+          "event time",
+          "late data",
+          "streaming",
+          "utc"
+        ]
+      },
+      {
+        "id": "da-pii",
+        "priority": "must",
+        "title": {
+          "id": "Lindungi data pribadi di warehouse",
+          "en": "Protect personal data in the warehouse"
+        },
+        "summary": {
+          "id": "Bawa data pribadi seperlunya, samarkan (pseudonymize) identitas, dan batasi akses per kolom.",
+          "en": "Bring only the personal data you need, pseudonymize identities, and restrict access per column."
+        },
+        "tags": [
+          "pii",
+          "pseudonymization",
+          "column security",
+          "privacy"
+        ]
+      }
+    ]
+  },
+  {
     "id": "payment",
     "code": "PY",
     "name": {
@@ -4319,6 +4566,251 @@ export const moduleMetas: ModuleMeta[] = [
           "unit economics",
           "cost per user",
           "design review"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "configuration",
+    "code": "CM",
+    "name": {
+      "id": "Configuration Management",
+      "en": "Configuration Management"
+    },
+    "description": {
+      "id": "Mengelola konfigurasi aplikasi supaya tervalidasi, terlacak, bisa di-rollback, dan tidak tercampur dengan secret.",
+      "en": "Managing app configuration so it is validated, tracked, revertible, and kept separate from secrets."
+    },
+    "file": "configuration",
+    "practices": [
+      {
+        "id": "cm-validate-startup",
+        "priority": "must",
+        "title": {
+          "id": "Validasi konfigurasi saat aplikasi start",
+          "en": "Validate configuration at startup"
+        },
+        "summary": {
+          "id": "Baca semua konfigurasi di satu tempat, validasi dengan skema, dan gagalkan startup kalau ada yang salah.",
+          "en": "Load all configuration in one place, validate it with a schema, and fail startup if anything is wrong."
+        },
+        "tags": [
+          "validation",
+          "schema",
+          "fail fast",
+          "startup"
+        ]
+      },
+      {
+        "id": "cm-separate-secrets",
+        "priority": "must",
+        "title": {
+          "id": "Pisahkan konfigurasi dari secret",
+          "en": "Separate configuration from secrets"
+        },
+        "summary": {
+          "id": "Nilai biasa (timeout, URL publik) boleh di repo; password dan API key hanya dari secret manager.",
+          "en": "Plain values (timeouts, public URLs) can live in the repo; passwords and API keys come only from a secret manager."
+        },
+        "tags": [
+          "secrets",
+          "configuration",
+          "secret manager",
+          "review"
+        ]
+      },
+      {
+        "id": "cm-as-code",
+        "priority": "should",
+        "title": {
+          "id": "Konfigurasi sebagai kode yang di-review",
+          "en": "Configuration as reviewed code"
+        },
+        "summary": {
+          "id": "Perubahan konfigurasi production melewati PR dan pipeline yang sama dengan kode.",
+          "en": "Production config changes go through the same PRs and pipeline as code."
+        },
+        "tags": [
+          "gitops",
+          "config as code",
+          "audit",
+          "review"
+        ]
+      },
+      {
+        "id": "cm-dynamic-rollout",
+        "priority": "should",
+        "title": {
+          "id": "Konfigurasi dinamis diluncurkan bertahap",
+          "en": "Roll out dynamic config gradually"
+        },
+        "summary": {
+          "id": "Konfigurasi yang bisa berubah tanpa deploy tetap divalidasi, diluncurkan bertahap, dan bisa dikembalikan dengan cepat.",
+          "en": "Config that changes without a deploy is still validated, rolled out gradually, and quickly revertible."
+        },
+        "tags": [
+          "dynamic config",
+          "rollout",
+          "rollback",
+          "last known good"
+        ]
+      },
+      {
+        "id": "cm-documented-keys",
+        "priority": "nice",
+        "title": {
+          "id": "Dokumentasikan setiap kunci konfigurasi",
+          "en": "Document every configuration key"
+        },
+        "summary": {
+          "id": "Setiap kunci punya penjelasan, satuan, nilai default, dan contoh di .env.example atau README.",
+          "en": "Every key has a description, unit, default, and example in .env.example or the README."
+        },
+        "tags": [
+          "documentation",
+          "env example",
+          "onboarding"
+        ]
+      },
+      {
+        "id": "cm-drift-detection",
+        "priority": "nice",
+        "title": {
+          "id": "Deteksi drift konfigurasi",
+          "en": "Detect configuration drift"
+        },
+        "summary": {
+          "id": "Bandingkan konfigurasi yang berjalan dengan yang ada di repo, dan beri alert saat berbeda.",
+          "en": "Compare running configuration with what is in the repo, and alert when they differ."
+        },
+        "tags": [
+          "drift",
+          "gitops",
+          "terraform",
+          "argo cd"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feature-flags",
+    "code": "FF",
+    "name": {
+      "id": "Feature Flags & Experimentation",
+      "en": "Feature Flags & Experimentation"
+    },
+    "description": {
+      "id": "Mengendalikan siapa melihat fitur apa tanpa deploy ulang, dan menguji perubahan dengan eksperimen yang jujur.",
+      "en": "Controlling who sees which feature without redeploying, and testing changes with honest experiments."
+    },
+    "file": "featureFlags",
+    "practices": [
+      {
+        "id": "ff-flag-types",
+        "priority": "should",
+        "title": {
+          "id": "Bedakan jenis flag",
+          "en": "Distinguish flag types"
+        },
+        "summary": {
+          "id": "Flag rilis (sementara), kill switch operasional (jangka panjang), flag eksperimen, dan flag izin/paket punya aturan berbeda.",
+          "en": "Release flags (temporary), ops kill switches (long-lived), experiment flags, and permission/plan flags follow different rules."
+        },
+        "tags": [
+          "feature flags",
+          "kill switch",
+          "release toggle",
+          "flag types"
+        ]
+      },
+      {
+        "id": "ff-safe-defaults",
+        "priority": "must",
+        "title": {
+          "id": "Default yang aman saat flag service gagal",
+          "en": "Safe defaults when the flag service fails"
+        },
+        "summary": {
+          "id": "Setiap flag punya nilai default di kode, dan aplikasi tetap jalan kalau flag service lambat atau mati.",
+          "en": "Every flag has a default in code, and the app keeps working if the flag service is slow or down."
+        },
+        "tags": [
+          "defaults",
+          "resilience",
+          "flag service",
+          "cache"
+        ]
+      },
+      {
+        "id": "ff-consistent-assignment",
+        "priority": "should",
+        "title": {
+          "id": "Pembagian user yang konsisten",
+          "en": "Consistent user assignment"
+        },
+        "summary": {
+          "id": "Untuk rollout persentase, hash ID user (atau tenant) supaya user yang sama selalu mendapat variasi yang sama.",
+          "en": "For percentage rollouts, hash the user (or tenant) ID so the same user always gets the same variation."
+        },
+        "tags": [
+          "rollout",
+          "bucketing",
+          "hashing",
+          "consistency"
+        ]
+      },
+      {
+        "id": "ff-cleanup",
+        "priority": "should",
+        "title": {
+          "id": "Hapus flag yang sudah selesai",
+          "en": "Remove finished flags"
+        },
+        "summary": {
+          "id": "Flag rilis yang sudah 100% aktif dihapus dari kode dan dari flag service dalam waktu yang ditentukan.",
+          "en": "Release flags at 100% are removed from code and the flag service within a set time."
+        },
+        "tags": [
+          "technical debt",
+          "cleanup",
+          "expiry",
+          "ownership"
+        ]
+      },
+      {
+        "id": "ff-experiment-design",
+        "priority": "should",
+        "title": {
+          "id": "Rancang eksperimen sebelum menjalankannya",
+          "en": "Design experiments before running them"
+        },
+        "summary": {
+          "id": "Tentukan metrik utama, metrik pengaman (guardrail), dan ukuran sampel sebelum A/B test dimulai.",
+          "en": "Define the primary metric, guardrail metrics, and sample size before an A/B test starts."
+        },
+        "tags": [
+          "a/b testing",
+          "experiment",
+          "statistics",
+          "guardrail metrics"
+        ]
+      },
+      {
+        "id": "ff-audit-test",
+        "priority": "nice",
+        "title": {
+          "id": "Audit perubahan flag dan uji kedua jalur",
+          "en": "Audit flag changes and test both paths"
+        },
+        "summary": {
+          "id": "Catat siapa mengubah flag kapan, dan pastikan test mencakup kondisi flag aktif maupun mati.",
+          "en": "Log who changed which flag and when, and make sure tests cover both flag-on and flag-off."
+        },
+        "tags": [
+          "audit",
+          "testing",
+          "observability",
+          "access control"
         ]
       }
     ]

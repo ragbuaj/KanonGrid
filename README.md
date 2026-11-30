@@ -15,9 +15,9 @@ KanonGrid groups system design best practices into modules so they are easy to f
 
 | | Indonesia | English |
 |---|---|---|
-| 📚 | 31 modul, 224 best practice dengan prioritas Wajib / Disarankan / Opsional | 31 modules, 224 practices prioritized Must / Should / Nice to have |
+| 📚 | 35 modul, 248 best practice dengan prioritas Wajib / Disarankan / Opsional | 35 modules, 248 practices prioritized Must / Should / Nice to have |
 | 🧭 | Setiap item berisi: kenapa penting, cara praktik, hal yang dihindari, contoh kode, dan referensi | Each item covers why it matters, how to apply it, what to avoid, code examples, and references |
-| 🗺️ | 47 diagram alur (SVG) yang ikut dark mode dan bisa diperbesar | 47 flow diagrams (SVG) that follow dark mode and can be zoomed |
+| 🗺️ | 51 diagram alur (SVG) yang ikut dark mode dan bisa diperbesar | 51 flow diagrams (SVG) that follow dark mode and can be zoomed |
 | 🔎 | Pencarian lintas bahasa di judul, ringkasan, dan tag (`/` atau `Ctrl+K`) | Cross-language search over titles, summaries, and tags (`/` or `Ctrl+K`) |
 | ⚡ | Detail modul dimuat saat dibuka, jadi halaman awal tetap ringan | Module details load on demand, keeping the first load light |
 | ✅ | Checklist dengan status selesai / N/A, progres tersimpan di browser | Checklist with done / N/A states, progress saved in the browser |
@@ -27,7 +27,7 @@ KanonGrid groups system design best practices into modules so they are easy to f
 
 ### Modul / Modules
 
-Authentication · Authorization · Application Security · API Design · Architecture & Service Boundaries · Rate Limiting · Database & Data · Caching · Scalability · Reliability & Resilience · Multi-region & Disaster Recovery · Messaging & Events · Background Jobs · Distributed Transactions (Saga) · Real-time · Webhooks & Integrations · Observability · Incident Management & On-call · File Storage · Search · Payments · Notifications · AI/LLM Integration · Frontend Performance · Accessibility · Internationalization (i18n) · Mobile & Offline Sync · Privacy & Data Protection · Testing & Quality · Cost Efficiency (FinOps) · Deployment & Operations
+Authentication · Authorization · Application Security · Supply Chain Security · API Design · Architecture & Service Boundaries · Rate Limiting · Database & Data · Caching · Scalability · Reliability & Resilience · Multi-region & Disaster Recovery · Messaging & Events · Background Jobs · Distributed Transactions (Saga) · Real-time · Webhooks & Integrations · Observability · Incident Management & On-call · File Storage · Search · Data Pipeline & Analytics · Payments · Notifications · AI/LLM Integration · Frontend Performance · Accessibility · Internationalization (i18n) · Mobile & Offline Sync · Privacy & Data Protection · Testing & Quality · Cost Efficiency (FinOps) · Configuration Management · Feature Flags & Experimentation · Deployment & Operations
 
 ---
 

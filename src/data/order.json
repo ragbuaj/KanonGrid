@@ -2,6 +2,7 @@
   "authentication",
   "authorization",
   "security",
+  "supply-chain-security",
   "api-design",
   "architecture",
   "rate-limiting",
@@ -19,6 +20,7 @@
   "incident-management",
   "file-storage",
   "search",
+  "data-pipeline",
   "payment",
   "notification",
   "ai-llm",
@@ -29,5 +31,7 @@
   "privacy",
   "testing",
   "finops",
+  "configuration",
+  "feature-flags",
   "deployment"
 ]

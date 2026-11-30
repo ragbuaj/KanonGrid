@@ -1,0 +1,104 @@
+# KanonGrid
+
+**Katalog best practice system design, lengkap dengan diagram dan checklist.**
+_A catalog of system design best practices, with diagrams and checklists._
+
+🔗 **Live:** https://ragbuaj.github.io/KanonGrid/
+
+KanonGrid mengelompokkan best practice system design per modul (Authentication, Authorization, Caching, Payment, dan lainnya) supaya mudah dicari, dipahami, dan dicentang saat membangun atau me-review sebuah sistem. Tersedia dalam **Bahasa Indonesia** dan **English**.
+
+KanonGrid groups system design best practices into modules so they are easy to find, understand, and check off while building or reviewing a system. Available in **Indonesian** and **English**.
+
+---
+
+## Fitur / Features
+
+| | Indonesia | English |
+|---|---|---|
+| 📚 | 19 modul, 146 best practice dengan prioritas Wajib / Disarankan / Opsional | 19 modules, 146 practices prioritized Must / Should / Nice to have |
+| 🧭 | Setiap item berisi: kenapa penting, cara praktik, hal yang dihindari, contoh kode, dan referensi | Each item covers why it matters, how to apply it, what to avoid, code examples, and references |
+| 🗺️ | 31 diagram alur (SVG) yang ikut dark mode dan bisa diperbesar | 31 flow diagrams (SVG) that follow dark mode and can be zoomed |
+| 🔎 | Pencarian lintas bahasa dan tag (`/` atau `Ctrl+K`) | Cross-language and tag search (`/` or `Ctrl+K`) |
+| ✅ | Checklist dengan status selesai / N/A, progres tersimpan di browser | Checklist with done / N/A states, progress saved in the browser |
+| 📤 | Ekspor checklist ke Markdown untuk PR, Jira, atau design review | Export checklists to Markdown for PRs, Jira, or design reviews |
+| 📱 | Responsive, dengan bottom navigation dan bottom sheet di mobile | Responsive, with bottom navigation and bottom sheets on mobile |
+| 🌐 | Bahasa ada di URL, link yang dibagikan langsung terbuka di bahasa yang benar | Language lives in the URL, so shared links open in the right language |
+
+### Modul / Modules
+
+Authentication · Authorization · Application Security · API Design · Rate Limiting · Database & Data · Caching · Scalability · Reliability & Resilience · Messaging & Events · Background Jobs · Observability · File Storage · Search · Payments · Notifications · Privacy & Data Protection · Testing & Quality · Deployment & Operations
+
+---
+
+## Menjalankan secara lokal / Running locally
+
+Butuh Node.js 20+ / Requires Node.js 20+.
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm test           # unit test + validasi konten / unit tests + content validation
+npm run build      # build production ke dist/
+```
+
+## Teknologi / Tech stack
+
+- [Vite](https://vite.dev/) + [React](https://react.dev/) + TypeScript
+- Tanpa backend: konten berupa data TypeScript, progres di `localStorage`
+  _No backend: content is TypeScript data, progress lives in `localStorage`_
+- [Vitest](https://vitest.dev/) untuk test / for tests
+- GitHub Actions → GitHub Pages untuk deploy / for deployment
+
+## Struktur / Project structure
+
+```
+src/
+├── data/
+│   ├── types.ts            # tipe Module, Practice, DiagramSpec
+│   ├── index.ts            # daftar & urutan modul
+│   └── modules/*.ts        # konten per modul (ID + EN)
+├── components/             # UI: kartu, diagram, search, dialog
+├── i18n/                   # teks UI dua bahasa
+├── lib/                    # router, progres, search, ekspor, layout diagram
+└── __tests__/              # unit test + validasi konten
+```
+
+## Menambah konten / Adding content
+
+1. Buat atau ubah file di `src/data/modules/`. Setiap teks memakai format dua bahasa:
+   _Create or edit a file in `src/data/modules/`. Every text uses the bilingual shape:_
+
+   ```ts
+   title: { id: 'Batasi percobaan login', en: 'Rate limit login attempts' },
+   how: { id: ['Langkah 1', 'Langkah 2'], en: ['Step 1', 'Step 2'] },
+   ```
+
+2. Diagram ditulis sebagai data, disusun per baris dari atas ke bawah (1–3 node per baris):
+   _Diagrams are written as data, laid out top-to-bottom in rows of 1–3 nodes:_
+
+   ```ts
+   diagram: {
+     title: { id: 'Alur', en: 'Flow' },
+     rows: [
+       [{ id: 'a', label: { id: 'Mulai', en: 'Start' } }],
+       [{ id: 'b', label: { id: 'Selesai', en: 'Done' }, tone: 'success' }],
+     ],
+     edges: [{ from: 'a', to: 'b' }],
+   },
+   ```
+
+3. Daftarkan modul baru di `src/data/index.ts`, lalu jalankan `npm test`. Test akan gagal kalau ada teks yang hanya satu bahasa, ID dobel, atau panah diagram yang menunjuk ke node yang tidak ada.
+   _Register new modules in `src/data/index.ts`, then run `npm test`. Tests fail on single-language text, duplicate IDs, or diagram edges pointing to missing nodes._
+
+> ⚠️ ID practice dipakai sebagai kunci progres di browser user. Jangan ganti ID yang sudah dirilis.
+> _Practice IDs are used as progress keys in users' browsers. Don't rename released IDs._
+
+## Deploy
+
+Setiap push ke `main` menjalankan workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): typecheck → test → build → deploy ke GitHub Pages. Build yang gagal test tidak akan ter-publish.
+_Every push to `main` runs typecheck → test → build → deploy to GitHub Pages. Builds that fail tests are never published._
+
+## Catatan / Disclaimer
+
+Konten ini adalah panduan umum. Sesuaikan dengan konteks, skala, dan regulasi project kamu (misalnya UU PDP atau GDPR).
+_This content is general guidance. Adapt it to your project's context, scale, and regulations._

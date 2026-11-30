@@ -238,7 +238,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--border-
 }
 .chip.is-active { background: var(--text); border-color: var(--text); color: var(--bg); }
 .module-foot { margin-top: 16px; display: flex; justify-content: flex-end; }
-.practice-list { display: grid; gap: 10px; }
+.practice-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .empty, .empty-inline { color: var(--text-2); padding: 24px 0; display: grid; gap: 12px; justify-items: start; }
 
 /* ---------- Practice card ---------- */
@@ -277,7 +277,9 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--border-
 .check.is-disabled { cursor: not-allowed; opacity: 0.5; }
 .check.is-disabled input { cursor: not-allowed; }
 
-.practice-body { padding: 0 14px 14px; border-top: 1px solid var(--border); display: grid; gap: 16px; padding-top: 14px; }
+/* minmax(0, 1fr): kode/diagram yang lebar tidak boleh melebarkan kolom; mereka scroll di dalam kotaknya sendiri */
+.practice-body { padding: 0 14px 14px; border-top: 1px solid var(--border); display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 14px; }
+.practice-body > * { min-width: 0; }
 .practice-body[hidden] { display: none; }
 .practice-body p, .practice-body li { font-size: 15px; }
 .label { font-size: 12px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }

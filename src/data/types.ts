@@ -78,5 +78,21 @@ export interface Module {
   practices: Practice[];
 }
 
+/**
+ * Ringkasan practice yang dimuat di awal (beranda, sidebar, pencarian, ekspor).
+ * Detail lengkap (why, how, contoh, diagram) baru dimuat saat modulnya dibuka.
+ */
+export type PracticeMeta = Pick<Practice, 'id' | 'priority' | 'title' | 'summary' | 'tags'>;
+
+export interface ModuleMeta {
+  id: string;
+  code: string;
+  name: L;
+  description: L;
+  /** Nama file di src/data/modules tanpa ekstensi, dipakai untuk lazy load. */
+  file: string;
+  practices: PracticeMeta[];
+}
+
 export type PracticeStatus = 'done' | 'na';
 export type ProgressMap = Record<string, PracticeStatus>;

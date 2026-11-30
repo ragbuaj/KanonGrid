@@ -1,5 +1,10 @@
 import { useSyncExternalStore } from 'react';
-import type { Module, PracticeStatus, ProgressMap } from '../data/types';
+import type { Priority, PracticeStatus, ProgressMap } from '../data/types';
+
+/** Cukup id dan prioritas, jadi bisa dipakai untuk ringkasan modul maupun modul lengkap. */
+export interface StatsSource {
+  practices: { id: string; priority: Priority }[];
+}
 
 const KEY = 'kanongrid.progress.v1';
 const listeners = new Set<() => void>();
@@ -44,7 +49,7 @@ export function setStatus(practiceId: string, status: PracticeStatus | null) {
   write(next);
 }
 
-export function resetModule(mod: Module) {
+export function resetModule(mod: StatsSource) {
   const next = { ...read() };
   mod.practices.forEach((p) => delete next[p.id]);
   write(next);
@@ -81,7 +86,7 @@ export interface ModuleStats {
   mustLeft: number;
 }
 
-export function moduleStats(mod: Module, progress: ProgressMap): ModuleStats {
+export function moduleStats(mod: StatsSource, progress: ProgressMap): ModuleStats {
   let done = 0;
   let na = 0;
   let mustLeft = 0;
@@ -96,7 +101,7 @@ export function moduleStats(mod: Module, progress: ProgressMap): ModuleStats {
   return { total, done, na, applicable, percent: applicable ? Math.round((done / applicable) * 100) : 100, mustLeft };
 }
 
-export function overallStats(mods: Module[], progress: ProgressMap): ModuleStats {
+export function overallStats(mods: StatsSource[], progress: ProgressMap): ModuleStats {
   const acc = mods.map((m) => moduleStats(m, progress)).reduce(
     (a, s) => ({ total: a.total + s.total, done: a.done + s.done, na: a.na + s.na, mustLeft: a.mustLeft + s.mustLeft }),
     { total: 0, done: 0, na: 0, mustLeft: 0 },

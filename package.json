@@ -4,10 +4,15 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "gen:meta": "node scripts/gen-meta.mjs",
+    "predev": "npm run gen:meta",
     "dev": "vite",
+    "prebuild": "npm run gen:meta",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
+    "pretypecheck": "npm run gen:meta",
     "typecheck": "tsc -b",
+    "pretest": "npm run gen:meta",
     "test": "vitest run",
     "og": "node scripts/generate-og.mjs"
   },
@@ -23,5 +28,8 @@
     "typescript": "^5.6.0",
     "vite": "^7.0.0",
     "vitest": "^3.2.7"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }

@@ -1,8 +1,8 @@
-import type { Lang, Module, Practice } from '../data/types';
+import type { Lang, ModuleMeta, PracticeMeta } from '../data/types';
 
 export interface SearchHit {
-  module: Module;
-  practice: Practice;
+  module: ModuleMeta;
+  practice: PracticeMeta;
   score: number;
 }
 
@@ -21,8 +21,8 @@ interface Field {
 }
 
 interface Entry {
-  module: Module;
-  practice: Practice;
+  module: ModuleMeta;
+  practice: PracticeMeta;
   fields: Field[];
 }
 
@@ -30,7 +30,7 @@ interface Entry {
  * Index dibuat untuk satu bahasa, tapi judul bahasa lain dan tag tetap ikut dicari.
  * Contoh: user dengan UI Indonesia mengetik "rate limit" tetap menemukan "Batasi percobaan login".
  */
-export function buildIndex(modules: Module[], lang: Lang): Entry[] {
+export function buildIndex(modules: ModuleMeta[], lang: Lang): Entry[] {
   const other: Lang = lang === 'id' ? 'en' : 'id';
   return modules.flatMap((module) =>
     module.practices.map((practice) => ({
@@ -42,7 +42,7 @@ export function buildIndex(modules: Module[], lang: Lang): Entry[] {
         { text: normalize(practice.tags.join(' ')), weight: 4 },
         { text: normalize(module.name[lang] + ' ' + module.name[other]), weight: 2 },
         { text: normalize(practice.summary[lang]), weight: 2 },
-        { text: normalize(practice.why[lang] + ' ' + practice.how[lang].join(' ')), weight: 1 },
+        { text: normalize(practice.summary[other]), weight: 1 },
       ],
     })),
   );

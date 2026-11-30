@@ -1,6 +1,38 @@
 import { describe, expect, it } from 'vitest';
-import { modules } from '../data';
-import type { DiagramSpec, L, LList } from '../data/types';
+import { loadModule, moduleMetas } from '../data';
+import order from '../data/order.json';
+import type { DiagramSpec, L, LList, Module } from '../data/types';
+
+// Muat semua file modul langsung (eager) untuk divalidasi.
+const files = import.meta.glob<Record<string, unknown>>('../data/modules/*.ts', { eager: true });
+const modules: Module[] = Object.values(files)
+  .flatMap((exp) => Object.values(exp))
+  .filter((v): v is Module => !!v && typeof v === 'object' && Array.isArray((v as Module).practices))
+  .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+
+describe('ringkasan modul (meta.generated.ts)', () => {
+  it('order.json memuat semua modul, tanpa sisa', () => {
+    expect([...order].sort()).toEqual(modules.map((m) => m.id).sort());
+  });
+
+  it('sinkron dengan file modul — kalau gagal, jalankan: npm run gen:meta', () => {
+    const expected = modules.map((m) => ({
+      id: m.id,
+      code: m.code,
+      name: m.name,
+      description: m.description,
+      practices: m.practices.map((p) => ({ id: p.id, priority: p.priority, title: p.title, summary: p.summary, tags: p.tags })),
+    }));
+    expect(moduleMetas.map(({ file: _file, ...rest }) => rest)).toEqual(expected);
+  });
+
+  it('setiap meta bisa dimuat lazy ke modul yang benar', async () => {
+    for (const meta of moduleMetas) {
+      const mod = await loadModule(meta);
+      expect(mod.id).toBe(meta.id);
+    }
+  });
+});
 
 const filled = (l: L) => l.id.trim().length > 0 && l.en.trim().length > 0;
 const filledList = (l: LList) => l.id.length > 0 && l.en.length > 0 && [...l.id, ...l.en].every((s) => s.trim().length > 0);

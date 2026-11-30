@@ -1,59 +1,56 @@
-import { aiLlm } from './modules/aiLlm';
-import { apiDesign } from './modules/apiDesign';
-import { architecture } from './modules/architecture';
-import { authentication } from './modules/authentication';
-import { authorization } from './modules/authorization';
-import { backgroundJobs } from './modules/backgroundJobs';
-import { caching } from './modules/caching';
-import { database } from './modules/database';
-import { deployment } from './modules/deployment';
-import { distributedTransactions } from './modules/distributedTransactions';
-import { fileStorage } from './modules/fileStorage';
-import { finops } from './modules/finops';
-import { incidentManagement } from './modules/incidentManagement';
-import { messaging } from './modules/messaging';
-import { multiRegion } from './modules/multiRegion';
-import { notification } from './modules/notification';
-import { observability } from './modules/observability';
-import { payment } from './modules/payment';
-import { privacy } from './modules/privacy';
-import { rateLimiting } from './modules/rateLimiting';
-import { realtime } from './modules/realtime';
-import { reliability } from './modules/reliability';
-import { scalability } from './modules/scalability';
-import { search } from './modules/search';
-import { security } from './modules/security';
-import { testing } from './modules/testing';
-import { webhooks } from './modules/webhooks';
-import type { Module } from './types';
+import { moduleMetas } from './meta.generated';
+import type { Module, ModuleMeta } from './types';
 
-/** Urutan di sini = urutan tampil di sidebar dan beranda (dari fondasi ke operasional). */
-export const modules: Module[] = [
-  authentication,
-  authorization,
-  security,
-  apiDesign,
-  architecture,
-  rateLimiting,
-  database,
-  caching,
-  scalability,
-  reliability,
-  multiRegion,
-  messaging,
-  backgroundJobs,
-  distributedTransactions,
-  realtime,
-  webhooks,
-  observability,
-  incidentManagement,
-  fileStorage,
-  search,
-  payment,
-  notification,
-  aiLlm,
-  privacy,
-  testing,
-  finops,
-  deployment,
-];
+/**
+ * Ringkasan semua modul (dibuat oleh scripts/gen-meta.mjs), dimuat di bundle awal.
+ * Urutan mengikuti src/data/order.json.
+ */
+export { moduleMetas };
+
+// Setiap file modul menjadi chunk terpisah yang baru diunduh saat modulnya dibuka.
+const loaders = import.meta.glob<Record<string, unknown>>('./modules/*.ts');
+const cache = new Map<string, Promise<Module>>();
+/** Modul yang sudah selesai dimuat, bisa dibaca sinkron supaya tidak ada skeleton yang berkedip. */
+const resolved = new Map<string, Module>();
+
+export function getLoadedModule(id: string): Module | undefined {
+  return resolved.get(id);
+}
+
+function pickModule(exported: Record<string, unknown>): Module {
+  const mod = Object.values(exported).find(
+    (v): v is Module => !!v && typeof v === 'object' && Array.isArray((v as Module).practices),
+  );
+  if (!mod) throw new Error('File modul tidak meng-export Module');
+  return mod;
+}
+
+export function findMeta(id: string): ModuleMeta | undefined {
+  return moduleMetas.find((m) => m.id === id);
+}
+
+/** Mulai mengunduh modul lebih awal (mis. saat link di-hover), tanpa menunggu hasilnya. */
+export function prefetchModule(meta: ModuleMeta): void {
+  loadModule(meta).catch(() => {
+    /* diabaikan: akan dicoba lagi saat modul benar-benar dibuka */
+  });
+}
+
+/** Memuat detail lengkap satu modul. Hasilnya di-cache, jadi aman dipanggil berulang. */
+export function loadModule(meta: ModuleMeta): Promise<Module> {
+  const cached = cache.get(meta.id);
+  if (cached) return cached;
+
+  const loader = loaders[`./modules/${meta.file}.ts`];
+  if (!loader) return Promise.reject(new Error(`Modul "${meta.id}" tidak ditemukan`));
+
+  const p = loader().then((exported) => {
+    const mod = pickModule(exported);
+    resolved.set(meta.id, mod);
+    return mod;
+  });
+  // Jangan simpan kegagalan (mis. jaringan putus) supaya bisa dicoba lagi.
+  p.catch(() => cache.delete(meta.id));
+  cache.set(meta.id, p);
+  return p;
+}

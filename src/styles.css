@@ -418,3 +418,11 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--border-
 @media (max-width: 1023px) {
   .hide-md { display: none !important; }
 }
+
+/* ---------- Skeleton saat modul dimuat ---------- */
+.skeleton { padding: 16px; display: grid; gap: 10px; }
+.skeleton-line { display: block; height: 12px; border-radius: 6px; background: var(--surface-2); animation: pulse 1.2s ease-in-out infinite; }
+.skeleton-line.w-30 { width: 30%; }
+.skeleton-line.w-60 { width: 60%; height: 16px; }
+.skeleton-line.w-90 { width: 90%; }
+@keyframes pulse { 50% { opacity: 0.45; } }

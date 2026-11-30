@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState, type KeyboardEvent } from 'react';
-import type { Module } from '../data/types';
+import type { ModuleMeta } from '../data/types';
 import { useLang } from '../i18n/LangContext';
 import { buildIndex, search, type SearchHit } from '../lib/search';
 import { navigate } from '../lib/router';
@@ -9,7 +9,7 @@ import { Icon } from './Icon';
 interface Props {
   open: boolean;
   onClose: () => void;
-  modules: Module[];
+  modules: ModuleMeta[];
 }
 
 export function SearchDialog({ open, onClose, modules }: Props) {
@@ -53,7 +53,7 @@ export function SearchDialog({ open, onClose, modules }: Props) {
   }, [active, listId]);
 
   const grouped = useMemo(() => {
-    const out: { module: Module; items: { hit: SearchHit; idx: number }[] }[] = [];
+    const out: { module: ModuleMeta; items: { hit: SearchHit; idx: number }[] }[] = [];
     hits.forEach((hit, idx) => {
       let g = out.find((x) => x.module.id === hit.module.id);
       if (!g) out.push((g = { module: hit.module, items: [] }));

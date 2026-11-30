@@ -1,10 +1,11 @@
-import type { Module, ProgressMap } from '../data/types';
+import { prefetchModule } from '../data';
+import type { ModuleMeta, ProgressMap } from '../data/types';
 import { useLang } from '../i18n/LangContext';
 import { moduleStats } from '../lib/progress';
 import { toHash } from '../lib/router';
 
 interface Props {
-  modules: Module[];
+  modules: ModuleMeta[];
   progress: ProgressMap;
   activeId?: string;
   onNavigate?: () => void;
@@ -37,6 +38,8 @@ export function ModuleList({ modules, progress, activeId, onNavigate }: Props) {
                 className={`module-link ${active ? 'is-active' : ''}`}
                 aria-current={active ? 'page' : undefined}
                 onClick={onNavigate}
+                onPointerEnter={() => prefetchModule(m)}
+                onFocus={() => prefetchModule(m)}
               >
                 <span className="mcode">{m.code}</span>
                 <span className="module-link-name">{tx(m.name)}</span>

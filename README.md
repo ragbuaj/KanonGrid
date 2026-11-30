@@ -18,7 +18,8 @@ KanonGrid groups system design best practices into modules so they are easy to f
 | 📚 | 27 modul, 199 best practice dengan prioritas Wajib / Disarankan / Opsional | 27 modules, 199 practices prioritized Must / Should / Nice to have |
 | 🧭 | Setiap item berisi: kenapa penting, cara praktik, hal yang dihindari, contoh kode, dan referensi | Each item covers why it matters, how to apply it, what to avoid, code examples, and references |
 | 🗺️ | 43 diagram alur (SVG) yang ikut dark mode dan bisa diperbesar | 43 flow diagrams (SVG) that follow dark mode and can be zoomed |
-| 🔎 | Pencarian lintas bahasa dan tag (`/` atau `Ctrl+K`) | Cross-language and tag search (`/` or `Ctrl+K`) |
+| 🔎 | Pencarian lintas bahasa di judul, ringkasan, dan tag (`/` atau `Ctrl+K`) | Cross-language search over titles, summaries, and tags (`/` or `Ctrl+K`) |
+| ⚡ | Detail modul dimuat saat dibuka, jadi halaman awal tetap ringan | Module details load on demand, keeping the first load light |
 | ✅ | Checklist dengan status selesai / N/A, progres tersimpan di browser | Checklist with done / N/A states, progress saved in the browser |
 | 📤 | Ekspor checklist ke Markdown untuk PR, Jira, atau design review | Export checklists to Markdown for PRs, Jira, or design reviews |
 | 📱 | Responsive, dengan bottom navigation dan bottom sheet di mobile | Responsive, with bottom navigation and bottom sheets on mobile |
@@ -32,7 +33,7 @@ Authentication · Authorization · Application Security · API Design · Archite
 
 ## Menjalankan secara lokal / Running locally
 
-Butuh Node.js 20+ / Requires Node.js 20+.
+Butuh Node.js 22.18+ (untuk menjalankan generator ringkasan modul) / Requires Node.js 22.18+ (to run the module summary generator).
 
 ```bash
 npm install
@@ -55,7 +56,9 @@ npm run build      # build production ke dist/
 src/
 ├── data/
 │   ├── types.ts            # tipe Module, Practice, DiagramSpec
-│   ├── index.ts            # daftar & urutan modul
+│   ├── order.json          # urutan modul
+│   ├── meta.generated.ts   # ringkasan modul (dibuat otomatis, jangan diedit)
+│   ├── index.ts            # ringkasan + lazy loader per modul
 │   └── modules/*.ts        # konten per modul (ID + EN)
 ├── components/             # UI: kartu, diagram, search, dialog
 ├── i18n/                   # teks UI dua bahasa
@@ -87,8 +90,8 @@ src/
    },
    ```
 
-3. Daftarkan modul baru di `src/data/index.ts`, lalu jalankan `npm test`. Test akan gagal kalau ada teks yang hanya satu bahasa, ID dobel, atau panah diagram yang menunjuk ke node yang tidak ada.
-   _Register new modules in `src/data/index.ts`, then run `npm test`. Tests fail on single-language text, duplicate IDs, or diagram edges pointing to missing nodes._
+3. Daftarkan ID modul baru di `src/data/order.json` (urutan tampil), lalu jalankan `npm test`. Test akan gagal kalau ada teks yang hanya satu bahasa, ID dobel, atau panah diagram yang menunjuk ke node yang tidak ada.
+   _Register the new module ID in `src/data/order.json` (display order), then run `npm test`. Tests fail on single-language text, duplicate IDs, or diagram edges pointing to missing nodes._
 
 > ⚠️ ID practice dipakai sebagai kunci progres di browser user. Jangan ganti ID yang sudah dirilis.
 > _Practice IDs are used as progress keys in users' browsers. Don't rename released IDs._

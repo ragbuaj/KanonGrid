@@ -1,7 +1,13 @@
-import type { Lang, Module, ProgressMap } from '../data/types';
+import type { L, Lang, Priority, ProgressMap } from '../data/types';
 import { UI } from '../i18n/ui';
 
-export function toMarkdown(modules: Module[], progress: ProgressMap, lang: Lang): string {
+/** Cukup nama dan daftar practice, jadi bisa memakai ringkasan modul tanpa memuat detailnya. */
+interface ExportSource {
+  name: L;
+  practices: { id: string; priority: Priority; title: L }[];
+}
+
+export function toMarkdown(modules: ExportSource[], progress: ProgressMap, lang: Lang): string {
   const ui = UI[lang];
   const lines: string[] = [];
   lines.push(`# ${modules.length === 1 ? modules[0].name[lang] : 'KanonGrid'} — Checklist`);

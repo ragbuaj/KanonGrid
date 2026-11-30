@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { modules } from './data';
+import { findMeta, moduleMetas as modules } from './data';
 import type { Lang } from './data/types';
 import { LangProvider, useLang } from './i18n/LangContext';
 import { useProgress } from './lib/progress';
@@ -40,7 +40,7 @@ function Shell({ route }: { route: Route }) {
 
   const moduleId = route.view === 'module' ? route.moduleId : undefined;
   const practiceId = route.view === 'module' ? route.practiceId : undefined;
-  const currentModule = moduleId ? modules.find((m) => m.id === moduleId) : undefined;
+  const currentModule = moduleId ? findMeta(moduleId) : undefined;
 
   // Shortcut keyboard: "/" atau Ctrl/Cmd+K membuka pencarian.
   useEffect(() => {
@@ -113,7 +113,7 @@ function Shell({ route }: { route: Route }) {
           {route.view === 'home' ? (
             <HomeView modules={modules} progress={progress} />
           ) : (
-            <ModuleView key={moduleId} module={currentModule} progress={progress} focusPracticeId={practiceId} />
+            <ModuleView key={moduleId} meta={currentModule} progress={progress} focusPracticeId={practiceId} />
           )}
           <footer className="footer">
             <p>{t('footer.note')}</p>

@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState } from 'react';
-import type { Module, ProgressMap } from '../data/types';
+import type { ModuleMeta, ProgressMap } from '../data/types';
 import { useLang } from '../i18n/LangContext';
 import { copyText, downloadText } from '../lib/clipboard';
 import { toMarkdown } from '../lib/exportMarkdown';
@@ -9,8 +9,8 @@ import { Icon } from './Icon';
 interface Props {
   open: boolean;
   onClose: () => void;
-  modules: Module[];
-  currentModule?: Module;
+  modules: ModuleMeta[];
+  currentModule?: ModuleMeta;
   progress: ProgressMap;
 }
 

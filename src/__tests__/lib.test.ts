@@ -9,9 +9,10 @@ import { UI } from '../i18n/ui';
 
 const l = (id: string, en = id) => ({ id, en });
 
-const mod: Module = {
+const mod: Module & { file: string } = {
   id: 'auth',
   code: 'AN',
+  file: 'auth',
   name: l('Autentikasi', 'Authentication'),
   description: l('desk', 'desc'),
   practices: [

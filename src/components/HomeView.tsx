@@ -1,11 +1,12 @@
-import type { Module, ProgressMap } from '../data/types';
+import { prefetchModule } from '../data';
+import type { ModuleMeta, ProgressMap } from '../data/types';
 import { useLang } from '../i18n/LangContext';
 import { moduleStats, overallStats } from '../lib/progress';
 import { toHash } from '../lib/router';
 import { Icon } from './Icon';
 import { ProgressBar } from './ProgressBar';
 
-export function HomeView({ modules, progress }: { modules: Module[]; progress: ProgressMap }) {
+export function HomeView({ modules, progress }: { modules: ModuleMeta[]; progress: ProgressMap }) {
   const { lang, t, tx } = useLang();
   const all = overallStats(modules, progress);
 
@@ -41,7 +42,12 @@ export function HomeView({ modules, progress }: { modules: Module[]; progress: P
           const s = moduleStats(m, progress);
           return (
             <li key={m.id}>
-              <a className="card module-card" href={toHash({ lang, view: 'module', moduleId: m.id })}>
+              <a
+                className="card module-card"
+                href={toHash({ lang, view: 'module', moduleId: m.id })}
+                onPointerEnter={() => prefetchModule(m)}
+                onFocus={() => prefetchModule(m)}
+              >
                 <span className="module-card-top">
                   <span className="mcode mcode-lg">{m.code}</span>
                   <span className="module-card-name">{tx(m.name)}</span>

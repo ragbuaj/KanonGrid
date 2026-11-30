@@ -9,6 +9,7 @@ import { useNotes } from '../lib/notes';
 import { Dialog } from './Dialog';
 import { Icon } from './Icon';
 import { ProgressBackup } from './ProgressBackup';
+import { useActiveProjectName } from './ProjectSwitcher';
 
 interface Props {
   open: boolean;
@@ -23,6 +24,7 @@ type Format = 'checklist' | 'agent';
 export function ExportDialog({ open, onClose, modules, currentModule, progress }: Props) {
   const { lang, t } = useLang();
   const notes = useNotes();
+  const projectName = useActiveProjectName();
   const [scope, setScope] = useState<'module' | 'all'>(currentModule ? 'module' : 'all');
   const [format, setFormat] = useState<Format>('checklist');
   const [copied, setCopied] = useState(false);
@@ -69,9 +71,9 @@ export function ExportDialog({ open, onClose, modules, currentModule, progress }
   const text = useMemo(() => {
     if (format === 'checklist') return toMarkdown(selected, progress, lang, notes);
     // Pakai detail modul kalau sudah ada, kalau belum cukup ringkasannya.
-    return toAgentPrompt(selected.map((m) => getLoadedModule(m.id) ?? m), progress, lang, new Date(), notes);
+    return toAgentPrompt(selected.map((m) => getLoadedModule(m.id) ?? m), progress, lang, new Date(), notes, projectName);
     // loadedTick sengaja jadi dependensi: berubah saat modul selesai dimuat.
-  },[format, selected, progress, notes, lang, loadedTick]);
+  }, [format, selected, progress, notes, lang, loadedTick, projectName]);
 
   const scopeName = scope === 'module' && currentModule ? currentModule.id : 'all';
   const filename = format === 'agent' ? agentFilename(scopeName, lang) : `kanongrid-${scopeName}-${lang}.md`;

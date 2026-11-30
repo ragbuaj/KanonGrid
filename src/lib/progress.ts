@@ -1,26 +1,10 @@
-import { useSyncExternalStore } from 'react';
 import type { Priority, PracticeStatus, ProgressMap } from '../data/types';
 import { clearNotes } from './notes';
+import { createScopedStore } from './scopedStore';
 
 /** Cukup id dan prioritas, jadi bisa dipakai untuk ringkasan modul maupun modul lengkap. */
 export interface StatsSource {
   practices: { id: string; priority: Priority }[];
-}
-
-const KEY = 'kanongrid.progress.v1';
-const listeners = new Set<() => void>();
-let cache: ProgressMap | null = null;
-
-function read(): ProgressMap {
-  if (cache) return cache;
-  try {
-    const raw = localStorage.getItem(KEY);
-    const parsed: unknown = raw ? JSON.parse(raw) : {};
-    cache = sanitize(parsed);
-  } catch {
-    cache = {};
-  }
-  return cache;
 }
 
 export function sanitize(input: unknown): ProgressMap {
@@ -33,18 +17,11 @@ export function sanitize(input: unknown): ProgressMap {
   return out;
 }
 
+/** Progres proyek aktif (lihat projects.ts). */
+const store = createScopedStore<ProgressMap>('progress', sanitize, {});
+const read = () => store.read();
 /** @returns false kalau gagal disimpan permanen (progres tetap jalan di memori sampai tab ditutup). */
-function write(next: ProgressMap): boolean {
-  cache = next;
-  let persisted = true;
-  try {
-    localStorage.setItem(KEY, JSON.stringify(next));
-  } catch {
-    persisted = false; // penyimpanan penuh atau diblokir (mis. mode privat)
-  }
-  listeners.forEach((l) => l());
-  return persisted;
-}
+const write = (next: ProgressMap) => store.write(next);
 
 export function setStatus(practiceId: string, status: PracticeStatus | null) {
   const next = { ...read() };
@@ -56,6 +33,11 @@ export function setStatus(practiceId: string, status: PracticeStatus | null) {
 /** Progres saat ini (salinan), mis. untuk diekspor atau digabung dengan hasil impor. */
 export function getProgress(): ProgressMap {
   return { ...read() };
+}
+
+/** Progres proyek tertentu (hanya dibaca), mis. untuk ringkasan di daftar proyek. */
+export function getProgressFor(projectId: string): ProgressMap {
+  return store.read(projectId);
 }
 
 /**
@@ -74,25 +56,8 @@ export function resetModule(mod: StatsSource) {
   clearNotes(mod.practices.map((p) => p.id));
 }
 
-function subscribe(cb: () => void) {
-  listeners.add(cb);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === KEY) {
-      cache = null;
-      cb();
-    }
-  };
-  window.addEventListener('storage', onStorage);
-  return () => {
-    listeners.delete(cb);
-    window.removeEventListener('storage', onStorage);
-  };
-}
-
-const EMPTY: ProgressMap = {};
-
 export function useProgress(): ProgressMap {
-  return useSyncExternalStore(subscribe, read, () => EMPTY);
+  return store.use();
 }
 
 export interface ModuleStats {

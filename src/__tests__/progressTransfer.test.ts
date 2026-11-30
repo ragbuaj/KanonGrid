@@ -134,3 +134,27 @@ describe('applyImport', () => {
     expect(current).toEqual(before);
   });
 });
+
+describe('proyek di file cadangan', () => {
+  it('nama file memakai slug proyek kalau ada', () => {
+    expect(progressFilename(NOW, 'API Toko')).toBe('kanongrid-progress-api-toko-2026-11-30.json');
+  });
+
+  it('nama proyek ikut disimpan sebagai metadata dan terbaca lagi saat impor', () => {
+    const text = serializeProgress({ a: 'done' }, NOW, {}, '  API\ntoko ');
+    expect(JSON.parse(text).project).toBe('API toko');
+    expect(parseProgressFile(text, known)).toMatchObject({ ok: true, project: 'API toko' });
+  });
+
+  it('format tetap v2 dan tanpa nama proyek field-nya tidak ditulis (file lama tetap kompatibel)', () => {
+    const parsed = JSON.parse(serializeProgress({ a: 'done' }, NOW));
+    expect(parsed.version).toBe(2);
+    expect('project' in parsed).toBe(false);
+  });
+
+  it('metadata proyek yang bukan teks diabaikan', () => {
+    const text = JSON.stringify({ app: 'kanongrid', version: 2, project: { evil: true }, progress: { a: 'done' } });
+    const r = parseProgressFile(text, known);
+    expect(r.ok && r.project).toBeUndefined();
+  });
+});

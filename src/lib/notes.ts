@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { createScopedStore } from './scopedStore';
 
 /**
  * Catatan/bukti per item (mis. `src/auth/hash.go:42` atau link PR), disimpan terpisah dari
@@ -7,9 +7,6 @@ import { useSyncExternalStore } from 'react';
 export type NotesMap = Record<string, string>;
 
 export const NOTE_MAX = 500;
-const KEY = 'kanongrid.notes.v1';
-const listeners = new Set<() => void>();
-let cache: NotesMap | null = null;
 
 /** Karakter kontrol selain tab dan baris baru. */
 // eslint-disable-next-line no-control-regex
@@ -45,71 +42,35 @@ export function noteInline(note: string): string {
   return note.replace(/\s+/g, ' ').trim();
 }
 
-function read(): NotesMap {
-  if (cache) return cache;
-  try {
-    const raw = localStorage.getItem(KEY);
-    cache = sanitizeNotes(raw ? JSON.parse(raw) : {});
-  } catch {
-    cache = {};
-  }
-  return cache;
-}
+/** Catatan proyek aktif (lihat projects.ts). write() → false kalau gagal disimpan permanen. */
+const store = createScopedStore<NotesMap>('notes', sanitizeNotes, {});
 
-/** @returns false kalau gagal disimpan permanen (catatan tetap ada di memori sampai tab ditutup). */
-function write(next: NotesMap): boolean {
-  cache = next;
-  let persisted = true;
-  try {
-    localStorage.setItem(KEY, JSON.stringify(next));
-  } catch {
-    persisted = false;
-  }
-  listeners.forEach((l) => l());
-  return persisted;
-}
-
-/** Teks kosong menghapus catatan. */
-export function setNote(practiceId: string, text: string): boolean {
+/**
+ * Teks kosong menghapus catatan. `projectId`: proyek tempat catatan diketik, supaya simpanan
+ * yang tertunda tidak masuk ke proyek lain kalau user ganti proyek sebelum jeda simpan selesai.
+ */
+export function setNote(practiceId: string, text: string, projectId?: string): boolean {
   const note = sanitizeNote(text);
-  const current = read();
+  const current = store.read(projectId);
   if ((current[practiceId] ?? '') === note) return true;
   const next = { ...current };
   if (note) next[practiceId] = note;
   else delete next[practiceId];
-  return write(next);
+  return store.write(next, projectId);
 }
 
 export function getNotes(): NotesMap {
-  return { ...read() };
+  return { ...store.read() };
 }
 
 export function replaceNotes(next: NotesMap): boolean {
-  return write(sanitizeNotes(next));
+  return store.write(sanitizeNotes(next));
 }
 
 export function clearNotes(ids: Iterable<string>) {
-  write(withoutNotes(read(), ids));
+  store.write(withoutNotes(store.read(), ids));
 }
-
-function subscribe(cb: () => void) {
-  listeners.add(cb);
-  const onStorage = (e: StorageEvent) => {
-    // key null: localStorage.clear() di tab lain.
-    if (e.key === KEY || e.key === null) {
-      cache = null;
-      cb();
-    }
-  };
-  window.addEventListener('storage', onStorage);
-  return () => {
-    listeners.delete(cb);
-    window.removeEventListener('storage', onStorage);
-  };
-}
-
-const EMPTY: NotesMap = {};
 
 export function useNotes(): NotesMap {
-  return useSyncExternalStore(subscribe, read, () => EMPTY);
+  return store.use();
 }

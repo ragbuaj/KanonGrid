@@ -1,6 +1,7 @@
 import type { ProgressMap } from '../data/types';
 import { sanitizeNotes, type NotesMap } from './notes';
 import { sanitize } from './progress';
+import { projectSlug, sanitizeProjectName } from './projects';
 
 /**
  * Format file cadangan progres. Naikkan FORMAT_VERSION kalau strukturnya berubah.
@@ -18,21 +19,30 @@ export interface ProgressFile {
   progress: ProgressMap;
   /** Sejak v2. Catatan/bukti per item. */
   notes?: NotesMap;
+  /**
+   * Opsional, nama proyek asal file (hanya ditampilkan saat impor). Cuma metadata, jadi versi
+   * tidak dinaikkan: aplikasi versi lama mengabaikannya, dan file tanpa field ini tetap terbaca.
+   */
+  project?: string;
 }
 
-export function serializeProgress(progress: ProgressMap, now: Date = new Date(), notes: NotesMap = {}): string {
+export function serializeProgress(progress: ProgressMap, now: Date = new Date(), notes: NotesMap = {}, projectName = ''): string {
+  const project = sanitizeProjectName(projectName);
   const file: ProgressFile = {
     app: FORMAT_APP,
     version: FORMAT_VERSION,
     exportedAt: now.toISOString(),
+    ...(project ? { project } : {}),
     progress: sanitize(progress),
     notes: sanitizeNotes(notes),
   };
   return JSON.stringify(file, null, 2) + '\n';
 }
 
-export function progressFilename(now: Date = new Date()): string {
-  return `kanongrid-progress-${now.toISOString().slice(0, 10)}.json`;
+/** Dengan nama proyek: `kanongrid-progress-api-toko-2026-11-30.json`. */
+export function progressFilename(now: Date = new Date(), projectName?: string): string {
+  const slug = projectName ? `${projectSlug(projectName)}-` : '';
+  return `kanongrid-progress-${slug}${now.toISOString().slice(0, 10)}.json`;
 }
 
 export type ParseError = 'too-large' | 'invalid-json' | 'wrong-format' | 'newer-version' | 'empty';
@@ -43,7 +53,9 @@ export type ParseResult =
       progress: ProgressMap;
       /** undefined kalau file tidak punya `notes` (v1 atau balasan AI tanpa catatan): catatan lokal jangan disentuh. */
       notes?: NotesMap;
-      done: number; na: number; ignored: number; exportedAt?: string }
+      done: number; na: number; ignored: number; exportedAt?: string;
+      /** Nama proyek asal file, kalau ada. */
+      project?: string }
   | { ok: false; error: ParseError };
 
 /**
@@ -88,6 +100,7 @@ export function parseProgressFile(text: string, knownIds: ReadonlySet<string>): 
     done: values.filter((s) => s === 'done').length,
     na: values.filter((s) => s === 'na').length,
     exportedAt: typeof obj.exportedAt === 'string' ? obj.exportedAt : undefined,
+    project: sanitizeProjectName(obj.project) || undefined,
   };
 }
 

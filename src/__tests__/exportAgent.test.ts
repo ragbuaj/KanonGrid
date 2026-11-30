@@ -133,3 +133,18 @@ describe('parseProgressFile dari balasan AI', () => {
     expect(parseProgressFile('tidak ada json di sini', known)).toEqual({ ok: false, error: 'invalid-json' });
   });
 });
+
+describe('nama proyek di prompt AI', () => {
+  it('menyebut nama proyek kalau diberikan', () => {
+    expect(toAgentPrompt([auth], {}, 'en', NOW, {}, 'API toko')).toContain('Project: **API toko**');
+    expect(toAgentPrompt([auth], {}, 'id', NOW, {}, 'API toko')).toContain('Proyek: **API toko**');
+  });
+
+  it('tanpa nama proyek tidak ada baris proyek', () => {
+    expect(toAgentPrompt([auth], {}, 'en', NOW)).not.toContain('Project:');
+  });
+
+  it('karakter Markdown di nama proyek tidak merusak teks tebal', () => {
+    expect(toAgentPrompt([auth], {}, 'en', NOW, {}, 'a**b')).toContain('Project: **a\\*\\*b**');
+  });
+});

@@ -3,6 +3,7 @@ import { findMeta, moduleMetas as modules, moduleSections } from './data';
 import type { Lang } from './data/types';
 import { LangProvider, useLang } from './i18n/LangContext';
 import { useProgress } from './lib/progress';
+import { useProjects } from './lib/projects';
 import { navigate, parseHash, preferredLang, rememberLang, toHash, useHash, type Route } from './lib/router';
 import { Dialog } from './components/Dialog';
 import { ExportDialog } from './components/ExportDialog';
@@ -11,6 +12,7 @@ import { Icon } from './components/Icon';
 import { ModuleList } from './components/ModuleList';
 import { ModuleView } from './components/ModuleView';
 import { ProfileDialog } from './components/ProfileDialog';
+import { ProjectSwitcher } from './components/ProjectSwitcher';
 import { SearchDialog } from './components/SearchDialog';
 
 export default function App() {
@@ -34,6 +36,7 @@ export default function App() {
 function Shell({ route }: { route: Route }) {
   const { lang, t } = useLang();
   const progress = useProgress();
+  const { activeId: activeProjectId } = useProjects();
   const [searchOpen, setSearchOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -94,6 +97,7 @@ function Shell({ route }: { route: Route }) {
         </button>
 
         <div className="topbar-actions">
+          <ProjectSwitcher />
           <div className="lang-switch" role="group" aria-label={t('lang.label')}>
             {(['id', 'en'] as Lang[]).map((l) => (
               <button key={l} type="button" aria-pressed={lang === l} className={lang === l ? 'is-active' : ''} onClick={() => switchLang(l)}>
@@ -113,10 +117,11 @@ function Shell({ route }: { route: Route }) {
         </aside>
 
         <main id="main" className="main" tabIndex={-1}>
+          {/* key berisi ID proyek: ganti proyek = state lokal (draf catatan, kartu terbuka) mulai dari awal. */}
           {route.view === 'home' ? (
-            <HomeView modules={modules} sections={moduleSections} progress={progress} onOpenProfile={() => setProfileOpen(true)} />
+            <HomeView key={activeProjectId} modules={modules} sections={moduleSections} progress={progress} onOpenProfile={() => setProfileOpen(true)} />
           ) : (
-            <ModuleView key={moduleId} meta={currentModule} progress={progress} focusPracticeId={practiceId} />
+            <ModuleView key={`${activeProjectId}:${moduleId}`} meta={currentModule} progress={progress} focusPracticeId={practiceId} />
           )}
           <footer className="footer">
             <p>{t('footer.note')}</p>

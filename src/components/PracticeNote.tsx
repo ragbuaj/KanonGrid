@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useLang } from '../i18n/LangContext';
 import { NOTE_MAX, setNote } from '../lib/notes';
+import { getActiveProjectId } from '../lib/projects';
 import { Icon } from './Icon';
 
 interface Props {
@@ -23,6 +24,11 @@ export function PracticeNote({ practiceId, note }: Props) {
   const timer = useRef<number | undefined>(undefined);
   /** Teks yang belum disimpan; null kalau tidak ada. */
   const pending = useRef<string | null>(null);
+  /**
+   * Proyek saat kartu dipasang. Ganti proyek memasang ulang kartu (key di App), jadi simpanan
+   * tertunda saat unmount tetap masuk ke proyek tempat catatan diketik, bukan proyek yang baru.
+   */
+  const [projectId] = useState(getActiveProjectId);
 
   // Catatan berubah dari luar (impor, tab lain, reset modul): ikuti, kecuali user sedang mengetik.
   if (note !== prevNote) {
@@ -35,14 +41,14 @@ export function PracticeNote({ practiceId, note }: Props) {
     if (pending.current === null) return;
     const text = pending.current;
     pending.current = null;
-    setSaveFailed(!setNote(practiceId, text));
+    setSaveFailed(!setNote(practiceId, text, projectId));
   };
 
   // Kartu ditutup, pindah halaman, atau tab ditutup sebelum jeda selesai: simpan yang tertunda.
   useEffect(() => {
     const save = () => {
       window.clearTimeout(timer.current);
-      if (pending.current !== null) setNote(practiceId, pending.current);
+      if (pending.current !== null) setNote(practiceId, pending.current, projectId);
       pending.current = null;
     };
     window.addEventListener('pagehide', save);

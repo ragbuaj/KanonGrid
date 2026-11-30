@@ -15,6 +15,7 @@ import {
   type ParseResult,
 } from '../lib/progressTransfer';
 import { Icon } from './Icon';
+import { useActiveProjectName } from './ProjectSwitcher';
 
 type Pending = Extract<ParseResult, { ok: true }>;
 type Status =
@@ -27,6 +28,7 @@ type Status =
 /** Ekspor progres ke file .json dan impor kembali (di browser atau perangkat lain). */
 export function ProgressBackup({ modules, progress, notes }: { modules: ModuleMeta[]; progress: ProgressMap; notes: NotesMap }) {
   const { lang, t } = useLang();
+  const projectName = useActiveProjectName();
   const fileRef = useRef<HTMLInputElement>(null);
   const importBtnRef = useRef<HTMLButtonElement>(null);
   /** Nomor urut pemilihan file; hasil baca file yang lebih lama diabaikan. */
@@ -41,7 +43,11 @@ export function ProgressBackup({ modules, progress, notes }: { modules: ModuleMe
   const currentNotes = Object.keys(notes).length;
 
   const onExport = () => {
-    downloadText(progressFilename(), serializeProgress(progress, new Date(), notes), 'application/json;charset=utf-8');
+    downloadText(
+      progressFilename(new Date(), projectName),
+      serializeProgress(progress, new Date(), notes, projectName),
+      'application/json;charset=utf-8',
+    );
   };
 
   const onFile = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -113,7 +119,9 @@ export function ProgressBackup({ modules, progress, notes }: { modules: ModuleMe
   return (
     <section className="backup" aria-labelledby="backup-title">
       <h3 id="backup-title" className="backup-title">{t('backup.title')}</h3>
-      <p className="muted small">{t('backup.lead')}</p>
+      <p className="muted small">
+        {t('backup.lead')} {t('backup.project', { name: projectName })}
+      </p>
 
       <div className="dialog-actions backup-actions">
         <button type="button" className="btn" onClick={onExport}>
@@ -162,6 +170,7 @@ export function ProgressBackup({ modules, progress, notes }: { modules: ModuleMe
               <p className="muted small">{t('backup.notes', { n: Object.keys(status.data.notes).length })}</p>
             )}
             {status.data.ignored > 0 && <p className="muted small">{t('backup.ignored', { n: status.data.ignored })}</p>}
+            {status.data.project && <p className="muted small">{t('backup.fromProject', { name: status.data.project })}</p>}
             {exportedAt && <p className="muted small">{t('backup.exportedAt', { date: exportedAt })}</p>}
             <p className="muted small">{t('backup.mergeHint')}</p>
             <div className="dialog-actions review-actions">

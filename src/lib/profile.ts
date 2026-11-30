@@ -1,7 +1,7 @@
-import { useSyncExternalStore } from 'react';
 import { PROFILE_QUESTIONS, type ProfileQuestion } from '../data/profile';
 import type { ProgressMap } from '../data/types';
 import { getProgress, replaceProgress } from './progress';
+import { createScopedStore } from './scopedStore';
 
 /** Jawaban per pertanyaan. Tidak ada kunci = belum dijawab (modul dianggap relevan). */
 export type ProfileAnswers = Partial<Record<string, boolean>>;
@@ -17,7 +17,6 @@ interface ModuleLike {
   practices: readonly { id: string }[];
 }
 
-const KEY = 'kanongrid.profile.v1';
 const EMPTY: Profile = { answers: {}, applied: [] };
 
 /**
@@ -79,33 +78,12 @@ export function sanitizeProfile(input: unknown, questions: readonly ProfileQuest
   return { answers, applied };
 }
 
-/* ---------- Penyimpanan (localStorage, di samping kanongrid.progress.v1) ---------- */
+/* ---------- Penyimpanan (localStorage, per proyek) ---------- */
 
-const listeners = new Set<() => void>();
-let cache: Profile | null = null;
-
-function read(): Profile {
-  if (cache) return cache;
-  try {
-    const raw = localStorage.getItem(KEY);
-    cache = raw ? sanitizeProfile(JSON.parse(raw)) : EMPTY;
-  } catch {
-    cache = EMPTY;
-  }
-  return cache;
-}
-
-function write(next: Profile): boolean {
-  cache = next;
-  let persisted = true;
-  try {
-    localStorage.setItem(KEY, JSON.stringify(next));
-  } catch {
-    persisted = false; // penyimpanan penuh atau diblokir (mis. mode privat)
-  }
-  listeners.forEach((l) => l());
-  return persisted;
-}
+const store = createScopedStore<Profile>('profile', (raw) => sanitizeProfile(raw), EMPTY);
+const read = () => store.read();
+/** @returns false kalau browser menolak menyimpan. */
+const write = (next: Profile) => store.write(next);
 
 /**
  * Simpan jawaban dan terapkan ke progres. Progres dibaca langsung dari penyimpanan supaya tidak usang.
@@ -125,21 +103,6 @@ export function resetProfile(): boolean {
   return okProgress && okProfile;
 }
 
-function subscribe(cb: () => void) {
-  listeners.add(cb);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === KEY) {
-      cache = null;
-      cb();
-    }
-  };
-  window.addEventListener('storage', onStorage);
-  return () => {
-    listeners.delete(cb);
-    window.removeEventListener('storage', onStorage);
-  };
-}
-
 export function useProfile(): Profile {
-  return useSyncExternalStore(subscribe, read, () => EMPTY);
+  return store.use();
 }

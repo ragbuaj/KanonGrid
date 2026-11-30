@@ -19,6 +19,9 @@ const PATHS = {
   reset: 'M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5',
   filter: 'M4 5h16l-6 8v6l-4-2v-4z',
   note: 'M5 4h10l4 4v12H5zM14 4v5h5M8 13h8M8 17h5',
+  folder: 'M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z',
+  pencil: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
+  trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
 } as const;
 
 export type IconName = keyof typeof PATHS;

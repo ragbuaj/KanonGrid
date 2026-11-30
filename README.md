@@ -22,6 +22,7 @@ KanonGrid groups system design best practices into modules so they are easy to f
 | ⚡ | Detail modul dimuat saat dibuka, jadi halaman awal tetap ringan | Module details load on demand, keeping the first load light |
 | ✅ | Checklist dengan status selesai / N/A, progres tersimpan di browser | Checklist with done / N/A states, progress saved in the browser |
 | 📤 | Ekspor checklist ke Markdown untuk PR, Jira, atau design review | Export checklists to Markdown for PRs, Jira, or design reviews |
+| 🤖 | Ekspor **Untuk AI**: prompt untuk Claude Code, Codex, Cursor, atau ChatGPT yang mengecek repo kamu, lalu balasan JSON-nya bisa ditempel balik sebagai progres | **For AI** export: a prompt for Claude Code, Codex, Cursor, or ChatGPT that audits your repo; paste its JSON reply back in as progress |
 | 📱 | Responsive, dengan bottom navigation dan bottom sheet di mobile | Responsive, with bottom navigation and bottom sheets on mobile |
 | 🌐 | Bahasa ada di URL, link yang dibagikan langsung terbuka di bahasa yang benar | Language lives in the URL, so shared links open in the right language |
 
@@ -39,6 +40,23 @@ KanonGrid groups system design best practices into modules so they are easy to f
 | Delivery | Testing & Quality · Configuration Management · Infrastructure & Containers · Feature Flags & Experimentation · Deployment & Operations |
 
 ---
+
+## Pakai dengan AI / Use with AI agents
+
+1. Buka **Ekspor** → pilih **Untuk AI** → unduh `kanongrid-ai-all-id.md` (atau satu modul saja).
+2. Taruh file itu di repo kamu, lalu minta agen mengerjakannya. Contoh di Claude Code:
+
+   ```text
+   Kerjakan tugas di kanongrid-ai-all-id.md untuk repo ini.
+   ```
+
+   Di ChatGPT atau chat lain, cukup salin prompt-nya lalu tempel bersama kode yang relevan.
+3. Agen membalas dengan tabel bukti (`path/file:baris`) dan blok JSON progres. Kalau agennya bisa menulis file, JSON itu juga disimpan sebagai `kanongrid-progress.json`.
+4. Kembali ke KanonGrid → **Ekspor** → **Tempel dari AI** (atau **Impor dari file**) → **Gabungkan**.
+
+Prompt hanya berisi checklist, tidak ada data dari repo kamu yang dikirim ke KanonGrid. Semuanya tetap di browser.
+
+_EN: Export → **For AI** gives a prompt any coding agent can run against your repo. It replies with evidence and a progress JSON you paste back via **Paste from AI**._
 
 ## Menjalankan secara lokal / Running locally
 

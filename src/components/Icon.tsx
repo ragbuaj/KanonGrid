@@ -13,6 +13,7 @@ const PATHS = {
   plus: 'M12 5v14M5 12h14',
   minus: 'M5 12h14',
   copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
+  paste: 'M9 3h6v4H9zM9 5H5v16h14V5h-4M8 12h8M8 16h5',
   link: 'M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1',
   external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
   reset: 'M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5',

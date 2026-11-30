@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { useId, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import type { ModuleMeta, ProgressMap } from '../data/types';
 import { useLang } from '../i18n/LangContext';
 import type { UIKey } from '../i18n/ui';
@@ -31,6 +31,9 @@ export function ProgressBackup({ modules, progress }: { modules: ModuleMeta[]; p
   /** Nomor urut pemilihan file; hasil baca file yang lebih lama diabaikan. */
   const requestRef = useRef(0);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const [pasteText, setPasteText] = useState('');
+  const pasteId = useId();
 
   const knownIds = useMemo(() => new Set(modules.flatMap((m) => m.practices.map((p) => p.id))), [modules]);
   const currentCount = Object.keys(progress).length;
@@ -60,6 +63,13 @@ export function ProgressBackup({ modules, progress }: { modules: ModuleMeta[]; p
     setStatus(result.ok ? { kind: 'pending', data: result } : { kind: 'error', key: `backup.error.${result.error}` });
   };
 
+  /** Balasan AI ditempel sebagai teks; formatnya sama dengan file cadangan. */
+  const onPasteRead = () => {
+    ++requestRef.current; // batalkan pembacaan file yang mungkin masih berjalan
+    const result = parseProgressFile(pasteText, knownIds);
+    setStatus(result.ok ? { kind: 'pending', data: result } : { kind: 'error', key: `backup.error.${result.error}` });
+  };
+
   /** Tombol yang sedang difokus akan hilang dari layar, jadi kembalikan fokus ke tombol Impor. */
   const focusImport = () => requestAnimationFrame(() => importBtnRef.current?.focus());
 
@@ -69,6 +79,7 @@ export function ProgressBackup({ modules, progress }: { modules: ModuleMeta[]; p
     // Baca progres terbaru langsung dari penyimpanan, bukan dari props yang mungkin sudah usang.
     const persisted = replaceProgress(applyImport(getProgress(), status.data.progress, mode));
     setStatus(persisted ? { kind: 'done', count: Object.keys(status.data.progress).length } : { kind: 'error', key: 'backup.error.save' });
+    if (persisted) setPasteText('');
     focusImport();
   };
 
@@ -97,8 +108,34 @@ export function ProgressBackup({ modules, progress }: { modules: ModuleMeta[]; p
         <button ref={importBtnRef} type="button" className="btn" onClick={() => fileRef.current?.click()}>
           <Icon name="upload" size={16} /> {t('backup.import')}
         </button>
+        <button type="button" className="btn" aria-expanded={pasteOpen} aria-controls={pasteId} onClick={() => setPasteOpen((v) => !v)}>
+          <Icon name="paste" size={16} /> {t('backup.paste')}
+        </button>
         <input ref={fileRef} type="file" accept=".json,application/json" hidden tabIndex={-1} onChange={onFile} />
       </div>
+
+      {pasteOpen && (
+        <div id={pasteId} className="backup-paste">
+          <label htmlFor={`${pasteId}-text`} className="muted small">{t('backup.pasteLabel')}</label>
+          <textarea
+            id={`${pasteId}-text`}
+            className="export-preview mono"
+            rows={5}
+            value={pasteText}
+            onChange={(e) => {
+              setPasteText(e.target.value);
+              // Teks berubah: hasil "Periksa" sebelumnya sudah tidak berlaku.
+              if (status.kind === 'pending' || status.kind === 'error') setStatus({ kind: 'idle' });
+            }}
+            placeholder={'{ "app": "kanongrid", "version": 1, "progress": { … } }'}
+          />
+          <div className="dialog-actions">
+            <button type="button" className="btn" disabled={!pasteText.trim()} onClick={onPasteRead}>
+              {t('backup.pasteRead')}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Satu live region (polite) untuk semua status, supaya tidak dibacakan dua kali. */}
       <div aria-live="polite">

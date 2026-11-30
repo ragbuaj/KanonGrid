@@ -41,12 +41,8 @@ export type ParseResult =
 export function parseProgressFile(text: string, knownIds: ReadonlySet<string>): ParseResult {
   if (text.length > MAX_FILE_BYTES) return { ok: false, error: 'too-large' };
 
-  let raw: unknown;
-  try {
-    raw = JSON.parse(text);
-  } catch {
-    return { ok: false, error: 'invalid-json' };
-  }
+  const raw = parseLooseJson(text);
+  if (raw === undefined) return { ok: false, error: 'invalid-json' };
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ok: false, error: 'wrong-format' };
 
   const obj = raw as Record<string, unknown>;
@@ -74,6 +70,54 @@ export function parseProgressFile(text: string, knownIds: ReadonlySet<string>): 
     ignored,
     exportedAt: typeof obj.exportedAt === 'string' ? obj.exportedAt : undefined,
   };
+}
+
+/**
+ * Balasan AI jarang berupa JSON murni: biasanya ada kalimat pengantar, blok kode bahasa lain
+ * (mis. contoh perbaikan), atau JSON lain yang dikutip sebagai bukti. Semua kandidat dicoba:
+ * teks utuh, setiap blok kode (yang bertanda json lebih dulu), lalu setiap objek `{...}` level atas.
+ * Kandidat dengan `"app": "kanongrid"` diutamakan; kalau tidak ada, kandidat pertama yang valid
+ * dipakai supaya pesan error-nya tepat (wrong-format, bukan invalid-json).
+ * @returns undefined kalau tidak ada yang bisa dibaca sebagai JSON.
+ */
+function parseLooseJson(text: string): unknown {
+  const fenced = [...text.matchAll(/```([^\n`]*)\n([\s\S]*?)```/g)]
+    .sort((x, y) => Number(!/json/i.test(x[1])) - Number(!/json/i.test(y[1])))
+    .map((m) => m[2]);
+  let firstValid: unknown;
+  for (const c of [text, ...fenced, ...topLevelObjects(text)]) {
+    let value: unknown;
+    try {
+      value = JSON.parse(c);
+    } catch {
+      continue;
+    }
+    if (value && typeof value === 'object' && (value as Record<string, unknown>).app === FORMAT_APP) return value;
+    if (firstValid === undefined) firstValid = value;
+  }
+  return firstValid;
+}
+
+/** Potongan `{...}` level atas yang kurung kurawalnya seimbang (memperhitungkan isi string). */
+function topLevelObjects(text: string): string[] {
+  const out: string[] = [];
+  let depth = 0;
+  let start = -1;
+  let inString = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inString) {
+      if (ch === '\\') i++;
+      else if (ch === '"') inString = false;
+    } else if (ch === '"' && depth > 0) {
+      inString = true;
+    } else if (ch === '{') {
+      if (depth++ === 0) start = i;
+    } else if (ch === '}' && depth > 0) {
+      if (--depth === 0) out.push(text.slice(start, i + 1));
+    }
+  }
+  return out;
 }
 
 export type ImportMode = 'merge' | 'replace';

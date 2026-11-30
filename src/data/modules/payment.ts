@@ -54,6 +54,14 @@ export const payment: Module = {
         code: `amount_minor BIGINT NOT NULL CHECK (amount_minor >= 0),
 currency     CHAR(3) NOT NULL  -- 'IDR', 'USD'`,
       },
+      scenario: {
+        id: 'Aplikasi tabungan menghitung bunga harian dengan float lalu menjumlahkannya untuk 200.000 nasabah. Setelah setahun, total di sistem selisih beberapa ribu rupiah dari laporan bank, dan tim keuangan butuh berminggu-minggu mencari asal selisihnya. Dengan integer satuan terkecil dan aturan pembulatan tertulis, hasilnya selalu cocok sampai rupiah terakhir.',
+        en: 'A savings app computed daily interest with floats and summed it across 200,000 customers. After a year the system total was off from the bank report by a few thousand rupiah, and finance spent weeks hunting the cause. With integer minor units and written rounding rules, the numbers always match to the last unit.',
+      },
+      references: [
+        { label: 'Martin Fowler — Money (P of EAA)', url: 'https://martinfowler.com/eaaCatalog/money.html' },
+        { label: 'Stripe Docs — Supported currencies and minor units', url: 'https://docs.stripe.com/currencies' },
+      ],
       tags: ['money', 'decimal', 'float', 'currency'],
     },
     {
@@ -72,6 +80,14 @@ currency     CHAR(3) NOT NULL  -- 'IDR', 'USD'`,
         id: ['Turunkan key dari ID order/attempt, bukan dibuat acak di setiap retry.', 'Simpan key dan respons gateway di database.'],
         en: ['Derive the key from the order/attempt ID, not a fresh random value per retry.', 'Store the key and the gateway response in the database.'],
       },
+      scenario: {
+        id: 'Toko online memanggil API charge, lalu koneksinya timeout setelah 30 detik. Kode melakukan retry dengan key acak baru, padahal charge pertama sebenarnya berhasil, sehingga pelanggan ditagih Rp1.500.000 dua kali. Dengan key yang diturunkan dari ID order, gateway mengembalikan hasil charge pertama, bukan membuat charge baru.',
+        en: 'An online store called the charge API and the connection timed out after 30 seconds. The code retried with a fresh random key even though the first charge had succeeded, so the customer was billed Rp1,500,000 twice. With a key derived from the order ID, the gateway returns the first charge\'s result instead of creating a new one.',
+      },
+      references: [
+        { label: 'Stripe Docs — Idempotent requests', url: 'https://docs.stripe.com/api/idempotent_requests' },
+        { label: 'Stripe Blog — Designing robust and predictable APIs with idempotency', url: 'https://stripe.com/blog/idempotency' },
+      ],
       tags: ['idempotency', 'double charge', 'retry', 'gateway'],
     },
     {
@@ -120,6 +136,13 @@ currency     CHAR(3) NOT NULL  -- 'IDR', 'USD'`,
           { from: 'dup', to: 'skip', label: { id: 'sudah', en: 'yes' } },
         ],
       },
+      scenario: {
+        id: 'Endpoint webhook sebuah toko voucher game langsung menandai order PAID dari isi JSON yang masuk. Seseorang menemukan URL-nya, mengirim request palsu berisi status "success", dan mendapat voucher senilai jutaan rupiah tanpa membayar. Verifikasi signature akan menolak request itu dengan 401.',
+        en: 'A game voucher store\'s webhook endpoint marked orders PAID straight from the incoming JSON. Someone found the URL, sent a fake request with status "success", and got vouchers worth millions of rupiah without paying. Signature verification would reject that request with a 401.',
+      },
+      references: [
+        { label: 'Stripe Docs — Receive Stripe events in your webhook endpoint', url: 'https://docs.stripe.com/webhooks' },
+      ],
       tags: ['webhook', 'signature', 'hmac', 'verification'],
     },
     {
@@ -138,6 +161,13 @@ currency     CHAR(3) NOT NULL  -- 'IDR', 'USD'`,
         id: ['Update dengan syarat status lama: UPDATE ... WHERE status = \'PENDING\'.', 'Catat setiap perubahan status di tabel riwayat.'],
         en: ["Update conditionally on the old status: UPDATE ... WHERE status = 'PENDING'.", 'Record every status change in a history table.'],
       },
+      scenario: {
+        id: 'Pelanggan me-refund pesanannya, lalu webhook "payment succeeded" yang tertunda dari gateway baru tiba 10 menit kemudian. Kode yang langsung menulis status = PAID membuat pesanan itu dikirim ulang ke gudang. Dengan UPDATE ... WHERE status = \'PENDING\', webhook yang terlambat itu tidak mengubah apa pun.',
+        en: 'A customer refunded an order, then a delayed "payment succeeded" webhook from the gateway arrived 10 minutes later. Code that blindly wrote status = PAID sent the order to the warehouse again. With UPDATE ... WHERE status = \'PENDING\', the late webhook changes nothing.',
+      },
+      references: [
+        { label: 'Stripe Docs — How PaymentIntents work', url: 'https://docs.stripe.com/payments/paymentintents/lifecycle' },
+      ],
       tags: ['state machine', 'status', 'transition', 'webhook ordering'],
     },
     {
@@ -156,6 +186,13 @@ currency     CHAR(3) NOT NULL  -- 'IDR', 'USD'`,
         id: ['Otomatiskan pencocokan dan buat laporan selisih.', 'Siapkan alur penanganan untuk transaksi yang tidak cocok.'],
         en: ['Automate matching and produce a discrepancy report.', 'Have a defined process to resolve mismatched transactions.'],
       },
+      scenario: {
+        id: 'Selama satu akhir pekan, endpoint webhook sebuah marketplace error karena sertifikat TLS-nya kedaluwarsa, dan sebagian webhook tidak pernah berhasil diterima. Ada 312 pembayaran sukses yang tetap PENDING, lalu pesanannya dibatalkan otomatis. Rekonsiliasi harian dengan laporan settlement akan menemukan selisih ini pada Senin pagi.',
+        en: 'Over one weekend a marketplace\'s webhook endpoint failed because its TLS certificate had expired, and some webhooks were never received. 312 successful payments stayed PENDING and their orders were auto-cancelled. Daily reconciliation against the settlement report would have caught the gap on Monday morning.',
+      },
+      references: [
+        { label: 'Stripe Docs — Payout reconciliation report', url: 'https://docs.stripe.com/reports/payout-reconciliation' },
+      ],
       tags: ['reconciliation', 'settlement', 'finance', 'audit'],
     },
     {
@@ -174,6 +211,14 @@ currency     CHAR(3) NOT NULL  -- 'IDR', 'USD'`,
         id: ['Simpan hanya token, 4 digit terakhir, dan merek kartu.', 'Jangan pernah log body request yang berisi data kartu.'],
         en: ['Store only the token, last 4 digits, and card brand.', 'Never log request bodies containing card data.'],
       },
+      scenario: {
+        id: 'Sebuah toko online menyimpan nomor kartu di database supaya pelanggan bisa "bayar sekali klik". Saat backup database bocor, ribuan kartu harus diblokir bank dan toko itu masuk cakupan audit PCI DSS penuh serta berisiko kena denda. Dengan tokenisasi dari gateway, yang bocor hanya token yang tidak berguna di luar gateway itu.',
+        en: 'An online store saved card numbers in its database for "one-click pay". When a database backup leaked, thousands of cards had to be blocked by banks, and the store fell into full PCI DSS audit scope and risked fines. With gateway tokenization, the leak would only expose tokens that are useless outside that gateway.',
+      },
+      references: [
+        { label: 'PCI Security Standards Council — Document Library (PCI DSS)', url: 'https://www.pcisecuritystandards.org/document_library/' },
+        { label: 'Stripe Docs — Integration security guide', url: 'https://docs.stripe.com/security/guide' },
+      ],
       tags: ['pci dss', 'tokenization', 'card data', 'compliance'],
     },
     {
@@ -200,6 +245,13 @@ currency     CHAR(3) NOT NULL  -- 'IDR', 'USD'`,
           'Balances are derived from the ledger (cache them if needed).',
         ],
       },
+      scenario: {
+        id: 'Aplikasi dompet digital menyimpan saldo sebagai satu kolom yang langsung di-UPDATE. Seorang user komplain saldonya kurang Rp250.000, dan tim tidak bisa membuktikan transaksi mana yang mengubahnya. Dengan ledger append-only, setiap perubahan saldo punya pasangan debit-kredit dan bisa ditelusuri baris per baris.',
+        en: 'A digital wallet app stored balances in one column that was UPDATEd directly. A user complained their balance was Rp250,000 short, and the team could not prove which transaction changed it. With an append-only ledger, every balance change has a debit-credit pair and can be traced row by row.',
+      },
+      references: [
+        { label: 'Martin Fowler — Accounting Transaction', url: 'https://martinfowler.com/eaaDev/AccountingTransaction.html' },
+      ],
       tags: ['ledger', 'double entry', 'accounting', 'audit trail'],
     },
   ],

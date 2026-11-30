@@ -63,8 +63,15 @@ export const scalability: Module = {
           'Configure via environment variables, not files edited by hand on the server.',
         ],
       },
+      scenario: {
+        id: 'Toko online menyimpan sesi login di memori server. Saat autoscaler mematikan satu dari tiga instance pada malam hari, sepertiga user tiba-tiba ter-logout dan keranjangnya kosong. Dengan sesi di Redis, instance bisa datang dan pergi tanpa disadari user.',
+        en: 'An online store kept login sessions in server memory. When the autoscaler removed one of three instances at night, a third of users were suddenly logged out with empty carts. With sessions in Redis, instances can come and go without users noticing.',
+      },
+      references: [
+        { label: 'The Twelve-Factor App', url: 'https://12factor.net/' },
+        { label: 'The Twelve-Factor App — VI. Processes', url: 'https://12factor.net/processes' },
+      ],
       tags: ['stateless', 'horizontal scaling', '12 factor'],
-      references: [{ label: 'The Twelve-Factor App', url: 'https://12factor.net/' }],
     },
     {
       id: 'scale-horizontal-autoscale',
@@ -90,6 +97,14 @@ export const scalability: Module = {
           'Keep startup time short so scaling helps in time during spikes.',
         ],
       },
+      scenario: {
+        id: 'Worker pengolah pesanan di-scale berdasarkan CPU. Saat flash sale, antrian menumpuk sampai 200.000 pesanan, tapi CPU worker hanya 40% karena kebanyakan menunggu API gudang, sehingga autoscaler tidak menambah worker sama sekali. Scaling berdasarkan panjang antrian, misalnya dengan KEDA, langsung menambah worker saat antrian memanjang.',
+        en: 'Order workers were scaled on CPU. During a flash sale the queue grew to 200,000 orders, but worker CPU sat at 40% because they mostly waited on the warehouse API, so the autoscaler added no workers at all. Scaling on queue length, e.g. with KEDA, adds workers as soon as the queue grows.',
+      },
+      references: [
+        { label: 'Kubernetes Docs — Horizontal Pod Autoscaling', url: 'https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/' },
+        { label: 'KEDA — Kubernetes Event-driven Autoscaling', url: 'https://keda.sh/' },
+      ],
       tags: ['autoscaling', 'hpa', 'horizontal', 'kubernetes'],
     },
     {
@@ -108,6 +123,13 @@ export const scalability: Module = {
         id: ['Balas 202 Accepted dengan ID job, lalu client cek status atau terima webhook.', 'Lihat modul Messaging dan Background Jobs untuk detailnya.'],
         en: ['Return 202 Accepted with a job ID; the client polls status or receives a webhook.', 'See the Messaging and Background Jobs modules for details.'],
       },
+      scenario: {
+        id: 'Aplikasi HR membuat PDF slip gaji untuk 5.000 karyawan di dalam satu request yang butuh 4 menit. Request itu terkena timeout load balancer di menit pertama, admin menekan tombol lagi, dan prosesnya berjalan dua kali. Dengan 202 Accepted dan job di background, admin langsung mendapat ID job dan notifikasi saat selesai.',
+        en: 'An HR app generated payslip PDFs for 5,000 employees inside one 4-minute request. The load balancer timed it out after the first minute, the admin clicked again, and the job ran twice. With 202 Accepted and a background job, the admin gets a job ID right away and a notification when it finishes.',
+      },
+      references: [
+        { label: 'Microsoft Azure Architecture Center — Asynchronous Request-Reply pattern', url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/async-request-reply' },
+      ],
       tags: ['async', 'queue', '202 accepted', 'worker'],
     },
     {
@@ -132,6 +154,14 @@ export const scalability: Module = {
           "For read-your-own-writes, read from the primary.",
         ],
       },
+      scenario: {
+        id: 'Dashboard laporan penjualan sebuah aplikasi kasir menjalankan query agregasi berat di database utama setiap pagi, dan transaksi kasir jadi lambat di jam buka toko. Memindahkan laporan ke read replica menurunkan beban primary. Tapi setelah pemilik toko mengubah harga, halaman edit tetap membaca dari primary supaya harga baru langsung terlihat.',
+        en: 'A POS app\'s sales report dashboard ran heavy aggregation queries on the primary database every morning, slowing cashier transactions at opening time. Moving reports to a read replica took load off the primary. But after a store owner changes a price, the edit page still reads from the primary so the new price shows immediately.',
+      },
+      references: [
+        { label: 'AWS — Working with DB instance read replicas (Amazon RDS)', url: 'https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html' },
+        { label: 'PostgreSQL Docs — Hot Standby', url: 'https://www.postgresql.org/docs/current/hot-standby.html' },
+      ],
       tags: ['read replica', 'replication lag', 'database scaling'],
     },
     {
@@ -150,6 +180,14 @@ export const scalability: Module = {
         id: ['Pilih shard key yang meratakan beban, misalnya tenant_id.', 'Hindari key yang membuat hotspot, misalnya tanggal hari ini.'],
         en: ['Pick a shard key that spreads load, such as tenant_id.', "Avoid keys that create hotspots, like today's date."],
       },
+      scenario: {
+        id: 'Sebuah startup langsung men-shard database ke 8 server di tahun pertama, padahal datanya baru 50 GB. Setiap laporan lintas tenant harus query ke 8 shard, dan migrasi skema jadi proyek berminggu-minggu. Index yang tepat dan partisi tabel per bulan sebenarnya sudah cukup untuk beberapa tahun ke depan.',
+        en: 'A startup sharded its database across 8 servers in year one, with only 50 GB of data. Every cross-tenant report had to query 8 shards, and schema migrations became multi-week projects. The right indexes plus monthly table partitioning would have been enough for years.',
+      },
+      references: [
+        { label: 'PostgreSQL Docs — Table Partitioning', url: 'https://www.postgresql.org/docs/current/ddl-partitioning.html' },
+        { label: 'Microsoft Azure Architecture Center — Sharding pattern', url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding' },
+      ],
       tags: ['sharding', 'partitioning', 'shard key', 'hotspot'],
     },
     {
@@ -168,6 +206,13 @@ export const scalability: Module = {
         id: ['Pakai nama file ber-hash supaya bisa di-cache lama.', 'Kompres gambar dan pakai format modern (WebP/AVIF).'],
         en: ['Use hashed filenames so assets can be cached for a long time.', 'Compress images and use modern formats (WebP/AVIF).'],
       },
+      scenario: {
+        id: 'Server aplikasi di Jakarta melayani gambar produk secara langsung. User di Jayapura menunggu 6 detik untuk membuka katalog, dan sebagian besar bandwidth server habis untuk gambar. Setelah gambar dan JS dipindah ke CDN dengan nama file ber-hash, katalog terbuka jauh lebih cepat dan beban server turun drastis.',
+        en: 'An app server in Jakarta served product images directly. Users in Jayapura waited 6 seconds to open the catalog, and most of the server\'s bandwidth went to images. After moving images and JS to a CDN with hashed filenames, the catalog loaded much faster and server load dropped sharply.',
+      },
+      references: [
+        { label: 'web.dev — Prevent unnecessary network requests with the HTTP Cache', url: 'https://web.dev/articles/http-cache' },
+      ],
       tags: ['cdn', 'static assets', 'latency'],
     },
     {
@@ -192,6 +237,13 @@ export const scalability: Module = {
           'Test in a production-like environment and record throughput and p95/p99 latency.',
         ],
       },
+      scenario: {
+        id: 'Toko online merasa siap menghadapi Harbolnas karena CPU server masih 30% saat diuji 1.000 user. Saat load test 10.000 user, ternyata connection pool database (maksimal 20) habis lebih dulu dan latency p99 naik ke 12 detik. Masalah itu ketemu dua minggu sebelum promo, bukan di hari promo.',
+        en: 'An online store felt ready for a national shopping day because server CPU was at 30% with 1,000 test users. A 10,000-user load test showed the database connection pool (max 20) ran out first and p99 latency jumped to 12 seconds. The problem was found two weeks before the sale, not on sale day.',
+      },
+      references: [
+        { label: 'Grafana k6 — Documentation', url: 'https://grafana.com/docs/k6/latest/' },
+      ],
       tags: ['load test', 'k6', 'capacity planning', 'p99'],
     },
     {
@@ -216,6 +268,14 @@ export const scalability: Module = {
           'Prioritize critical traffic (checkout) over deferrable traffic (recommendations).',
         ],
       },
+      scenario: {
+        id: 'Saat pengumuman hasil seleksi, portal pendaftaran sekolah menerima 20 kali trafik normal. Tanpa batas antrian, semua request menunggu sampai timeout dan tidak ada satu pun yang berhasil. Dengan load shedding, sebagian user langsung mendapat pesan "coba lagi beberapa menit", sementara sisanya tetap terlayani dengan cepat.',
+        en: 'When admission results were announced, a school enrollment portal got 20 times its normal traffic. With no queue limit, every request waited until it timed out and none succeeded. With load shedding, some users immediately see "try again in a few minutes" while the rest are served quickly.',
+      },
+      references: [
+        { label: 'Google SRE Book — Handling Overload', url: 'https://sre.google/sre-book/handling-overload/' },
+        { label: 'AWS Builders\' Library — Using load shedding to avoid overload', url: 'https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/' },
+      ],
       tags: ['backpressure', 'load shedding', 'overload', 'concurrency limit'],
     },
   ],

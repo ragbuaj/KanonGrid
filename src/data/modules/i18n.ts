@@ -49,6 +49,14 @@ export const i18n: Module = {
           'Give translators context, e.g. whether "Save" is a button or a noun.',
         ],
       },
+      scenario: {
+        id: 'Sebuah aplikasi HR lokal mendapat klien di Malaysia dan perlu versi bahasa Inggris dalam 2 bulan. Karena teks tersebar sebagai hardcode di 400 komponen, tim butuh 6 minggu hanya untuk mencari dan mengekstrak string, dan beberapa label tetap terlewat. Kalau sejak awal teks ada di file terjemahan, pekerjaannya cukup menerjemahkan file itu.',
+        en: 'A local HR app landed a client in Malaysia and needed an English version within 2 months. Because text was hardcoded across 400 components, the team spent 6 weeks just finding and extracting strings, and some labels were still missed. If text had lived in translation files from the start, the job would have been just translating those files.',
+      },
+      references: [
+        { label: 'W3C — Localization vs. Internationalization', url: 'https://www.w3.org/International/questions/qa-i18n' },
+        { label: 'i18next — Documentation', url: 'https://www.i18next.com/' },
+      ],
       tags: ['translation', 'i18next', 'formatjs', 'strings'],
     },
     {
@@ -76,6 +84,14 @@ t('you_have') + count + t('items');
 // "{count, plural, one {# item} other {# items}}"
 t('cart.items', { count });`,
       },
+      scenario: {
+        id: 'Notifikasi keranjang dirangkai dari potongan "Kamu punya " + n + " barang". Saat diterjemahkan ke bahasa Inggris, muncul "You have 1 items", dan versi bahasa Arab tidak bisa diterjemahkan sama sekali karena urutan katanya berbeda. ICU MessageFormat dengan aturan plural memberi penerjemah satu kalimat utuh untuk setiap bentuk jamak.',
+        en: 'A cart notification was built from fragments: "You have " + n + " items". It showed "You have 1 items", and the Arabic version could not be translated at all because the word order differs. ICU MessageFormat with plural rules gives translators one complete sentence for each plural form.',
+      },
+      references: [
+        { label: 'ICU User Guide — Formatting Messages (MessageFormat)', url: 'https://unicode-org.github.io/icu/userguide/format_parse/messages/' },
+        { label: 'Unicode CLDR — Language Plural Rules', url: 'https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html' },
+      ],
       tags: ['plural', 'icu messageformat', 'concatenation'],
     },
     {
@@ -102,6 +118,14 @@ t('cart.items', { count });`,
           'For date-only values (birthdays, due dates), store a date, not a timestamp.',
         ],
       },
+      scenario: {
+        id: 'Aplikasi absensi menyimpan jam masuk sebagai waktu lokal tanpa zona. Karyawan di Makassar (WITA) yang absen pukul 08.00 tercatat oleh server Jakarta sebagai 08.00 WIB, sehingga terlihat terlambat 1 jam dan gajinya dipotong. Timestamp UTC ditambah zona waktu IANA per kantor membuat jam yang tercatat sesuai kenyataan.',
+        en: 'An attendance app stored clock-in times as local time without a zone. Employees in Makassar (WITA) clocking in at 08:00 were read by the Jakarta server as 08:00 WIB, so they appeared an hour late and had pay docked. UTC timestamps plus an IANA time zone per office record the time that actually happened.',
+      },
+      references: [
+        { label: 'PostgreSQL — Date/Time Types', url: 'https://www.postgresql.org/docs/current/datatype-datetime.html' },
+        { label: 'RFC 3339 — Date and Time on the Internet: Timestamps', url: 'https://www.rfc-editor.org/rfc/rfc3339' },
+      ],
       tags: ['timezone', 'utc', 'iso 8601', 'iana', 'timestamptz'],
     },
     {
@@ -125,6 +149,13 @@ t('cart.items', { count });`,
         code: `new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 })
   .format(1250000); // "Rp 1.250.000"`,
       },
+      scenario: {
+        id: 'Halaman invoice aplikasi kasir memformat nominal dengan fungsi buatan sendiri yang meniru format Amerika, jadi tagihan seribu dua ratus lima puluh rupiah tampil sebagai "Rp 1,250". Di Indonesia koma adalah tanda desimal, sehingga banyak pelanggan membacanya "satu koma dua lima rupiah" dan menelepon support. Intl.NumberFormat dengan locale id-ID langsung menampilkan "Rp 1.250".',
+        en: 'A POS app\'s invoice page formatted amounts with a homemade function copying the US style, so a bill of one thousand two hundred fifty rupiah showed as "Rp 1,250". In Indonesia the comma is the decimal mark, so many customers read it as "one point two five rupiah" and called support. Intl.NumberFormat with the id-ID locale shows "Rp 1.250" out of the box.',
+      },
+      references: [
+        { label: 'MDN — Intl.NumberFormat', url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat' },
+      ],
       tags: ['intl', 'currency', 'number format', 'iso 4217'],
     },
     {
@@ -151,6 +182,14 @@ t('cart.items', { count });`,
           'Test with a pseudo-locale (automatically lengthened text).',
         ],
       },
+      scenario: {
+        id: 'Tombol "Simpan" di aplikasi punya lebar tetap 80 px. Saat ditambah bahasa Jerman, label "Speichern und fortfahren" terpotong, dan versi bahasa Arab menampilkan ikon panah ke arah yang salah karena memakai margin-left. Lebar fleksibel, logical properties, dan uji dengan pseudo-locale menemukan masalah ini sebelum rilis.',
+        en: 'A "Save" button had a fixed 80 px width. When German was added, "Speichern und fortfahren" was cut off, and the Arabic version showed arrow icons pointing the wrong way because it used margin-left. Flexible widths, logical properties, and pseudo-locale testing catch these problems before release.',
+      },
+      references: [
+        { label: 'MDN — CSS logical properties and values', url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_logical_properties_and_values' },
+        { label: 'W3C — Structural markup and right-to-left text in HTML', url: 'https://www.w3.org/International/questions/qa-html-dir' },
+      ],
       tags: ['rtl', 'logical properties', 'pseudo-locale', 'layout'],
     },
     {
@@ -169,6 +208,14 @@ t('cart.items', { count });`,
         id: ['Simpan bahasa di URL (/id/…, /en/…) supaya link yang dibagikan konsisten dan bisa diindeks.', 'Tambahkan hreflang untuk SEO.'],
         en: ['Keep the language in the URL (/id/…, /en/…) so shared links are consistent and indexable.', 'Add hreflang tags for SEO.'],
       },
+      scenario: {
+        id: 'Sebuah situs travel menentukan bahasa dari IP, jadi turis Jepang yang sedang di Bali selalu dipaksa melihat bahasa Indonesia tanpa tombol untuk menggantinya. Link yang dibagikan juga menampilkan bahasa berbeda tergantung lokasi orang yang membukanya. Bahasa di URL, tombol pilihan bahasa, dan hreflang menyelesaikan kedua masalah itu.',
+        en: 'A travel site chose the language by IP, so Japanese tourists in Bali were always forced into Indonesian with no way to switch. Shared links also showed different languages depending on where the person opening them was. Language in the URL, a language switcher, and hreflang fix both problems.',
+      },
+      references: [
+        { label: 'Google Search Central — Tell Google about localized versions of your page', url: 'https://developers.google.com/search/docs/specialty/international/localized-versions' },
+        { label: 'W3C — Accept-Language used for locale setting', url: 'https://www.w3.org/International/questions/qa-accept-lang-locales' },
+      ],
       tags: ['locale', 'language switcher', 'hreflang', 'seo'],
     },
   ],

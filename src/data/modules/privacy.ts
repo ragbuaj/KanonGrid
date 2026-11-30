@@ -49,6 +49,14 @@ export const privacy: Module = {
           'Example: store just the birth year if you only need an age check, not the full birth date.',
         ],
       },
+      scenario: {
+        id: 'Form pendaftaran aplikasi kursus online meminta NIK, nama ibu kandung, dan tanggal lahir lengkap, padahal kebutuhannya hanya memastikan user berusia 17 tahun ke atas. Saat database bocor, data itu bisa dipakai penipu untuk menjawab pertanyaan verifikasi di bank. Kalau aplikasi hanya menyimpan tahun lahir, dampak kebocoran yang sama jauh lebih kecil.',
+        en: 'An online course app\'s sign-up form asked for national ID number, mother\'s maiden name, and full birth date, when all it needed was to confirm the user was 17 or older. When the database leaked, fraudsters could use that data to answer bank verification questions. Storing only the birth year would have made the same leak far less harmful.',
+      },
+      references: [
+        { label: 'BPK RI — UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi', url: 'https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022' },
+        { label: 'GDPR — Art. 5: Principles relating to processing of personal data', url: 'https://gdpr-info.eu/art-5-gdpr/' },
+      ],
       tags: ['minimization', 'pii', 'uu pdp', 'gdpr'],
     },
     {
@@ -75,6 +83,14 @@ export const privacy: Module = {
           'Tag sensitive columns in the schema or data catalog.',
         ],
       },
+      scenario: {
+        id: 'Aplikasi klinik menyimpan hasil lab pasien di tabel yang sama dengan jadwal kunjungan, dan semua staf admin bisa membacanya. Data kesehatan termasuk data spesifik menurut UU PDP, tapi di sini diperlakukan seperti data biasa. Dengan klasifikasi, kolom hasil lab dienkripsi dan hanya bisa dibuka dokter yang menangani.',
+        en: 'A clinic app stored patients\' lab results in the same table as appointment schedules, readable by every admin staff member. Health data is "specific data" under Indonesia\'s PDP Law, yet it was treated like ordinary data. With classification, the lab result column is encrypted and only the treating doctor can open it.',
+      },
+      references: [
+        { label: 'BPK RI — UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi', url: 'https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022' },
+        { label: 'GDPR — Art. 9: Processing of special categories of personal data', url: 'https://gdpr-info.eu/art-9-gdpr/' },
+      ],
       tags: ['classification', 'sensitive data', 'data catalog'],
     },
     {
@@ -93,6 +109,14 @@ export const privacy: Module = {
         id: ['Jalankan job pembersihan terjadwal.', 'Ingat juga salinan di backup, log, data warehouse, dan cache.'],
         en: ['Run scheduled cleanup jobs.', "Don't forget copies in backups, logs, data warehouses, and caches."],
       },
+      scenario: {
+        id: 'Sebuah aplikasi lowongan kerja menyimpan CV pelamar sejak 2018, termasuk milik pelamar yang sudah lama menghapus akun. Saat bucket backup bocor, data 2 juta orang ikut tersebar, padahal sebagian besar sudah tidak dibutuhkan bertahun-tahun. Job penghapusan otomatis, misalnya 2 tahun setelah akun tidak aktif, akan memangkas dampaknya secara drastis.',
+        en: 'A job board kept applicant CVs since 2018, including those of people who had deleted their accounts long ago. When a backup bucket leaked, data on 2 million people spread, most of which had not been needed for years. An automatic deletion job, say 2 years after an account goes inactive, would have cut the impact drastically.',
+      },
+      references: [
+        { label: 'BPK RI — UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi', url: 'https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022' },
+        { label: 'GDPR — Art. 5: Principles relating to processing of personal data', url: 'https://gdpr-info.eu/art-5-gdpr/' },
+      ],
       tags: ['retention', 'deletion', 'anonymization'],
     },
     {
@@ -119,6 +143,14 @@ export const privacy: Module = {
           'Verify identity before processing a request.',
         ],
       },
+      scenario: {
+        id: 'Seorang user meminta datanya dihapus dari aplikasi e-commerce. Tim menghapus baris di tabel users, tapi alamat dan nomor HP-nya masih ada di tabel pesanan, CRM, dan tool email marketing, sehingga ia tetap menerima promo. Peta lokasi data dan fitur hapus akun otomatis memastikan semua salinan ikut dihapus atau dianonimkan, kecuali yang wajib disimpan karena aturan lain seperti catatan pajak.',
+        en: 'A user asked an e-commerce app to delete their data. The team deleted the row in the users table, but the address and phone number remained in the orders table, the CRM, and the email marketing tool, so promos kept coming. A data map and automated account deletion make sure every copy is deleted or anonymized, except records other laws require you to keep, such as tax records.',
+      },
+      references: [
+        { label: 'BPK RI — UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi', url: 'https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022' },
+        { label: 'GDPR — Art. 17: Right to erasure', url: 'https://gdpr-info.eu/art-17-gdpr/' },
+      ],
       tags: ['data subject rights', 'right to erasure', 'export', 'dsar'],
     },
     {
@@ -137,6 +169,13 @@ export const privacy: Module = {
         id: ['Pakai data sintetis atau hasil anonimisasi/masking.', 'Kalau terpaksa memakai data asli, batasi akses dan hapus setelah selesai.'],
         en: ['Use synthetic or anonymized/masked data.', 'If real data is unavoidable, restrict access and delete it afterwards.'],
       },
+      scenario: {
+        id: 'Seorang developer menyalin dump database production aplikasi HR ke laptop untuk debugging, lengkap dengan gaji dan nomor rekening 30.000 karyawan. Laptop itu hilang di bandara dan disk-nya tidak dienkripsi. Kalau staging memakai data yang sudah dimasking, laptop yang hilang hanya berisi nama dan angka palsu.',
+        en: 'A developer copied a production dump of an HR app to a laptop for debugging, including salaries and bank account numbers of 30,000 employees. The laptop was lost at an airport and its disk was not encrypted. If staging had used masked data, the lost laptop would only hold fake names and numbers.',
+      },
+      references: [
+        { label: 'NIST SP 800-122 — Guide to Protecting the Confidentiality of PII', url: 'https://csrc.nist.gov/pubs/sp/800/122/final' },
+      ],
       tags: ['masking', 'staging', 'synthetic data', 'anonymization'],
     },
     {
@@ -155,6 +194,14 @@ export const privacy: Module = {
         id: ['Catat siapa, kapan, versi kebijakan, dan tujuan yang disetujui.', 'Jangan centang otomatis kotak persetujuan marketing.'],
         en: ['Record who, when, policy version, and the purposes agreed to.', "Don't pre-tick marketing consent boxes."],
       },
+      scenario: {
+        id: 'Sebuah aplikasi fintech dituduh mengirim penawaran pinjaman tanpa izin. Tim hanya punya kolom marketing_opt_in = true tanpa tanggal atau versi kebijakan, jadi tidak bisa membuktikan kapan dan untuk apa user setuju. Catatan consent yang lengkap bisa menjawab tuduhan itu dengan satu query.',
+        en: 'A fintech app was accused of sending loan offers without permission. The team only had a marketing_opt_in = true column with no date or policy version, so it could not prove when or for what the user agreed. A complete consent record answers that accusation with a single query.',
+      },
+      references: [
+        { label: 'BPK RI — UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi', url: 'https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022' },
+        { label: 'GDPR — Art. 7: Conditions for consent', url: 'https://gdpr-info.eu/art-7-gdpr/' },
+      ],
       tags: ['consent', 'cookie', 'marketing', 'audit'],
     },
     {
@@ -173,6 +220,14 @@ export const privacy: Module = {
         id: ['Tentukan penanggung jawab, kontak, dan template pemberitahuan.', 'Latih skenario kebocoran minimal setahun sekali.'],
         en: ['Assign owners, contacts, and notification templates.', 'Rehearse a breach scenario at least once a year.'],
       },
+      scenario: {
+        id: 'Tim sebuah aplikasi belanja menemukan kebocoran data pelanggan pada Jumat malam. Tidak ada yang tahu siapa yang berwenang memutuskan, siapa yang menghubungi tim hukum, atau di mana template pemberitahuannya, sehingga 2 hari pertama habis untuk rapat. Dengan rencana dan latihan sebelumnya, tim bisa langsung menahan kebocoran dan mengirim pemberitahuan dalam batas 3 x 24 jam.',
+        en: 'A shopping app team discovered a customer data leak on a Friday night. Nobody knew who could make decisions, who would contact legal, or where the notification templates were, so the first 2 days went to meetings. With a plan rehearsed in advance, the team could contain the leak right away and send notices within the 3 × 24-hour limit.',
+      },
+      references: [
+        { label: 'BPK RI — UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi', url: 'https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022' },
+        { label: 'GDPR — Art. 33: Notification of a personal data breach to the supervisory authority', url: 'https://gdpr-info.eu/art-33-gdpr/' },
+      ],
       tags: ['breach', 'incident response', 'notification', 'uu pdp'],
     },
   ],

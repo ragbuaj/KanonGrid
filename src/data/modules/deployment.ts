@@ -49,6 +49,14 @@ export const deployment: Module = {
           'Require approval for production according to team rules.',
         ],
       },
+      scenario: {
+        id: 'Seorang engineer aplikasi HR deploy dari laptopnya pada Jumat sore dan lupa menjalankan migrasi database. Selama 2 jam fitur pengajuan cuti error 500, dan tidak ada catatan versi mana yang sebenarnya sedang berjalan. Dengan pipeline, migrasi menjadi langkah wajib dan setiap deploy tercatat lengkap dengan commit-nya.',
+        en: 'An HR app engineer deployed from their laptop on a Friday afternoon and forgot to run the database migration. For 2 hours the leave-request feature returned HTTP 500, and there was no record of which version was actually running. With a pipeline, the migration is a mandatory step and every deploy is recorded with its commit.',
+      },
+      references: [
+        { label: 'Martin Fowler — Continuous Integration', url: 'https://martinfowler.com/articles/continuousIntegration.html' },
+        { label: 'Martin Fowler — Continuous Delivery', url: 'https://martinfowler.com/bliki/ContinuousDelivery.html' },
+      ],
       tags: ['ci/cd', 'pipeline', 'artifact', 'automation'],
     },
     {
@@ -67,6 +75,14 @@ export const deployment: Module = {
         id: ['Tentukan metrik penentu (error rate, p99 latency) dan ambang batasnya.', 'Otomatiskan rollback saat metrik memburuk.'],
         en: ['Define the deciding metrics (error rate, p99 latency) and thresholds.', 'Automate rollback when metrics degrade.'],
       },
+      scenario: {
+        id: 'Versi baru aplikasi ojek online punya bug yang membuat pembayaran dengan e-wallet tertentu gagal. Karena langsung dirilis ke 100% trafik, 40 ribu order gagal dalam 25 menit. Dengan canary 5% dan rollback otomatis saat error rate naik, hanya sekitar 2 ribu order yang terdampak dan rollback terjadi dalam 5 menit.',
+        en: 'A new version of a ride-hailing app had a bug that broke payments with one e-wallet. Because it went straight to 100% of traffic, 40 thousand orders failed in 25 minutes. With a 5% canary and automatic rollback on rising error rates, only about 2 thousand orders would have been affected and rollback would have happened within 5 minutes.',
+      },
+      references: [
+        { label: 'Martin Fowler — Canary Release', url: 'https://martinfowler.com/bliki/CanaryRelease.html' },
+        { label: 'Martin Fowler — Blue Green Deployment', url: 'https://martinfowler.com/bliki/BlueGreenDeployment.html' },
+      ],
       tags: ['canary', 'blue green', 'progressive delivery', 'argo rollouts'],
     },
     {
@@ -93,6 +109,14 @@ export const deployment: Module = {
           "Practice rollbacks occasionally; don't wait for an incident.",
         ],
       },
+      scenario: {
+        id: 'Rilis baru toko online menghapus kolom lama di migrasi yang sama dengan perubahan kode. Saat bug muncul dan tim mencoba rollback, kode versi lama crash karena kolomnya sudah tidak ada, sehingga gangguan berlangsung 3 jam. Dengan migrasi yang kompatibel ke belakang (expand–contract), rollback cukup 5 menit.',
+        en: 'A new online store release dropped an old column in the same migration as the code change. When a bug appeared and the team tried to roll back, the old code crashed because the column was gone, and the outage lasted 3 hours. With backward-compatible (expand–contract) migrations, the rollback would have taken 5 minutes.',
+      },
+      references: [
+        { label: 'Google SRE Book — Release Engineering', url: 'https://sre.google/sre-book/release-engineering/' },
+        { label: 'Martin Fowler — Parallel Change (expand and contract)', url: 'https://martinfowler.com/bliki/ParallelChange.html' },
+      ],
       tags: ['rollback', 'incident', 'release'],
     },
     {
@@ -111,6 +135,13 @@ export const deployment: Module = {
         id: ['Beri setiap flag pemilik dan tanggal kedaluwarsa.', 'Hapus flag yang sudah 100% aktif supaya kode tidak menumpuk cabang mati.'],
         en: ['Give every flag an owner and an expiry date.', 'Remove flags once fully rolled out so dead branches do not pile up.'],
       },
+      scenario: {
+        id: 'Fitur rekomendasi baru di aplikasi belanja membuat query database melambat saat jam makan siang. Karena fitur itu ada di balik flag, tim mematikannya dalam 10 detik tanpa deploy, lalu memperbaikinya dengan tenang. Tanpa flag, perbaikan butuh build dan deploy ulang sekitar 30 menit sementara aplikasi tetap lambat.',
+        en: 'A new recommendation feature in a shopping app slowed database queries at lunchtime. Because it sat behind a flag, the team turned it off in 10 seconds without a deploy and fixed it calmly. Without the flag, the fix would have needed a rebuild and redeploy of about 30 minutes while the app stayed slow.',
+      },
+      references: [
+        { label: 'Pete Hodgson (martinfowler.com) — Feature Toggles', url: 'https://martinfowler.com/articles/feature-toggles.html' },
+      ],
       tags: ['feature flag', 'toggle', 'dark launch'],
     },
     {
@@ -129,6 +160,14 @@ export const deployment: Module = {
         id: ['Simpan state Terraform di backend jarak jauh dengan locking.', 'Jalankan plan di PR dan apply lewat pipeline.'],
         en: ['Keep Terraform state in a remote backend with locking.', 'Run plan in PRs and apply through the pipeline.'],
       },
+      scenario: {
+        id: 'Security group database production pernah diubah lewat console oleh seseorang yang sudah resign, dan tidak ada yang tahu alasannya. Saat region cadangan harus dibangun untuk latihan DR, tim butuh 4 hari menebak semua pengaturan dari console. Dengan Terraform, environment yang sama bisa dibuat ulang dalam satu jam dan setiap perubahan punya riwayat review.',
+        en: 'The production database security group was once changed in the console by someone who has since left, and nobody knows why. When a standby region had to be built for a DR drill, the team spent 4 days reverse-engineering every console setting. With Terraform, the same environment can be recreated in an hour and every change has a review history.',
+      },
+      references: [
+        { label: 'HashiCorp — Terraform state locking', url: 'https://developer.hashicorp.com/terraform/language/state/locking' },
+        { label: 'Martin Fowler — Infrastructure As Code', url: 'https://martinfowler.com/bliki/InfrastructureAsCode.html' },
+      ],
       tags: ['iac', 'terraform', 'pulumi', 'gitops'],
     },
     {
@@ -153,6 +192,13 @@ export const deployment: Module = {
           'Separate cloud accounts/projects and credentials for staging and production.',
         ],
       },
+      scenario: {
+        id: 'Kode aplikasi payroll punya cabang "if env == production" untuk mengirim slip gaji lewat email sungguhan. Cabang itu tidak pernah diuji di staging, dan saat rilis, 3.000 slip gaji terkirim dengan lampiran kosong. Kalau perbedaannya hanya di konfigurasi (alamat SMTP), staging akan menjalankan jalur kode yang sama persis.',
+        en: 'The payroll app had an "if env == production" branch for sending real payslip emails. That branch was never exercised in staging, and on release 3,000 payslips went out with empty attachments. If the difference were only configuration (the SMTP address), staging would run exactly the same code path.',
+      },
+      references: [
+        { label: 'The Twelve-Factor App — III. Config', url: 'https://12factor.net/config' },
+      ],
       tags: ['config', 'environment', '12 factor', 'staging'],
     },
     {
@@ -171,6 +217,14 @@ export const deployment: Module = {
         id: ['Atur maxUnavailable: 0 dan maxSurge minimal 1.', 'Gabungkan dengan migrasi expand–contract dan graceful shutdown.'],
         en: ['Set maxUnavailable: 0 and maxSurge of at least 1.', 'Combine with expand–contract migrations and graceful shutdown.'],
       },
+      scenario: {
+        id: 'Setiap deploy aplikasi kasir mematikan semua pod lama sebelum pod baru siap, sehingga ada 40 detik error 502 di jam operasional toko. Tim akhirnya hanya berani deploy jam 2 pagi seminggu sekali, dan rilisnya jadi besar dan berisiko. Rolling update dengan readiness probe dan graceful shutdown membuat deploy di siang hari tidak terasa oleh kasir.',
+        en: 'Every deploy of a point-of-sale app killed all old pods before the new ones were ready, causing 40 seconds of 502 errors during store hours. The team ended up deploying only at 2 a.m. once a week, so releases became big and risky. Rolling updates with readiness probes and graceful shutdown make daytime deploys invisible to cashiers.',
+      },
+      references: [
+        { label: 'Kubernetes — Deployments (rolling update)', url: 'https://kubernetes.io/docs/concepts/workloads/controllers/deployment/' },
+        { label: 'Kubernetes — Pod Lifecycle (termination of pods)', url: 'https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/' },
+      ],
       tags: ['rolling update', 'zero downtime', 'kubernetes'],
     },
     {
@@ -189,6 +243,13 @@ export const deployment: Module = {
         id: ['Pakai template yang konsisten dan bagikan ke seluruh tim engineering.', 'Lacak action item sampai selesai.'],
         en: ['Use a consistent template and share it across engineering.', 'Track action items to completion.'],
       },
+      scenario: {
+        id: 'Setelah sertifikat TLS kedaluwarsa dan aplikasi mati 2 jam, manajer menegur engineer yang lupa memperpanjangnya. Enam bulan kemudian hal yang sama terulang, karena akar masalahnya (tidak ada alert dan perpanjangan manual) tidak pernah dibahas. Postmortem tanpa menyalahkan menghasilkan action item seperti perpanjangan otomatis dan alert 30 hari sebelum kedaluwarsa.',
+        en: 'After a TLS certificate expired and the app was down for 2 hours, a manager reprimanded the engineer who forgot to renew it. Six months later it happened again, because the root cause (no alert and manual renewal) was never discussed. A blameless postmortem produces action items like automatic renewal and an alert 30 days before expiry.',
+      },
+      references: [
+        { label: 'Google SRE Book — Postmortem Culture', url: 'https://sre.google/sre-book/postmortem-culture/' },
+      ],
       tags: ['postmortem', 'incident', 'blameless', 'learning'],
     },
   ],

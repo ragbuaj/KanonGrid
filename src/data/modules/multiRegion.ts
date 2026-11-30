@@ -49,6 +49,14 @@ export const multiRegion: Module = {
           'Choose the DR strategy from these targets, not the other way around.',
         ],
       },
+      scenario: {
+        id: 'Sebuah fintech membangun active-active untuk semua 30 service, termasuk laporan internal yang hanya dibuka seminggu sekali, dan biaya infrastruktur naik 2,5 kali. Sementara itu layanan transfer, yang paling kritis, ternyata punya replikasi dengan lag 20 menit, jauh dari kebutuhan bisnis. Menyepakati RTO/RPO per layanan memindahkan anggaran ke layanan yang benar-benar membutuhkannya.',
+        en: 'A fintech built active-active for all 30 services, including internal reports opened once a week, and infrastructure costs rose 2.5 times. Meanwhile the transfer service, the most critical one, turned out to have 20 minutes of replication lag, far from what the business needed. Agreeing on RTO/RPO per service moves the budget to the services that truly need it.',
+      },
+      references: [
+        { label: 'AWS Whitepaper — Disaster Recovery of Workloads on AWS: Business continuity plan (RTO and RPO)', url: 'https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/business-continuity-plan-bcp.html' },
+        { label: 'NIST SP 800-34 Rev. 1 — Contingency Planning Guide for Federal Information Systems', url: 'https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final' },
+      ],
       tags: ['rto', 'rpo', 'disaster recovery', 'business continuity'],
     },
     {
@@ -67,6 +75,13 @@ export const multiRegion: Module = {
         id: ['Kelompokkan layanan berdasarkan tingkat kritis, lalu tetapkan strategi per kelompok.', 'Simpan infrastruktur sebagai kode supaya region cadangan bisa dibangun cepat.'],
         en: ['Group services by criticality and assign a strategy per tier.', 'Keep infrastructure as code so the standby region can be built quickly.'],
       },
+      scenario: {
+        id: 'Sebuah aplikasi e-commerce hanya punya backup harian untuk semua sistem, termasuk checkout. Saat region utama gangguan, membangun ulang semuanya dari backup butuh 14 jam, padahal checkout ditargetkan pulih dalam 1 jam. Warm standby untuk checkout dan backup & restore untuk sistem internal memenuhi target dengan biaya yang masih masuk akal.',
+        en: 'An e-commerce app had only daily backups for every system, checkout included. When the primary region failed, rebuilding everything from backups took 14 hours, while checkout was supposed to recover within 1 hour. Warm standby for checkout and backup & restore for internal systems meets the targets at a reasonable cost.',
+      },
+      references: [
+        { label: 'AWS Whitepaper — Disaster recovery options in the cloud', url: 'https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html' },
+      ],
       tags: ['pilot light', 'warm standby', 'active-active', 'dr strategy'],
     },
     {
@@ -91,6 +106,14 @@ export const multiRegion: Module = {
           'For active-active, decide how write conflicts are resolved (e.g. one home region per tenant).',
         ],
       },
+      scenario: {
+        id: 'Database pembayaran direplikasi secara async ke region cadangan, dan saat beban puncak lag-nya mencapai 3 menit tanpa ada yang memantau. Ketika failover terjadi, transaksi 3 menit terakhir hilang, padahal RPO yang disepakati 1 menit. Alert pada replication lag akan memberi peringatan jauh sebelum janji RPO terlanggar.',
+        en: 'A payments database was replicated asynchronously to a standby region, and at peak load its lag reached 3 minutes without anyone watching. When failover happened, the last 3 minutes of transactions were lost, although the agreed RPO was 1 minute. An alert on replication lag would have warned the team long before the RPO promise was broken.',
+      },
+      references: [
+        { label: 'PostgreSQL — Log-Shipping Standby Servers (synchronous replication)', url: 'https://www.postgresql.org/docs/current/warm-standby.html' },
+        { label: 'AWS — Using Amazon Aurora Global Database', url: 'https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html' },
+      ],
       tags: ['replication', 'latency', 'consistency', 'conflict resolution'],
     },
     {
@@ -133,6 +156,13 @@ export const multiRegion: Module = {
           { from: 'dns', to: 'verify' },
         ],
       },
+      scenario: {
+        id: 'Sebuah perusahaan logistik punya dokumen DR yang tidak pernah diuji. Saat region utama benar-benar mati, failover gagal karena TTL DNS 24 jam, secret database tidak ada di region cadangan, dan kuota instance hanya cukup untuk 30% beban, sehingga pemulihan butuh 9 jam, bukan 1 jam. Latihan failover setahun sekali akan menemukan ketiga masalah itu lebih awal.',
+        en: 'A logistics company had a DR document that had never been tested. When the primary region really went down, failover failed because the DNS TTL was 24 hours, database secrets were missing in the standby region, and instance quotas covered only 30% of the load, so recovery took 9 hours instead of 1. A yearly failover drill would have exposed all three problems early.',
+      },
+      references: [
+        { label: 'AWS Well-Architected — REL13-BP03 Test disaster recovery implementation to validate the implementation', url: 'https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_dr_tested.html' },
+      ],
       tags: ['failover', 'game day', 'dr drill', 'dns ttl'],
     },
     {
@@ -151,6 +181,14 @@ export const multiRegion: Module = {
         id: ['Petakan aturan yang berlaku per jenis data dan per pelanggan.', 'Pilih region cadangan yang tetap memenuhi aturan tersebut.'],
         en: ['Map the rules that apply per data type and per customer.', 'Choose standby regions that still satisfy those rules.'],
       },
+      scenario: {
+        id: 'Sebuah aplikasi pembayaran di Indonesia menyiapkan DR dengan mereplikasi database ke region Singapura karena lebih murah. Saat audit, ternyata kontrak dengan beberapa klien bank mensyaratkan data nasabah tetap di Indonesia, sehingga tim harus memindahkan seluruh replika dan backup dalam tenggat yang ketat. Memetakan aturan lokasi data sejak awal akan mengarahkan pilihan ke region cadangan yang sesuai.',
+        en: 'An Indonesian payment app set up DR by replicating its database to a Singapore region because it was cheaper. During an audit it turned out that contracts with several bank clients required customer data to stay in Indonesia, so the team had to move every replica and backup under a tight deadline. Mapping data location rules up front would have pointed to a compliant standby region.',
+      },
+      references: [
+        { label: 'Google Cloud — Data residency', url: 'https://cloud.google.com/security/compliance/data-residency' },
+        { label: 'Microsoft Azure — Data residency', url: 'https://azure.microsoft.com/en-us/explore/global-infrastructure/data-residency' },
+      ],
       tags: ['data residency', 'compliance', 'sovereignty', 'region'],
     },
     {
@@ -169,6 +207,14 @@ export const multiRegion: Module = {
         id: ['Replikasi registry, secret, dan konfigurasi ke region cadangan.', 'Daftar semua dependency eksternal dan region-nya.'],
         en: ['Replicate registries, secrets, and configuration to the standby region.', 'List every external dependency and its region.'],
       },
+      scenario: {
+        id: 'Saat latihan failover, cluster di region cadangan siap dalam 10 menit, tapi semua pod gagal start dengan error ImagePullBackOff. Image container dan secret ternyata hanya tersimpan di registry dan secret manager milik region utama, yang dalam skenario itu dianggap mati. Replikasi registry dan secret ke region cadangan membuat failover benar-benar bisa berjalan.',
+        en: 'During a failover drill, the cluster in the standby region was ready in 10 minutes, but every pod failed to start with ImagePullBackOff. Container images and secrets turned out to live only in the primary region\'s registry and secret manager, which the scenario treated as down. Replicating the registry and secrets to the standby region makes failover actually work.',
+      },
+      references: [
+        { label: 'AWS — Private image replication in Amazon ECR', url: 'https://docs.aws.amazon.com/AmazonECR/latest/userguide/replication.html' },
+        { label: 'AWS — Replicate AWS Secrets Manager secrets across Regions', url: 'https://docs.aws.amazon.com/secretsmanager/latest/userguide/create-manage-multi-region-secrets.html' },
+      ],
       tags: ['dependencies', 'registry', 'secrets', 'single point of failure'],
     },
   ],

@@ -4716,8 +4716,8 @@ export const moduleMetas: ModuleMeta[] = [
           "en": "Keep tokens in secure storage"
         },
         "summary": {
-          "id": "Token dan secret di perangkat disimpan di Keychain (iOS) atau Keystore (Android), bukan SharedPreferences/AsyncStorage biasa.",
-          "en": "Tokens and secrets on device go into Keychain (iOS) or Keystore (Android), not plain SharedPreferences/AsyncStorage."
+          "id": "Token dan secret di perangkat disimpan di Keychain (iOS) atau dienkripsi dengan kunci dari Android Keystore, bukan SharedPreferences/AsyncStorage biasa.",
+          "en": "Tokens and secrets on device go into Keychain (iOS) or encrypted with an Android Keystore key, not plain SharedPreferences/AsyncStorage."
         },
         "tags": [
           "keychain",

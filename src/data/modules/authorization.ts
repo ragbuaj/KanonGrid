@@ -65,6 +65,13 @@ app.use((req, res, next) => {
   next(); // izin detail dicek lagi di handler / policy
 });`,
       },
+      scenario: {
+        id: 'Developer aplikasi HR menambahkan endpoint GET /reports/salary-export untuk kebutuhan internal dan lupa memasang middleware izin. Selama tiga minggu endpoint itu bisa dipanggil siapa pun yang tahu URL-nya, termasuk mantan karyawan. Dengan middleware deny-by-default, endpoint baru tanpa aturan izin langsung membalas 401 dan test CI gagal sebelum merge.',
+        en: 'An HR app developer added a GET /reports/salary-export endpoint for internal use and forgot to attach the permission middleware. For three weeks anyone who knew the URL could call it, including former employees. With deny-by-default middleware, a new endpoint without a permission rule returns 401 and the CI test fails before merge.',
+      },
+      references: [
+        { label: 'OWASP — Authorization Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html' },
+      ],
       tags: ['default deny', 'middleware', 'access control'],
     },
     {
@@ -93,6 +100,14 @@ app.use((req, res, next) => {
         id: ['Menerima "role": "admin" dari body request', 'Mengandalkan route tersembunyi sebagai pengaman'],
         en: ['Accepting "role": "admin" from the request body', 'Relying on hidden routes for security'],
       },
+      scenario: {
+        id: 'Aplikasi kasir menyembunyikan tombol "Hapus transaksi" untuk role kasir, tapi endpoint DELETE /transactions/{id} di backend tidak mengecek role. Seorang kasir menemukan endpoint itu lewat DevTools dan menghapus transaksi tunai untuk menutupi selisih kas. Pengecekan role di server membuat panggilan langsung tersebut ditolak dengan 403, apa pun yang ditampilkan UI.',
+        en: 'A point-of-sale app hid the "Delete transaction" button from the cashier role, but the backend DELETE /transactions/{id} endpoint never checked roles. A cashier found the endpoint through DevTools and deleted cash transactions to cover a till shortfall. A server-side role check rejects that direct call with 403, whatever the UI shows.',
+      },
+      references: [
+        { label: 'OWASP — Authorization Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html' },
+        { label: 'OWASP — Mass Assignment Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html' },
+      ],
       tags: ['backend', 'access control', 'trust boundary', 'mass assignment'],
     },
     {
@@ -147,8 +162,14 @@ WHERE id        = $1
           { from: 'good', to: 'nf' },
         ],
       },
+      scenario: {
+        id: 'Aplikasi klinik menampilkan hasil lab di /lab-results/10234. Seorang pasien mengganti angka di URL menjadi 10235 dan bisa membaca hasil lab pasien lain, lalu mengulanginya dengan script untuk ribuan ID. Filter "AND patient_id = pasien yang login" di query membuat semua ID lain membalas 404.',
+        en: 'A clinic app showed lab results at /lab-results/10234. A patient changed the number in the URL to 10235 and could read another patient\'s results, then repeated it with a script for thousands of IDs. An "AND patient_id = logged-in patient" filter in the query makes every other ID return 404.',
+      },
+      references: [
+        { label: 'OWASP API Security Top 10 — API1 BOLA', url: 'https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/' },
+      ],
       tags: ['idor', 'bola', 'owasp api', 'ownership'],
-      references: [{ label: 'OWASP API Security Top 10 — API1 BOLA', url: 'https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/' }],
     },
     {
       id: 'authz-tenant-isolation',
@@ -182,6 +203,14 @@ WHERE id        = $1
 CREATE POLICY tenant_isolation ON invoices
   USING (tenant_id = current_setting('app.tenant_id')::uuid);`,
       },
+      scenario: {
+        id: 'Aplikasi SaaS akuntansi melayani 300 perusahaan dalam satu database. Satu query laporan baru lupa menambahkan WHERE tenant_id, dan selama satu jam perusahaan A melihat daftar faktur perusahaan B. Dengan Row Level Security, query yang lupa filter pun tetap hanya mengembalikan baris milik tenant yang sedang aktif.',
+        en: 'An accounting SaaS served 300 companies from one database. A new report query forgot the WHERE tenant_id clause, and for one hour company A saw company B\'s invoice list. With Row Level Security, even a query missing the filter still returns only the active tenant\'s rows.',
+      },
+      references: [
+        { label: 'PostgreSQL — Row Security Policies', url: 'https://www.postgresql.org/docs/current/ddl-rowsecurity.html' },
+        { label: 'OWASP — Multi-Tenant Security Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html' },
+      ],
       tags: ['multi-tenant', 'rls', 'saas', 'isolation', 'postgres'],
     },
     {
@@ -208,6 +237,14 @@ CREATE POLICY tenant_isolation ON invoices
           'Review permissions regularly and remove unused ones.',
         ],
       },
+      scenario: {
+        id: 'Aplikasi toko online terhubung ke database memakai user postgres (superuser). Saat penyerang menemukan SQL injection di fitur pencarian, ia bisa membaca semua tabel, membuat user baru, bahkan menjalankan perintah di server lewat COPY ... PROGRAM. Kalau aplikasi memakai user dengan hak SELECT/INSERT/UPDATE pada tabelnya saja, dampak celah yang sama jauh lebih kecil.',
+        en: 'An online store connected to its database as the postgres superuser. When an attacker found SQL injection in the search feature, they could read every table, create new users, and even run commands on the server via COPY ... PROGRAM. Had the app used a user with only SELECT/INSERT/UPDATE on its own tables, the same hole would have done far less damage.',
+      },
+      references: [
+        { label: 'PostgreSQL — Privileges', url: 'https://www.postgresql.org/docs/current/ddl-priv.html' },
+        { label: 'NIST CSRC — Least privilege (glossary)', url: 'https://csrc.nist.gov/glossary/term/least_privilege' },
+      ],
       tags: ['least privilege', 'iam', 'role', 'database user'],
     },
     {
@@ -250,6 +287,14 @@ CREATE POLICY tenant_isolation ON invoices
           { from: 'q', to: 'rel' },
         ],
       },
+      scenario: {
+        id: 'Aplikasi procurement awalnya punya 3 role, tapi dua tahun kemudian jumlahnya 140 role seperti "approver-cabang-bandung-max-50jt". Tidak ada yang bisa menjawab siapa saja yang boleh approve pembelian di atas Rp100 juta. Memakai ABAC (role approver + atribut cabang dan limit nominal) memangkasnya kembali ke segelintir role dan satu aturan yang bisa dibaca auditor.',
+        en: 'A procurement app started with 3 roles, but two years later it had 140 roles like "approver-bandung-branch-max-50m". Nobody could say who was allowed to approve purchases over Rp100 million. Switching to ABAC (an approver role + branch and amount-limit attributes) cut it back to a handful of roles and one rule auditors can read.',
+      },
+      references: [
+        { label: 'NIST SP 800-162 — Guide to Attribute Based Access Control', url: 'https://csrc.nist.gov/pubs/sp/800/162/upd2/final' },
+        { label: 'Google Research — Zanzibar: Google\'s Consistent, Global Authorization System', url: 'https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/' },
+      ],
       tags: ['rbac', 'abac', 'rebac', 'permission model', 'zanzibar'],
     },
     {
@@ -280,6 +325,14 @@ CREATE POLICY tenant_isolation ON invoices
   throw new ForbiddenError();
 }`,
       },
+      scenario: {
+        id: 'Aturan "manajer hanya boleh approve reimburse timnya sendiri" ditulis ulang di 7 handler berbeda di aplikasi HR. Saat aturan berubah (manajer cadangan boleh approve saat atasan cuti), hanya 5 tempat yang diperbarui, dan 2 endpoint lama masih memakai aturan lama. Satu fungsi can() di policy layer membuat perubahan itu cukup dilakukan di satu tempat.',
+        en: 'The rule "managers may only approve their own team\'s reimbursements" was rewritten in 7 different handlers in an HR app. When the rule changed (a backup manager may approve while the boss is on leave), only 5 places were updated, and 2 old endpoints kept the old rule. One can() function in a policy layer means the change happens in one place.',
+      },
+      references: [
+        { label: 'Open Policy Agent — Documentation', url: 'https://www.openpolicyagent.org/docs/latest/' },
+        { label: 'Cedar Policy Language', url: 'https://www.cedarpolicy.com/' },
+      ],
       tags: ['policy', 'opa', 'cedar', 'casbin'],
     },
     {
@@ -304,6 +357,14 @@ CREATE POLICY tenant_isolation ON invoices
           'For critical actions, always check the latest permission source.',
         ],
       },
+      scenario: {
+        id: 'Seorang admin keuangan dipecat pukul 10.00 dan role-nya langsung dicabut di sistem. Namun JWT-nya yang berumur 24 jam masih membawa klaim "finance_admin", dan pukul 14.00 ia masih bisa mengekspor data gaji. Access token 10 menit, atau pengecekan versi izin per request, akan memutus akses itu hampir seketika.',
+        en: 'A finance admin was fired at 10:00 and their role was revoked in the system right away. But their 24-hour JWT still carried a "finance_admin" claim, and at 14:00 they could still export payroll data. A 10-minute access token, or a per-request permission version check, would have cut that access almost instantly.',
+      },
+      references: [
+        { label: 'OWASP — Authorization Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html' },
+        { label: 'RFC 7009 — OAuth 2.0 Token Revocation', url: 'https://www.rfc-editor.org/rfc/rfc7009' },
+      ],
       tags: ['jwt', 'claims', 'revoke', 'cache'],
     },
     {
@@ -330,6 +391,14 @@ CREATE POLICY tenant_isolation ON invoices
           'Restrict who can read audit logs, and let no one modify them.',
         ],
       },
+      scenario: {
+        id: 'Data 50.000 pelanggan sebuah platform loyalti muncul di forum jual-beli data. Tanpa audit log, tim tidak bisa menjawab siapa yang mengekspor data itu dan kapan, sehingga laporan insiden ke regulator hanya berisi dugaan. Audit log append-only yang mencatat setiap ekspor (aktor, waktu, IP, jumlah baris) akan menunjuk pelakunya dalam hitungan menit.',
+        en: 'Data on 50,000 customers of a loyalty platform appeared on a data-selling forum. Without an audit log, the team could not say who exported it or when, so the incident report to the regulator contained only guesses. An append-only audit log recording every export (actor, time, IP, row count) would have pointed to the culprit within minutes.',
+      },
+      references: [
+        { label: 'OWASP — Logging Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html' },
+        { label: 'NIST SP 800-92 — Guide to Computer Security Log Management', url: 'https://csrc.nist.gov/pubs/sp/800/92/final' },
+      ],
       tags: ['audit', 'compliance', 'logging'],
     },
   ],

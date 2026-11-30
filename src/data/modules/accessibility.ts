@@ -59,6 +59,14 @@ export const accessibility: Module = {
 <!-- Pakai / Use -->
 <button type="button" onclick="save()">Simpan</button>`,
       },
+      scenario: {
+        id: 'Tombol "Bayar" di halaman checkout toko online dibuat dari <div onClick>. Pengguna screen reader hanya mendengar teks "Bayar" tanpa keterangan bahwa itu tombol, dan pengguna keyboard tidak bisa mencapainya dengan Tab, sehingga mereka gagal checkout. Mengganti <div> dengan <button> memperbaiki dua masalah itu sekaligus tanpa satu baris ARIA pun.',
+        en: 'The "Pay" button on an online store\'s checkout page was built from a <div onClick>. Screen reader users only heard the text "Pay" with no hint it was a button, and keyboard users could not reach it with Tab, so they failed to check out. Swapping the <div> for a <button> fixed both problems at once without a single line of ARIA.',
+      },
+      references: [
+        { label: 'MDN — HTML: A good basis for accessibility', url: 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility/HTML' },
+        { label: 'W3C WAI-ARIA APG — Read Me First', url: 'https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/' },
+      ],
       tags: ['semantic html', 'aria', 'landmarks', 'headings'],
     },
     {
@@ -85,6 +93,14 @@ export const accessibility: Module = {
           'Test by unplugging your mouse for 5 minutes.',
         ],
       },
+      scenario: {
+        id: 'Aplikasi HR punya dialog "Ajukan Cuti" yang hanya bisa ditutup dengan klik ikon X. Karyawan yang memakai keyboard karena cedera tangan terjebak: fokus keluar ke halaman di belakang dialog dan tombol Esc tidak berfungsi. Dengan focus trap, Esc untuk menutup, dan fokus dikembalikan ke tombol pembuka, alur cuti bisa diselesaikan tanpa mouse.',
+        en: 'An HR app had a "Request Leave" dialog that could only be closed by clicking an X icon. An employee using the keyboard because of a hand injury got stuck: focus wandered to the page behind the dialog and Esc did nothing. With a focus trap, Esc to close, and focus returned to the opening button, the leave flow could be finished without a mouse.',
+      },
+      references: [
+        { label: 'W3C — Understanding SC 2.1.1 Keyboard', url: 'https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html' },
+        { label: 'W3C — Understanding SC 2.4.7 Focus Visible', url: 'https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html' },
+      ],
       tags: ['keyboard', 'focus', 'focus trap', 'dialog'],
     },
     {
@@ -109,6 +125,14 @@ export const accessibility: Module = {
           'Error states: add an icon or text, not just red color.',
         ],
       },
+      scenario: {
+        id: 'Aplikasi ojek online menampilkan tarif dengan teks abu-abu #999 di atas putih, kontrasnya hanya sekitar 2,8:1. Pengemudi yang membaca HP di bawah terik matahari sering salah baca angka tarif. Menggelapkan teks ke #595959 (sekitar 7:1) dan menambah ikon pada status error membuat informasi tetap terbaca di luar ruangan.',
+        en: 'A ride-hailing app showed fares in #999 grey text on white, a contrast of only about 2.8:1. Drivers reading their phones in harsh sunlight often misread the fare. Darkening the text to #595959 (about 7:1) and adding icons to error states kept the information readable outdoors.',
+      },
+      references: [
+        { label: 'W3C — Understanding SC 1.4.3 Contrast (Minimum)', url: 'https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html' },
+        { label: 'W3C — Understanding SC 1.4.1 Use of Color', url: 'https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html' },
+      ],
       tags: ['contrast', 'color', 'wcag', 'dark mode'],
     },
     {
@@ -135,6 +159,14 @@ export const accessibility: Module = {
           'Focus the first invalid field when submission fails.',
         ],
       },
+      scenario: {
+        id: 'Form pendaftaran fintech memakai placeholder sebagai label dan menandai error hanya dengan border merah. Pengguna screen reader menekan "Daftar" berkali-kali tanpa tahu bahwa format nomor HP-nya salah. Setelah setiap input diberi <label>, pesan error ditautkan dengan aria-describedby, dan fokus dipindah ke field pertama yang salah, mereka langsung tahu apa yang harus diperbaiki.',
+        en: 'A fintech sign-up form used placeholders as labels and marked errors only with a red border. Screen reader users pressed "Sign up" again and again without knowing their phone number format was wrong. After every input got a <label>, error messages were linked with aria-describedby, and focus moved to the first invalid field, they knew right away what to fix.',
+      },
+      references: [
+        { label: 'W3C WAI — Forms Tutorial', url: 'https://www.w3.org/WAI/tutorials/forms/' },
+        { label: 'W3C — Understanding SC 3.3.1 Error Identification', url: 'https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html' },
+      ],
       tags: ['forms', 'labels', 'errors', 'aria-describedby'],
     },
     {
@@ -153,6 +185,14 @@ export const accessibility: Module = {
         id: ['Alt menjelaskan fungsi atau isi, bukan "gambar dari…".', 'Ikon tombol tanpa teks butuh aria-label.'],
         en: ['Alt text describes purpose or content, not "image of…".', 'Icon-only buttons need an aria-label.'],
       },
+      scenario: {
+        id: 'Katalog toko online menampilkan 40 foto produk tanpa alt, jadi screen reader membacakan "IMG_2041.jpg" berulang kali. Tombol keranjang yang hanya berupa ikon juga dibacakan sebagai "button" saja. Alt seperti "Sepatu lari hitam, sol putih" dan aria-label "Tambah ke keranjang" membuat pengguna tunanetra bisa memilih dan membeli produk sendiri.',
+        en: 'An online store catalog showed 40 product photos without alt text, so the screen reader read "IMG_2041.jpg" over and over. The icon-only cart button was also announced as just "button". Alt text like "Black running shoes, white sole" and an aria-label of "Add to cart" let blind users pick and buy products on their own.',
+      },
+      references: [
+        { label: 'W3C WAI — Images Tutorial', url: 'https://www.w3.org/WAI/tutorials/images/' },
+        { label: 'W3C — Understanding SC 1.2.2 Captions (Prerecorded)', url: 'https://www.w3.org/WAI/WCAG22/Understanding/captions-prerecorded.html' },
+      ],
       tags: ['alt text', 'captions', 'icons', 'media'],
     },
     {
@@ -171,6 +211,14 @@ export const accessibility: Module = {
         id: ['Perluas area klik dengan padding, bukan memperbesar ikon.', 'Bungkus animasi besar dengan @media (prefers-reduced-motion: reduce).'],
         en: ['Enlarge hit areas with padding instead of bigger icons.', 'Wrap large animations in @media (prefers-reduced-motion: reduce).'],
       },
+      scenario: {
+        id: 'Aplikasi absensi punya tombol "Clock in" dan "Clock out" berukuran 18×18 px yang letaknya berdempetan. Karyawan lapangan yang memakai sarung tangan sering salah tekan dan absennya tercatat keliru. Memperbesar area sentuh dengan padding sampai 44×44 px dan memberi jarak antar tombol menghilangkan sebagian besar salah tekan itu.',
+        en: 'An attendance app had "Clock in" and "Clock out" buttons of 18×18 px placed right next to each other. Field staff wearing gloves often tapped the wrong one and their attendance was recorded incorrectly. Enlarging the touch area with padding to 44×44 px and spacing the buttons apart removed most of those mis-taps.',
+      },
+      references: [
+        { label: 'W3C — Understanding SC 2.5.8 Target Size (Minimum)', url: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html' },
+        { label: 'MDN — prefers-reduced-motion', url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion' },
+      ],
       tags: ['touch target', 'mobile', 'reduced motion', 'animation'],
     },
     {
@@ -189,7 +237,15 @@ export const accessibility: Module = {
         id: ['Tambahkan @axe-core/playwright di test E2E.', 'Coba alur utama dengan NVDA/VoiceOver/TalkBack.'],
         en: ['Add @axe-core/playwright to E2E tests.', 'Try key flows with NVDA/VoiceOver/TalkBack.'],
       },
-      references: [{ label: 'WCAG 2.2 Quick Reference', url: 'https://www.w3.org/WAI/WCAG22/quickref/' }],
+      scenario: {
+        id: 'Tim aplikasi pemerintahan daerah lolos scan axe tanpa error, tapi saat diuji dengan NVDA ternyata urutan fokus di form pengajuan izin melompat dari field pertama langsung ke tombol "Kirim". Masalah seperti ini tidak terdeteksi alat otomatis. Menambahkan axe di CI untuk masalah dasar plus uji manual 15 menit per alur utama sebelum rilis menangkap keduanya.',
+        en: 'A local government app team passed an axe scan with zero errors, but testing with NVDA showed that focus order on the permit form jumped from the first field straight to the "Submit" button. Automated tools cannot detect issues like this. Adding axe in CI for the basics plus a 15-minute manual test per key flow before release caught both kinds.',
+      },
+      references: [
+        { label: 'WCAG 2.2 Quick Reference', url: 'https://www.w3.org/WAI/WCAG22/quickref/' },
+        { label: 'Playwright — Accessibility testing', url: 'https://playwright.dev/docs/accessibility-testing' },
+        { label: 'W3C WAI — Evaluating Web Accessibility', url: 'https://www.w3.org/WAI/test-evaluate/' },
+      ],
       tags: ['axe', 'screen reader', 'testing', 'wcag'],
     },
   ],

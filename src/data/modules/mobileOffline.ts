@@ -53,6 +53,13 @@ export const mobileOffline: Module = {
           'Show a force-update screen only for versions you truly cannot support.',
         ],
       },
+      scenario: {
+        id: 'Backend aplikasi ojek online mengganti format respons tarif tanpa versi baru. Masih ada 25% user yang memakai aplikasi versi 3 bulan lalu, dan semuanya crash saat membuka halaman pemesanan selama akhir pekan. Kompatibilitas mundur ditambah pemantauan distribusi versi membuat perubahan seperti ini aman, dan force update hanya dipakai untuk versi yang benar-benar tidak bisa didukung.',
+        en: 'A ride-hailing backend changed the fare response format without a new version. 25% of users were still on a 3-month-old app version, and all of them crashed on the booking screen over a weekend. Backward compatibility plus monitoring the version distribution make changes like this safe, with force update reserved for versions that truly cannot be supported.',
+      },
+      references: [
+        { label: 'Android Developers — In-app updates', url: 'https://developer.android.com/guide/playcore/in-app-updates' },
+      ],
       tags: ['backward compatibility', 'force update', 'app version', 'api versioning'],
     },
     {
@@ -77,6 +84,14 @@ export const mobileOffline: Module = {
           'Show sync status clearly (saved locally / synced).',
         ],
       },
+      scenario: {
+        id: 'Sales lapangan sebuah distributor mencatat pesanan dari toko-toko di daerah dengan sinyal putus-putus. Aplikasi lamanya menampilkan "Gagal terhubung" dan pesanan yang sudah diketik hilang, sehingga sales kembali mencatat di kertas. Versi offline-first menyimpan pesanan di SQLite lokal dan mengirimnya otomatis saat sinyal kembali.',
+        en: 'A distributor\'s field sales reps take orders from shops in areas with patchy signal. The old app showed "Connection failed" and typed orders were lost, so the reps went back to paper. The offline-first version stores orders in local SQLite and sends them automatically when the signal returns.',
+      },
+      references: [
+        { label: 'Android Developers — Build an offline-first app', url: 'https://developer.android.com/topic/architecture/data-layer/offline-first' },
+        { label: 'web.dev — The Offline Cookbook', url: 'https://web.dev/articles/offline-cookbook' },
+      ],
       tags: ['offline first', 'local database', 'sqlite', 'indexeddb'],
     },
     {
@@ -101,6 +116,14 @@ export const mobileOffline: Module = {
           'The server records processed IDs and returns the same result for resends.',
         ],
       },
+      scenario: {
+        id: 'Kasir aplikasi POS menekan "Bayar" di dalam lift, server menerima transaksi, tapi respons tidak pernah sampai ke HP. Aplikasi mengirim ulang 3 kali saat sinyal kembali, dan laporan penjualan hari itu mencatat transaksi yang sama empat kali. UUID dari client sebagai idempotency key membuat server mengenali kiriman ulang dan membalas hasil yang sama.',
+        en: 'A POS cashier pressed "Pay" inside an elevator; the server received the transaction, but the response never reached the phone. The app resent it 3 times once the signal came back, and that day\'s sales report recorded the same transaction four times. A client-generated UUID as the idempotency key lets the server recognize resends and return the same result.',
+      },
+      references: [
+        { label: 'IETF — The Idempotency-Key HTTP Header Field (Internet-Draft)', url: 'https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/' },
+        { label: 'Stripe API — Idempotent requests', url: 'https://docs.stripe.com/api/idempotent_requests' },
+      ],
       tags: ['idempotency', 'sync', 'retry', 'uuid'],
     },
     {
@@ -127,6 +150,14 @@ export const mobileOffline: Module = {
           'Real-time collaboration (shared documents): consider CRDTs.',
         ],
       },
+      scenario: {
+        id: 'Seorang teknisi mengubah catatan servis di tablet saat offline, sementara admin di kantor mengubah alamat pelanggan di record yang sama. Saat tablet sinkron, last-write-wins menimpa seluruh record, sehingga perubahan alamat dari admin hilang tanpa jejak. Nomor versi atau merge per field akan menyimpan kedua perubahan, atau minimal meminta user memilih.',
+        en: 'A technician edited service notes on a tablet while offline, while an office admin changed the customer\'s address on the same record. When the tablet synced, last-write-wins overwrote the whole record, so the admin\'s address change vanished without a trace. Version numbers or per-field merging would keep both changes, or at least ask the user to choose.',
+      },
+      references: [
+        { label: 'RFC 9110 — HTTP Semantics (conditional requests, 409 and 412)', url: 'https://www.rfc-editor.org/rfc/rfc9110' },
+        { label: 'crdt.tech — Conflict-free Replicated Data Types', url: 'https://crdt.tech/' },
+      ],
       tags: ['conflict resolution', 'last write wins', 'crdt', 'versioning'],
     },
     {
@@ -134,8 +165,8 @@ export const mobileOffline: Module = {
       priority: 'must',
       title: { id: 'Simpan token di secure storage', en: 'Keep tokens in secure storage' },
       summary: {
-        id: 'Token dan secret di perangkat disimpan di Keychain (iOS) atau Keystore (Android), bukan SharedPreferences/AsyncStorage biasa.',
-        en: 'Tokens and secrets on device go into Keychain (iOS) or Keystore (Android), not plain SharedPreferences/AsyncStorage.',
+        id: 'Token dan secret di perangkat disimpan di Keychain (iOS) atau dienkripsi dengan kunci dari Android Keystore, bukan SharedPreferences/AsyncStorage biasa.',
+        en: 'Tokens and secrets on device go into Keychain (iOS) or encrypted with an Android Keystore key, not plain SharedPreferences/AsyncStorage.',
       },
       why: {
         id: 'Storage biasa bisa dibaca di perangkat yang di-root/jailbreak atau dari backup, sehingga token bisa dicuri.',
@@ -151,6 +182,14 @@ export const mobileOffline: Module = {
           'Use refresh token rotation (see the Authentication module).',
         ],
       },
+      scenario: {
+        id: 'Sebuah aplikasi pinjaman menyimpan access token dan refresh token di AsyncStorage biasa. Malware di HP yang di-root membaca file itu dan memakai token untuk mengajukan pinjaman atas nama korban. Menyimpan token di Keychain atau mengenkripsinya dengan kunci dari Android Keystore membuat file yang dicuri tidak bisa dipakai.',
+        en: 'A lending app kept its access and refresh tokens in plain AsyncStorage. Malware on a rooted phone read that file and used the tokens to apply for loans in the victim\'s name. Storing tokens in the Keychain or encrypting them with an Android Keystore key makes a stolen file useless.',
+      },
+      references: [
+        { label: 'OWASP MASVS — MASVS-STORAGE', url: 'https://mas.owasp.org/MASVS/05-MASVS-STORAGE/' },
+        { label: 'Android Developers — Android Keystore system', url: 'https://developer.android.com/privacy-and-security/keystore' },
+      ],
       tags: ['keychain', 'keystore', 'secure storage', 'tokens'],
     },
     {
@@ -177,6 +216,14 @@ export const mobileOffline: Module = {
           'Defer large syncs until on Wi-Fi when possible.',
         ],
       },
+      scenario: {
+        id: 'Aplikasi kurir melakukan polling status order setiap 5 detik, bahkan saat aplikasi di background. Kurir mengeluh baterai habis sebelum jam 2 siang dan kuota 2 GB habis dalam seminggu, lalu sebagian menghapus aplikasinya. Push notification untuk order baru dan sinkronisasi besar saat Wi-Fi memangkas pemakaian data dan baterai secara drastis.',
+        en: 'A courier app polled order status every 5 seconds, even in the background. Couriers complained their battery died before 2 p.m. and a 2 GB data plan was gone within a week, and some uninstalled the app. Push notifications for new orders and large syncs on Wi-Fi cut data and battery use drastically.',
+      },
+      references: [
+        { label: 'Android Developers — Optimize battery use for task scheduling APIs', url: 'https://developer.android.com/develop/background-work/background-tasks/optimize-battery' },
+        { label: 'Firebase — Firebase Cloud Messaging', url: 'https://firebase.google.com/docs/cloud-messaging' },
+      ],
       tags: ['battery', 'data usage', 'push', 'polling'],
     },
   ],

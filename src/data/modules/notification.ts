@@ -49,6 +49,13 @@ export const notification: Module = {
         id: ['Pakai outbox atau queue.', 'Retry dengan backoff, dan kirim ke DLQ setelah beberapa kali gagal.'],
         en: ['Use an outbox or a queue.', 'Retry with backoff and move to a DLQ after repeated failures.'],
       },
+      scenario: {
+        id: 'Toko online mengirim email konfirmasi langsung di dalam request checkout. Saat provider email melambat sampai 20 detik di jam promo, checkout ikut timeout dan sekitar 8% pesanan gagal dibuat. Dengan queue, checkout tetap selesai dalam 300 ms dan email terkirim beberapa menit kemudian setelah provider pulih.',
+        en: 'An online store sent the confirmation email inside the checkout request. When the email provider slowed to 20 seconds during a promo, checkout timed out too and about 8% of orders failed. With a queue, checkout still finishes in 300 ms and the email goes out a few minutes later once the provider recovers.',
+      },
+      references: [
+        { label: 'microservices.io — Pattern: Transactional outbox', url: 'https://microservices.io/patterns/data/transactional-outbox.html' },
+      ],
       tags: ['async', 'queue', 'email', 'sms'],
     },
     {
@@ -67,6 +74,14 @@ export const notification: Module = {
         id: ['Simpan notification_key dengan unique constraint sebelum mengirim.', 'Gunakan idempotency key dari provider kalau tersedia.'],
         en: ['Store a notification_key with a unique constraint before sending.', 'Use the provider’s idempotency key if available.'],
       },
+      scenario: {
+        id: 'Worker notifikasi sebuah fintech timeout setelah provider sebenarnya sudah mengirim SMS "Pembayaran berhasil", lalu retry tiga kali. Ribuan user menerima 4 SMS yang sama dan tagihan SMS bulan itu hampir empat kali lipat. Dengan notification_key unik, percobaan kedua dan seterusnya langsung dilewati.',
+        en: 'A fintech\'s notification worker timed out after the provider had actually sent the "Payment received" SMS, then retried three times. Thousands of users got 4 identical texts and that month\'s SMS bill nearly quadrupled. With a unique notification_key, the second and later attempts are simply skipped.',
+      },
+      references: [
+        { label: 'microservices.io — Pattern: Idempotent consumer', url: 'https://microservices.io/patterns/communication-style/idempotent-consumer.html' },
+        { label: 'Stripe Docs — Idempotent requests', url: 'https://docs.stripe.com/api/idempotent_requests' },
+      ],
       tags: ['dedupe', 'idempotent', 'duplicate'],
     },
     {
@@ -93,6 +108,10 @@ export const notification: Module = {
           'Honor unsubscribe requests within 2 days.',
         ],
       },
+      scenario: {
+        id: 'Aplikasi belanja mengirim 20.000 email promo per hari ke akun Gmail tanpa tautan unsubscribe satu klik. User yang terganggu menekan "Laporkan spam", tingkat spam naik, dan email reset password pun ikut masuk folder spam. Dengan header List-Unsubscribe, user cukup berhenti berlangganan tanpa harus melaporkan spam.',
+        en: 'A shopping app sent 20,000 promo emails a day to Gmail accounts with no one-click unsubscribe. Annoyed users hit "Report spam", the spam rate climbed, and even password reset emails started landing in spam. With a List-Unsubscribe header, users simply unsubscribe instead of reporting spam.',
+      },
       references: [
         { label: 'Google — Email sender guidelines FAQ', url: 'https://support.google.com/a/answer/14229414' },
         { label: 'RFC 8058 — One-Click Unsubscribe', url: 'https://www.rfc-editor.org/rfc/rfc8058' },
@@ -115,6 +134,14 @@ export const notification: Module = {
         id: ['Pakai subdomain khusus untuk email transaksional dan marketing.', 'Mulai DMARC dari p=none sambil memantau laporan, lalu naikkan ke quarantine/reject.'],
         en: ['Use dedicated subdomains for transactional and marketing mail.', 'Start DMARC at p=none while monitoring reports, then move to quarantine/reject.'],
       },
+      scenario: {
+        id: 'Domain sebuah aplikasi HR belum punya DMARC. Penipu mengirim email palsu "Slip gaji bulan ini" atas nama domain itu ke karyawan klien, lengkap dengan tautan login palsu. Dengan SPF, DKIM, dan DMARC p=reject, server penerima seperti Gmail menolak email palsu itu sebelum sampai ke inbox.',
+        en: 'An HR app\'s domain had no DMARC. Scammers sent fake "Your payslip this month" emails from that domain to client employees, complete with a fake login link. With SPF, DKIM, and DMARC p=reject, receiving servers like Gmail reject those forged emails before they reach the inbox.',
+      },
+      references: [
+        { label: 'Google — Email sender guidelines', url: 'https://support.google.com/a/answer/81126' },
+        { label: 'RFC 7489 — DMARC', url: 'https://www.rfc-editor.org/rfc/rfc7489' },
+      ],
       tags: ['spf', 'dkim', 'dmarc', 'deliverability', 'email'],
     },
     {
@@ -133,6 +160,14 @@ export const notification: Module = {
         id: ['Terima webhook bounce/complaint dari provider.', 'Tandai alamat sebagai suppressed dan minta user memperbarui email.'],
         en: ['Consume bounce/complaint webhooks from the provider.', 'Mark addresses as suppressed and ask users to update their email.'],
       },
+      scenario: {
+        id: 'Sebuah startup mengimpor 50.000 alamat email lama lalu mengirim newsletter. 12% bounce permanen dan banyak yang menandainya sebagai spam, sehingga provider email menangguhkan akun pengirim dan email OTP berhenti terkirim selama dua hari. Suppression list otomatis akan menghentikan pengiriman ke alamat bermasalah sejak bounce pertama.',
+        en: 'A startup imported 50,000 old email addresses and sent a newsletter. 12% hard-bounced and many people marked it as spam, so the email provider suspended the sending account and OTP emails stopped for two days. An automatic suppression list would have stopped sending to bad addresses after the first bounce.',
+      },
+      references: [
+        { label: 'AWS — Amazon SES deliverability concepts', url: 'https://docs.aws.amazon.com/ses/latest/dg/send-email-concepts-deliverability.html' },
+        { label: 'Google — Email sender guidelines', url: 'https://support.google.com/a/answer/81126' },
+      ],
       tags: ['bounce', 'complaint', 'reputation', 'suppression list'],
     },
     {
@@ -151,6 +186,14 @@ export const notification: Module = {
         id: ['Contoh: maksimal 1 push promo per hari.', 'Kirim sesuai zona waktu user, hindari tengah malam.'],
         en: ['Example: at most 1 promo push per day.', "Send in the user's time zone and avoid the middle of the night."],
       },
+      scenario: {
+        id: 'Aplikasi marketplace mengirim 6 push promo per hari, salah satunya pukul 23.30. Dalam sebulan, banyak user mematikan izin notifikasi, sehingga push penting seperti "pesanan dikirim" tidak lagi sampai. Batas 1 promo per hari dan jam tenang menjaga izin notifikasi tetap aktif.',
+        en: 'A marketplace app sent 6 promo pushes a day, one of them at 11:30 PM. Within a month many users turned off notification permission, so important pushes like "your order has shipped" stopped reaching them. A cap of 1 promo a day plus quiet hours keeps notification permission switched on.',
+      },
+      references: [
+        { label: 'Apple — Human Interface Guidelines: Notifications', url: 'https://developer.apple.com/design/human-interface-guidelines/notifications' },
+        { label: 'Android Developers — Notifications overview', url: 'https://developer.android.com/develop/ui/views/notifications' },
+      ],
       tags: ['rate limit', 'digest', 'quiet hours', 'push'],
     },
     {
@@ -169,6 +212,13 @@ export const notification: Module = {
         id: ['Escape variabel di template HTML untuk mencegah injeksi.', 'Uji tampilan di berbagai email client dan mode gelap.'],
         en: ['Escape variables in HTML templates to prevent injection.', 'Test rendering across email clients and dark mode.'],
       },
+      scenario: {
+        id: 'Template email "ada ulasan baru" memasukkan nama user tanpa escape. Seorang user mengganti namanya menjadi tag HTML berisi tautan phishing, dan tautan itu ikut terkirim lewat email resmi ke ribuan penjual. Escape variabel di template membuat nama itu tampil sebagai teks biasa.',
+        en: 'A "new review" email template inserted the user\'s name without escaping. One user changed their name to an HTML tag with a phishing link, and that link went out in official emails to thousands of sellers. Escaping template variables makes the name render as plain text.',
+      },
+      references: [
+        { label: 'OWASP — Cross Site Scripting Prevention Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html' },
+      ],
       tags: ['template', 'i18n', 'email design'],
     },
   ],

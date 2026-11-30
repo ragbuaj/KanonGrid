@@ -38,6 +38,14 @@ export const finops: Module = {
         id: ['Wajibkan tag lewat policy (misalnya AWS SCP, Azure Policy) atau cek di Terraform.', 'Laporkan persentase biaya yang belum ber-tag dan targetkan mendekati 0%.'],
         en: ['Enforce tags through policy (e.g. AWS SCPs, Azure Policy) or Terraform checks.', 'Report the share of untagged spend and drive it toward 0%.'],
       },
+      scenario: {
+        id: 'Tagihan cloud sebuah startup naik dari Rp150 juta ke Rp240 juta dalam 3 bulan, dan rapat untuk mencari penyebabnya berakhir saling tunjuk antar tim. Karena 45% resource tidak punya tag, tidak ada yang bisa membuktikan service mana yang tumbuh. Setelah tag tim dan service diwajibkan lewat policy, kenaikan itu ternyata berasal dari satu cluster analytics.',
+        en: 'A startup\'s cloud bill rose from IDR 150 million to IDR 240 million in 3 months, and the meeting to find out why ended with teams pointing at each other. Because 45% of resources had no tags, nobody could prove which service had grown. Once team and service tags were enforced by policy, the increase turned out to come from a single analytics cluster.',
+      },
+      references: [
+        { label: 'AWS Whitepaper — Best Practices for Tagging AWS Resources', url: 'https://docs.aws.amazon.com/whitepapers/latest/tagging-best-practices/tagging-best-practices.html' },
+        { label: 'FinOps Foundation — Allocation capability', url: 'https://www.finops.org/framework/capabilities/allocation/' },
+      ],
       tags: ['tagging', 'cost allocation', 'showback'],
     },
     {
@@ -56,6 +64,14 @@ export const finops: Module = {
         id: ['Alert di 50%, 80%, dan 100% anggaran.', 'Aktifkan deteksi anomali bawaan provider cloud.'],
         en: ['Alert at 50%, 80%, and 100% of budget.', "Turn on your cloud provider's anomaly detection."],
       },
+      scenario: {
+        id: 'Sebuah Lambda yang memicu dirinya sendiri lewat event S3 berjalan dalam loop sepanjang akhir pekan. Tim baru tahu hari Senin saat tagihan sementara sudah Rp85 juta, padahal biaya normalnya Rp3 juta per bulan. Alert anomali biaya akan mengirim peringatan dalam hitungan jam, bukan hari.',
+        en: 'A Lambda that triggered itself through S3 events ran in a loop all weekend. The team only found out on Monday, when the running bill was already IDR 85 million against a normal IDR 3 million per month. A cost anomaly alert would have fired within hours, not days.',
+      },
+      references: [
+        { label: 'AWS — Managing your costs with AWS Budgets', url: 'https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html' },
+        { label: 'AWS — Detecting unusual spend with AWS Cost Anomaly Detection', url: 'https://docs.aws.amazon.com/cost-management/latest/userguide/manage-ad.html' },
+      ],
       tags: ['budget', 'anomaly detection', 'alert'],
     },
     {
@@ -74,6 +90,14 @@ export const finops: Module = {
         id: ['Tinjau utilisasi CPU/memori p95 selama beberapa minggu sebelum mengubah ukuran.', 'Pakai autoscaling daripada ukuran besar yang tetap.'],
         en: ['Review p95 CPU/memory over a few weeks before resizing.', 'Prefer autoscaling over large fixed sizes.'],
       },
+      scenario: {
+        id: 'Tim aplikasi HR memakai database 16 vCPU "karena takut lambat saat periode payroll". Data p95 selama 6 minggu menunjukkan CPU tidak pernah melewati 18%, bahkan di tanggal gajian. Turun ke 8 vCPU menghemat sekitar setengah biaya database tanpa perubahan performa yang terasa.',
+        en: 'An HR app team ran a 16 vCPU database "in case payroll week gets slow". Six weeks of p95 data showed CPU never above 18%, even on payday. Dropping to 8 vCPU saved roughly half the database cost with no noticeable performance change.',
+      },
+      references: [
+        { label: 'AWS Well-Architected — Cost Optimization Pillar', url: 'https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html' },
+        { label: 'Kubernetes — Resource Management for Pods and Containers', url: 'https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/' },
+      ],
       tags: ['right-sizing', 'utilization', 'autoscaling'],
     },
     {
@@ -92,6 +116,13 @@ export const finops: Module = {
         id: ['Beri TTL otomatis untuk environment sementara.', 'Matikan environment non-production di luar jam kerja kalau memungkinkan.'],
         en: ['Give temporary environments an automatic TTL.', 'Shut down non-production environments outside working hours where possible.'],
       },
+      scenario: {
+        id: 'Setiap pull request di sebuah tim membuat environment preview lengkap dengan database kecil. Setahun kemudian ada 210 environment preview yang masih hidup dari PR yang sudah lama di-merge, ditambah 3 TB snapshot lama. TTL otomatis 3 hari untuk environment preview menghentikan biaya yang menumpuk diam-diam ini.',
+        en: 'Every pull request on one team spun up a full preview environment with a small database. A year later, 210 preview environments were still alive from long-merged PRs, plus 3 TB of old snapshots. An automatic 3-day TTL for preview environments stops this silent cost build-up.',
+      },
+      references: [
+        { label: 'AWS Well-Architected — Cost Optimization Pillar', url: 'https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html' },
+      ],
       tags: ['cleanup', 'orphaned resources', 'non-production', 'ttl'],
     },
     {
@@ -118,6 +149,14 @@ export const finops: Module = {
           'Use VPC endpoints for storage access so it does not go through NAT.',
         ],
       },
+      scenario: {
+        id: 'Service pemrosesan gambar di private subnet mengunduh dan meng-upload 50 TB per bulan ke S3 lewat NAT gateway. Biaya pemrosesan data NAT ternyata lebih besar dari biaya server-nya sendiri. Memasang VPC gateway endpoint untuk S3 menghapus biaya itu, karena gateway endpoint S3 tidak dikenai biaya tambahan.',
+        en: 'An image-processing service in a private subnet downloaded and uploaded 50 TB a month to S3 through a NAT gateway. The NAT data processing charges turned out to exceed the cost of the servers themselves. Adding an S3 VPC gateway endpoint removed that cost, since S3 gateway endpoints carry no additional charge.',
+      },
+      references: [
+        { label: 'AWS — Gateway endpoints (Amazon VPC)', url: 'https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html' },
+        { label: 'AWS — Amazon VPC pricing (NAT gateway)', url: 'https://aws.amazon.com/vpc/pricing/' },
+      ],
       tags: ['egress', 'nat gateway', 'logging cost', 'data transfer'],
     },
     {
@@ -136,6 +175,14 @@ export const finops: Module = {
         id: ['Komit hanya untuk baseline pemakaian yang sudah terbukti stabil.', 'Pakai spot untuk worker batch, CI runner, dan job yang bisa diulang.'],
         en: ['Commit only to baseline usage that has proven stable.', 'Use spot for batch workers, CI runners, and retryable jobs.'],
       },
+      scenario: {
+        id: 'Sebuah fintech menjalankan 40 server API on-demand 24 jam sepanjang tahun, dengan pemakaian yang stabil selama 18 bulan terakhir. Dengan savings plan untuk baseline 30 server dan spot untuk worker batch malam, biaya compute turun puluhan persen tanpa mengubah satu baris kode pun. Sisa 10 server tetap on-demand untuk menampung lonjakan.',
+        en: 'A fintech ran 40 on-demand API servers 24/7 all year, with usage stable for the past 18 months. Using a savings plan for a 30-server baseline and spot for nightly batch workers cut compute cost by tens of percent without changing a line of code. The remaining 10 servers stayed on-demand to absorb spikes.',
+      },
+      references: [
+        { label: 'AWS — What are Savings Plans?', url: 'https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html' },
+        { label: 'AWS — Amazon EC2 Spot Instances', url: 'https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html' },
+      ],
       tags: ['reserved instances', 'savings plan', 'spot', 'discount'],
     },
     {
@@ -154,7 +201,14 @@ export const finops: Module = {
         id: ['Gabungkan data biaya dengan metrik bisnis di dashboard.', 'Masukkan estimasi biaya dalam review desain fitur besar.'],
         en: ['Combine cost data with business metrics on a dashboard.', 'Include cost estimates in design reviews for big features.'],
       },
-      references: [{ label: 'FinOps Foundation — FinOps Framework', url: 'https://www.finops.org/framework/' }],
+      scenario: {
+        id: 'Tagihan cloud sebuah aplikasi kasir naik 40% dalam setahun dan direksi meminta pemotongan biaya. Ternyata jumlah transaksi naik 80%, sehingga biaya per transaksi justru turun dari Rp12 ke Rp9. Tanpa metrik biaya per unit, tim bisa saja memangkas kapasitas yang sebenarnya dibutuhkan untuk pertumbuhan.',
+        en: 'A point-of-sale app\'s cloud bill rose 40% in a year and the board asked for cost cuts. In fact transactions had grown 80%, so cost per transaction had dropped from IDR 12 to IDR 9. Without a unit cost metric, the team might have cut capacity that growth actually needed.',
+      },
+      references: [
+        { label: 'FinOps Foundation — FinOps Framework', url: 'https://www.finops.org/framework/' },
+        { label: 'FinOps Foundation — Unit Economics capability', url: 'https://www.finops.org/framework/capabilities/unit-economics/' },
+      ],
       tags: ['unit economics', 'cost per user', 'design review'],
     },
   ],

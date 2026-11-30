@@ -63,8 +63,15 @@ headers['Webhook-Id'] = eventId;
 headers['Webhook-Timestamp'] = String(ts);
 headers['Webhook-Signature'] = \`v1=\${sig}\`;`,
       },
+      scenario: {
+        id: 'Sebuah payment aggregator mengirim webhook "pembayaran sukses" ke toko online tanpa signature. Penyerang yang tahu URL webhook toko mengirim event palsu dan mendapat barang tanpa membayar. Dengan HMAC atas timestamp + body, toko bisa menolak event yang tidak ditandatangani dengan secret yang benar.',
+        en: 'A payment aggregator sent "payment succeeded" webhooks to online stores without signatures. An attacker who knew a store\'s webhook URL sent fake events and got goods without paying. With an HMAC over timestamp + body, the store can reject any event not signed with the right secret.',
+      },
+      references: [
+        { label: 'Standard Webhooks specification', url: 'https://www.standardwebhooks.com/' },
+        { label: 'Stripe Docs — Receive Stripe events in your webhook endpoint', url: 'https://docs.stripe.com/webhooks' },
+      ],
       tags: ['webhook', 'hmac', 'signature', 'replay'],
-      references: [{ label: 'Standard Webhooks specification', url: 'https://www.standardwebhooks.com/' }],
     },
     {
       id: 'wh-retry-schedule',
@@ -90,6 +97,14 @@ headers['Webhook-Signature'] = \`v1=\${sig}\`;`,
           'After the retry limit, disable the endpoint and notify the partner.',
         ],
       },
+      scenario: {
+        id: 'Server partner logistik sedang deploy selama 15 menit saat event "pesanan siap dikirim" dikirim. Tanpa retry, 900 pesanan tidak pernah dijemput kurir dan baru ketahuan saat pembeli komplain. Retry bertahap, misalnya 1 menit, 5 menit, lalu 30 menit, membuat semua event sampai begitu server partner kembali.',
+        en: 'A logistics partner\'s server was deploying for 15 minutes when "order ready to ship" events went out. Without retries, 900 orders were never picked up by couriers, discovered only when buyers complained. Staged retries, e.g. 1 minute, 5 minutes, then 30 minutes, get every event through once the partner\'s server is back.',
+      },
+      references: [
+        { label: 'Standard Webhooks specification', url: 'https://www.standardwebhooks.com/' },
+        { label: 'Stripe Docs — Receive Stripe events in your webhook endpoint', url: 'https://docs.stripe.com/webhooks' },
+      ],
       tags: ['retry', 'backoff', 'delivery', 'queue'],
     },
     {
@@ -108,6 +123,14 @@ headers['Webhook-Signature'] = \`v1=\${sig}\`;`,
         id: ['Dokumentasikan bahwa delivery bersifat at-least-once.', 'Sertakan juga waktu event terjadi supaya partner bisa mengurutkan.'],
         en: ['Document that delivery is at-least-once.', 'Include when the event occurred so partners can order events.'],
       },
+      scenario: {
+        id: 'Partner memproses webhook "top-up saldo Rp100.000", tapi respons 200-nya timeout, jadi webhook dikirim ulang dan saldo user bertambah dua kali. Dengan event ID yang sama di setiap percobaan, partner bisa mencatat ID yang sudah diproses dan mengabaikan kiriman kedua.',
+        en: 'A partner processed a "top up Rp100,000" webhook, but its 200 response timed out, so the webhook was resent and the user\'s balance went up twice. With the same event ID on every attempt, the partner can record processed IDs and ignore the second delivery.',
+      },
+      references: [
+        { label: 'Standard Webhooks specification', url: 'https://www.standardwebhooks.com/' },
+        { label: 'microservices.io — Pattern: Idempotent consumer', url: 'https://microservices.io/patterns/communication-style/idempotent-consumer.html' },
+      ],
       tags: ['idempotency', 'event id', 'at least once', 'dedupe'],
     },
     {
@@ -134,6 +157,13 @@ headers['Webhook-Signature'] = \`v1=\${sig}\`;`,
           "Don't follow redirects automatically.",
         ],
       },
+      scenario: {
+        id: 'Sebuah SaaS membebaskan user mendaftarkan URL webhook apa saja. Penyerang mendaftarkan http://169.254.169.254/latest/meta-data/ lalu membaca isi respons lewat halaman log pengiriman, dan mendapat kredensial cloud milik server. Validasi IP tujuan di setiap pengiriman dan egress proxy akan menolak alamat seperti ini.',
+        en: 'A SaaS let users register any webhook URL. An attacker registered http://169.254.169.254/latest/meta-data/, read the response through the delivery log page, and obtained the server\'s cloud credentials. Validating the destination IP on every send plus an egress proxy rejects addresses like this.',
+      },
+      references: [
+        { label: 'OWASP — Server-Side Request Forgery Prevention Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html' },
+      ],
       tags: ['ssrf', 'https', 'egress', 'allowlist'],
     },
     {
@@ -152,6 +182,13 @@ headers['Webhook-Signature'] = \`v1=\${sig}\`;`,
         id: ['Simpan status code, durasi, dan potongan respons (tanpa data sensitif).', 'Sediakan endpoint test untuk mengirim event contoh.'],
         en: ['Store status code, duration, and a response snippet (no sensitive data).', 'Offer a test endpoint that sends a sample event.'],
       },
+      scenario: {
+        id: 'Partner mengeluh webhook tidak masuk selama seminggu. Engineer harus menggali log server satu per satu, dan ternyata endpoint partner membalas 401 karena mereka merotasi API key tanpa memperbarui konfigurasinya. Dashboard pengiriman akan menunjukkan status 401 ini langsung ke partner, tanpa perlu tiket support.',
+        en: 'A partner complained that webhooks had not arrived for a week. Engineers dug through server logs one by one and found the partner\'s endpoint returning 401 because they had rotated an API key without updating their config. A delivery dashboard would have shown that 401 to the partner directly, no support ticket needed.',
+      },
+      references: [
+        { label: 'GitHub Docs — Viewing webhook deliveries', url: 'https://docs.github.com/en/webhooks/testing-and-troubleshooting-webhooks/viewing-webhook-deliveries' },
+      ],
       tags: ['developer experience', 'logs', 'replay', 'dashboard'],
     },
     {
@@ -170,6 +207,14 @@ headers['Webhook-Signature'] = \`v1=\${sig}\`;`,
         id: ['Perlakukan payload sebagai kontrak publik: tambah field boleh, hapus/ubah arti tidak.', 'Umumkan perubahan breaking dengan versi baru dan masa transisi.'],
         en: ['Treat payloads as a public contract: adding fields is fine, removing or changing meaning is not.', 'Ship breaking changes as a new version with a transition period.'],
       },
+      scenario: {
+        id: 'Webhook "user.updated" sebuah aplikasi HR mengirim seluruh profil karyawan, termasuk gaji dan NIK, ke 15 aplikasi partner. Saat salah satu partner kebobolan, data itu ikut tersebar. Kalau webhook hanya berisi ID dan tipe event, partner mengambil data yang memang ia butuhkan lewat API dengan izin terbatas.',
+        en: 'An HR app\'s "user.updated" webhook sent the full employee profile, including salary and national ID, to 15 partner apps. When one partner was breached, that data spread too. If the webhook carried only the ID and event type, partners would fetch just what they need through a permission-scoped API.',
+      },
+      references: [
+        { label: 'Standard Webhooks specification', url: 'https://www.standardwebhooks.com/' },
+        { label: 'Stripe Docs — API upgrades and versioning', url: 'https://docs.stripe.com/upgrades' },
+      ],
       tags: ['payload', 'versioning', 'contract', 'privacy'],
     },
     {
@@ -196,6 +241,14 @@ headers['Webhook-Signature'] = \`v1=\${sig}\`;`,
           "Test with the partner's sandbox or a fake server in CI.",
         ],
       },
+      scenario: {
+        id: 'Aplikasi memanggil API ekspedisi dari 14 tempat berbeda di kode. Saat ekspedisi mengubah format nomor resi dan mulai membalas 429 di jam sibuk, tim harus memperbaiki 14 tempat dan tidak punya metrik untuk melihat seberapa sering panggilan gagal. Satu adapter dengan timeout, retry yang menghormati Retry-After, dan metrik membuat perubahan cukup dilakukan di satu file.',
+        en: 'The app called a courier API from 14 different places in the code. When the courier changed its tracking number format and started returning 429s at peak hours, the team had to fix 14 places and had no metrics on how often calls failed. One adapter with timeouts, Retry-After-aware retries, and metrics means changes happen in one file.',
+      },
+      references: [
+        { label: 'AWS Builders\' Library — Timeouts, retries, and backoff with jitter', url: 'https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/' },
+        { label: 'Martin Fowler — CircuitBreaker', url: 'https://martinfowler.com/bliki/CircuitBreaker.html' },
+      ],
       tags: ['adapter', 'third party', 'circuit breaker', 'sandbox'],
     },
   ],

@@ -55,6 +55,13 @@ defer cancel()
 req, _ := http.NewRequestWithContext(ctx, "GET", url, nil)
 resp, err := client.Do(req)`,
       },
+      scenario: {
+        id: 'Service checkout memanggil API ongkir tanpa timeout. Saat API itu hang, setiap request checkout menunggu tanpa batas, worker pool habis dalam 3 menit, dan halaman produk yang tidak berhubungan ikut down. Timeout 2 detik membuat checkout gagal cepat atau memakai tarif cadangan, sementara bagian lain tetap hidup.',
+        en: 'The checkout service called a shipping-rate API with no timeout. When that API hung, every checkout request waited forever, the worker pool ran out in 3 minutes, and unrelated product pages went down too. A 2-second timeout makes checkout fail fast or use a fallback rate while everything else stays up.',
+      },
+      references: [
+        { label: 'AWS Builders\' Library — Timeouts, retries, and backoff with jitter', url: 'https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/' },
+      ],
       tags: ['timeout', 'deadline', 'context', 'hang'],
     },
     {
@@ -81,8 +88,15 @@ resp, err := client.Do(req)`,
           'Example delays: 100ms, 200ms, 400ms (+ random), at most 3 attempts.',
         ],
       },
+      scenario: {
+        id: 'Database sempat terputus 5 detik. Ribuan worker langsung retry tanpa jeda, masing-masing 10 kali per detik, sehingga database yang baru pulih langsung kewalahan lagi dan gangguan memanjang jadi 40 menit. Backoff dengan jitter menyebarkan retry sehingga database bisa pulih dalam hitungan detik.',
+        en: 'The database dropped for 5 seconds. Thousands of workers retried immediately, each 10 times a second, so the freshly recovered database was overwhelmed again and the outage stretched to 40 minutes. Backoff with jitter spreads retries out so the database can recover within seconds.',
+      },
+      references: [
+        { label: 'AWS — Exponential backoff and jitter', url: 'https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/' },
+        { label: 'AWS Builders\' Library — Timeouts, retries, and backoff with jitter', url: 'https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/' },
+      ],
       tags: ['retry', 'backoff', 'jitter', 'retry storm'],
-      references: [{ label: 'AWS — Exponential backoff and jitter', url: 'https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/' }],
     },
     {
       id: 'rel-circuit-breaker',
@@ -100,6 +114,13 @@ resp, err := client.Do(req)`,
         id: ['Pakai library (resilience4j, gobreaker, opossum).', 'Siapkan fallback saat breaker terbuka, misalnya data cache atau pesan yang jelas.'],
         en: ['Use a library (resilience4j, gobreaker, opossum).', 'Prepare a fallback for when the breaker is open, like cached data or a clear message.'],
       },
+      scenario: {
+        id: 'Layanan rekomendasi produk mati total. Tanpa circuit breaker, halaman produk tetap memanggilnya dan menunggu timeout 3 detik di setiap request, jadi seluruh toko terasa lambat. Dengan breaker, setelah beberapa kegagalan panggilan itu langsung dilewati dan halaman tampil normal tanpa rekomendasi.',
+        en: 'The product recommendation service went completely down. Without a circuit breaker, product pages kept calling it and waited for a 3-second timeout on every request, so the whole store felt slow. With a breaker, after a few failures the call is skipped and the page renders normally without recommendations.',
+      },
+      references: [
+        { label: 'Martin Fowler — CircuitBreaker', url: 'https://martinfowler.com/bliki/CircuitBreaker.html' },
+      ],
       tags: ['circuit breaker', 'fail fast', 'fallback'],
     },
     {
@@ -126,6 +147,13 @@ resp, err := client.Do(req)`,
           'Keep feature flags to turn off heavy features in an emergency.',
         ],
       },
+      scenario: {
+        id: 'Saat promo 12.12, service ulasan produk sebuah toko online kewalahan. Karena halaman produk menganggap ulasan wajib ada, error ulasan membuat seluruh halaman produk menampilkan error 500 dan penjualan berhenti satu jam. Kalau ulasan diperlakukan sebagai pelengkap, halaman tetap tampil dengan tulisan "Ulasan sedang tidak tersedia".',
+        en: 'During a 12.12 sale, an online store\'s review service was overwhelmed. Because product pages treated reviews as required, review errors turned every product page into a 500 and sales stopped for an hour. Treating reviews as optional keeps the page up with a "Reviews are temporarily unavailable" note.',
+      },
+      references: [
+        { label: 'Google SRE Book — Addressing Cascading Failures', url: 'https://sre.google/sre-book/addressing-cascading-failures/' },
+      ],
       tags: ['degradation', 'fallback', 'feature flag'],
     },
     {
@@ -144,6 +172,13 @@ resp, err := client.Do(req)`,
         id: ['Batasi konkurensi per dependency (semaphore).', 'Pisahkan worker untuk job kritis dan job berat.'],
         en: ['Cap concurrency per dependency (semaphore).', 'Separate workers for critical jobs and heavy jobs.'],
       },
+      scenario: {
+        id: 'Aplikasi HR memakai satu connection pool berisi 50 koneksi untuk semua fitur. Ekspor laporan bulanan yang lambat memakai 48 koneksi sekaligus, sehingga karyawan tidak bisa absen pagi itu. Pool terpisah, misalnya 10 koneksi khusus laporan, membuat fitur absen tetap punya jatahnya sendiri.',
+        en: 'An HR app used one 50-connection pool for every feature. A slow monthly report export grabbed 48 connections at once, so employees could not check in that morning. Separate pools, e.g. 10 connections reserved for reports, keep attendance with its own share.',
+      },
+      references: [
+        { label: 'Microsoft Azure Architecture Center — Bulkhead pattern', url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead' },
+      ],
       tags: ['bulkhead', 'isolation', 'semaphore'],
     },
     {
@@ -170,6 +205,13 @@ resp, err := client.Do(req)`,
           "Keep health endpoints light and unauthenticated, but don't leak internal details.",
         ],
       },
+      scenario: {
+        id: 'Liveness probe sebuah API ikut mengecek koneksi database. Saat database failover selama 30 detik, Kubernetes menganggap semua pod rusak dan me-restart-nya bersamaan, sehingga API butuh 5 menit untuk kembali, jauh lebih lama dari gangguan database-nya. Kalau cek database hanya ada di readiness, pod cukup berhenti menerima trafik sebentar.',
+        en: 'An API\'s liveness probe also checked the database connection. During a 30-second database failover, Kubernetes decided every pod was broken and restarted them all at once, so the API took 5 minutes to come back, far longer than the database blip. With the database check only in readiness, pods would just stop taking traffic briefly.',
+      },
+      references: [
+        { label: 'Kubernetes Docs — Configure liveness, readiness and startup probes', url: 'https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/' },
+      ],
       tags: ['health check', 'liveness', 'readiness', 'kubernetes'],
     },
     {
@@ -196,6 +238,13 @@ resp, err := client.Do(req)`,
           'For workers, return unfinished jobs to the queue.',
         ],
       },
+      scenario: {
+        id: 'Setiap kali aplikasi pemesanan tiket di-deploy, sekitar 200 user mendapat error 502 di tengah pembayaran karena pod langsung dimatikan. Dengan graceful shutdown, pod berhenti menerima request baru, menyelesaikan pembayaran yang sedang berjalan, lalu keluar dengan rapi.',
+        en: 'Every time a ticketing app was deployed, about 200 users got a 502 in the middle of payment because pods were killed instantly. With graceful shutdown, a pod stops taking new requests, finishes in-flight payments, then exits cleanly.',
+      },
+      references: [
+        { label: 'Kubernetes Docs — Pod lifecycle: termination of Pods', url: 'https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/' },
+      ],
       tags: ['graceful shutdown', 'sigterm', 'deploy'],
     },
     {
@@ -220,8 +269,15 @@ resp, err := client.Do(req)`,
           'When the error budget runs out, prioritize reliability work.',
         ],
       },
+      scenario: {
+        id: 'Tim produk ingin rilis fitur setiap hari, sementara tim infra ingin membekukan rilis karena "sering error". Dengan SLO 99,9% per bulan, keputusannya jadi berbasis data: bulan ini gangguan baru 10 menit dari jatah 43 menit, jadi rilis boleh jalan; kalau jatahnya habis, tim fokus ke perbaikan.',
+        en: 'The product team wanted daily releases while the infra team wanted a freeze because things "break a lot". With a 99.9% monthly SLO, the decision becomes data-driven: this month has used 10 of the 43 allowed minutes, so releases go ahead; once the budget is gone, the team focuses on fixes.',
+      },
+      references: [
+        { label: 'Google SRE Book — Service Level Objectives', url: 'https://sre.google/sre-book/service-level-objectives/' },
+        { label: 'Google SRE Workbook — Implementing SLOs', url: 'https://sre.google/workbook/implementing-slos/' },
+      ],
       tags: ['slo', 'sla', 'sli', 'error budget'],
-      references: [{ label: 'Google SRE Book — Service Level Objectives', url: 'https://sre.google/sre-book/service-level-objectives/' }],
     },
     {
       id: 'rel-no-spof',
@@ -245,6 +301,13 @@ resp, err := client.Do(req)`,
           'Practice failover and disaster recovery regularly (game days).',
         ],
       },
+      scenario: {
+        id: 'Seluruh database aplikasi koperasi simpan pinjam berjalan di satu server di satu zona. Saat data center zona itu mati listrik selama 4 jam, aplikasi ikut mati total. Dengan database multi-AZ dan failover otomatis, perpindahan ke zona lain biasanya selesai dalam hitungan menit.',
+        en: 'A savings-and-loan cooperative app ran its whole database on one server in one zone. When that zone\'s data center lost power for 4 hours, the app was down the entire time. With a multi-AZ database and automatic failover, switching to another zone usually takes minutes.',
+      },
+      references: [
+        { label: 'AWS Well-Architected — Reliability Pillar', url: 'https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html' },
+      ],
       tags: ['spof', 'multi-az', 'failover', 'disaster recovery'],
     },
   ],

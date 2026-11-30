@@ -53,6 +53,13 @@ export const architecture: Module = {
           'Enforce module dependency rules automatically (e.g. dependency-cruiser, ArchUnit).',
         ],
       },
+      scenario: {
+        id: 'Startup katering dengan 4 developer langsung membangun 9 microservice di bulan pertama. Setiap fitur baru menyentuh 3–4 service, debugging butuh tracing lintas jaringan, dan separuh waktu sprint habis untuk urusan deploy. Satu modular monolith dengan modul order, menu, dan pembayaran yang batasnya rapi akan memberi kecepatan yang sama dengan biaya operasional jauh lebih kecil.',
+        en: 'A catering startup with 4 developers built 9 microservices in its first month. Every new feature touched 3–4 services, debugging needed tracing across the network, and half of each sprint went to deployment work. One modular monolith with cleanly bounded order, menu, and payment modules would have delivered the same speed at a far lower operational cost.',
+      },
+      references: [
+        { label: 'Martin Fowler — MonolithFirst', url: 'https://martinfowler.com/bliki/MonolithFirst.html' },
+      ],
       tags: ['modular monolith', 'microservices', 'architecture'],
     },
     {
@@ -81,6 +88,14 @@ export const architecture: Module = {
         id: ['Satu service per tabel database', 'Service yang tidak bisa di-deploy tanpa service lain'],
         en: ['One service per database table', 'Services that cannot deploy without another service'],
       },
+      scenario: {
+        id: 'Tim aplikasi HR memecah service "user" dan "profile" karena terasa rapi, padahal keduanya selalu diubah bersama. Setiap rilis harus men-deploy keduanya berurutan, dan satu halaman profil memicu 12 panggilan antar service. Menggabungkannya kembali dan hanya memisahkan modul penggajian (yang punya aturan keamanan dan jadwal rilis berbeda) memberi manfaat nyata dari pemecahan.',
+        en: 'An HR app team split "user" and "profile" services because it felt tidy, even though both always changed together. Every release had to deploy both in order, and one profile page triggered 12 calls between services. Merging them back and splitting out only the payroll module (with its own security rules and release schedule) gave a real benefit from splitting.',
+      },
+      references: [
+        { label: 'Martin Fowler — Microservice Premium', url: 'https://martinfowler.com/bliki/MicroservicePremium.html' },
+        { label: 'Martin Fowler & James Lewis — Microservices', url: 'https://martinfowler.com/articles/microservices.html' },
+      ],
       tags: ['microservices', 'distributed monolith', 'service boundaries'],
     },
     {
@@ -123,6 +138,13 @@ export const architecture: Module = {
           { from: 'cust', to: 'mkt' },
         ],
       },
+      scenario: {
+        id: 'Sebuah platform e-commerce punya satu tabel "customers" dengan 80 kolom yang dipakai billing, support, dan marketing sekaligus. Menambah satu kolom consent untuk marketing memicu migrasi yang mengunci tabel dan memperlambat checkout. Memisahkan model Customer per konteks membuat tiap tim bisa mengubah datanya sendiri tanpa mengganggu yang lain.',
+        en: 'An e-commerce platform had one "customers" table with 80 columns used by billing, support, and marketing at once. Adding a consent column for marketing triggered a migration that locked the table and slowed checkout. Separate Customer models per context let each team change its own data without disturbing the others.',
+      },
+      references: [
+        { label: 'Martin Fowler — BoundedContext', url: 'https://martinfowler.com/bliki/BoundedContext.html' },
+      ],
       tags: ['ddd', 'bounded context', 'domain', 'event storming'],
     },
     {
@@ -141,6 +163,13 @@ export const architecture: Module = {
         id: ['Catat pemilik setiap tabel.', 'Untuk laporan lintas domain, salin data ke data warehouse, jangan JOIN lintas service di production.'],
         en: ['Record the owner of every table.', 'For cross-domain reports, copy data into a warehouse instead of joining across services in production.'],
       },
+      scenario: {
+        id: 'Tim inventory mengganti nama kolom "qty" menjadi "quantity" di tabel stok. Ternyata service laporan dan service rekomendasi milik tim lain membaca tabel itu langsung, dan keduanya error di production selama 3 jam. Kalau tim lain membaca stok lewat API atau event milik tim inventory, perubahan kolom internal tidak akan merusak siapa pun.',
+        en: 'The inventory team renamed the "qty" column to "quantity" in the stock table. It turned out the reporting and recommendation services owned by other teams read that table directly, and both broke in production for 3 hours. Had other teams read stock through the inventory team\'s API or events, an internal column change would have broken nobody.',
+      },
+      references: [
+        { label: 'microservices.io — Database per service', url: 'https://microservices.io/patterns/data/database-per-service.html' },
+      ],
       tags: ['data ownership', 'shared database', 'coupling'],
     },
     {
@@ -159,7 +188,14 @@ export const architecture: Module = {
         id: ['Simpan ADR di repo (misalnya docs/adr/0007-pakai-postgres.md).', 'ADR tidak diedit; keputusan baru menulis ADR baru yang menggantikan yang lama.'],
         en: ['Keep ADRs in the repo (e.g. docs/adr/0007-use-postgres.md).', 'ADRs are not edited; a new decision gets a new ADR that supersedes the old one.'],
       },
-      references: [{ label: 'ADR GitHub organization', url: 'https://adr.github.io/' }],
+      scenario: {
+        id: 'Developer baru di aplikasi logistik mengusulkan pindah dari PostgreSQL ke MongoDB "supaya lebih fleksibel". Tim lama ingat dulu pernah membahas ini, tapi tidak ada yang ingat alasannya, sehingga diskusi berulang selama tiga minggu. ADR dua halaman yang mencatat kebutuhan transaksi lintas tabel sebagai alasan memilih PostgreSQL akan menjawabnya dalam lima menit.',
+        en: 'A new developer on a logistics app proposed moving from PostgreSQL to MongoDB "for flexibility". The long-time team remembered discussing it before, but nobody recalled why, so the debate ran for three weeks. A two-page ADR recording the need for cross-table transactions as the reason for choosing PostgreSQL would have answered it in five minutes.',
+      },
+      references: [
+        { label: 'ADR GitHub organization', url: 'https://adr.github.io/' },
+        { label: 'Michael Nygard — Documenting Architecture Decisions', url: 'https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions' },
+      ],
       tags: ['adr', 'documentation', 'decision record'],
     },
     {
@@ -178,6 +214,14 @@ export const architecture: Module = {
         id: ['Tetapkan pemilik di CODEOWNERS dan katalog service.', 'Kalau dua tim selalu harus rilis bersama, pertimbangkan ulang batasnya.'],
         en: ['Set owners in CODEOWNERS and a service catalog.', 'If two teams always have to release together, rethink the boundary.'],
       },
+      scenario: {
+        id: 'Modul checkout di sebuah toko online diubah oleh empat tim berbeda. Saat terjadi error pembayaran jam 2 pagi, tidak ada yang merasa sebagai pemilik, dan insiden baru ditangani setelah 90 menit saling lempar. Menetapkan satu tim sebagai pemilik checkout di CODEOWNERS dan jadwal on-call memangkas waktu respons insiden berikutnya menjadi 10 menit.',
+        en: 'An online store\'s checkout module was changed by four different teams. When a payment error hit at 2 a.m., nobody felt they owned it, and the incident was handled only after 90 minutes of finger-pointing. Naming one team as checkout owner in CODEOWNERS and the on-call rota cut the response to the next incident to 10 minutes.',
+      },
+      references: [
+        { label: 'Martin Fowler — Conway\'s Law', url: 'https://martinfowler.com/bliki/ConwaysLaw.html' },
+        { label: 'GitHub Docs — About code owners', url: 'https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners' },
+      ],
       tags: ['conways law', 'ownership', 'codeowners', 'team topology'],
     },
   ],

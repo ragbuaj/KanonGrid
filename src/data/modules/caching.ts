@@ -59,6 +59,14 @@ export const caching: Module = {
   return product;
 }`,
       },
+      scenario: {
+        id: 'Halaman detail produk di toko online membaca 6 tabel setiap dibuka, dan database mulai kewalahan di 2.000 request per detik saat kampanye 11.11. Dengan cache-aside dan TTL 5 menit, 95% request dilayani dari Redis dan beban database turun drastis. Saat Redis sempat restart, halaman tetap terbuka, hanya lebih lambat beberapa detik.',
+        en: 'An online store\'s product detail page read 6 tables on every view, and the database struggled at 2,000 requests per second during an 11.11 campaign. With cache-aside and a 5-minute TTL, 95% of requests were served from Redis and database load dropped sharply. When Redis briefly restarted, pages still loaded, just a few seconds slower.',
+      },
+      references: [
+        { label: 'Microsoft Azure Architecture Center — Cache-Aside pattern', url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside' },
+        { label: 'AWS Whitepaper — Database Caching Strategies Using Redis', url: 'https://docs.aws.amazon.com/whitepapers/latest/database-caching-strategies-using-redis/caching-patterns.html' },
+      ],
       tags: ['cache-aside', 'redis', 'pattern'],
     },
     {
@@ -77,6 +85,14 @@ export const caching: Module = {
         id: ['Contoh: TTL 300 detik ± 10% acak.', 'Sesuaikan TTL dengan seberapa basi data yang masih bisa diterima bisnis.'],
         en: ['Example: TTL 300 seconds ± 10% random.', 'Match TTLs to how stale the business can tolerate the data being.'],
       },
+      scenario: {
+        id: 'Aplikasi berita mengisi ulang cache 50.000 artikel tepat pukul 06.00 dengan TTL 1 jam yang sama persis. Setiap jam pas, semua key kedaluwarsa bersamaan dan database menerima lonjakan query yang membuat halaman lambat selama 2 menit. Menambahkan jitter ±10% menyebar waktu kedaluwarsa sehingga lonjakan itu hilang.',
+        en: 'A news app refilled the cache for 50,000 articles at exactly 06:00 with the very same 1-hour TTL. Every hour on the hour, all keys expired together and the database got a burst of queries that made pages slow for 2 minutes. Adding ±10% jitter spread out the expiry times and the spike disappeared.',
+      },
+      references: [
+        { label: 'Redis — EXPIRE command', url: 'https://redis.io/docs/latest/commands/expire/' },
+        { label: 'AWS — Caching Best Practices', url: 'https://aws.amazon.com/caching/best-practices/' },
+      ],
       tags: ['ttl', 'jitter', 'expiry'],
     },
     {
@@ -119,6 +135,14 @@ export const caching: Module = {
           { from: 'l', to: 'wait', label: { id: 'tidak', en: 'no' } },
         ],
       },
+      scenario: {
+        id: 'Key cache "banner_promo_beranda" di sebuah marketplace kedaluwarsa saat 8.000 user sedang membuka beranda. Semua request mengalami cache miss bersamaan dan menjalankan query berat yang sama, sehingga database CPU 100% dan checkout ikut gagal. Dengan singleflight, hanya satu request yang membangun ulang nilainya, dan sisanya memakai hasil yang sama.',
+        en: 'A marketplace\'s "homepage_promo_banner" cache key expired while 8,000 users were on the homepage. Every request missed at once and ran the same heavy query, pushing database CPU to 100% and making checkout fail too. With singleflight, only one request rebuilds the value and the rest reuse its result.',
+      },
+      references: [
+        { label: 'Go — golang.org/x/sync/singleflight', url: 'https://pkg.go.dev/golang.org/x/sync/singleflight' },
+        { label: 'RFC 5861 — HTTP Cache-Control Extensions for Stale Content', url: 'https://www.rfc-editor.org/rfc/rfc5861' },
+      ],
       tags: ['stampede', 'thundering herd', 'singleflight', 'lock'],
     },
     {
@@ -143,6 +167,14 @@ export const caching: Module = {
           'Include tenant_id/user_id in cache keys for per-user data.',
         ],
       },
+      scenario: {
+        id: 'Pada 25 Desember 2015, perubahan konfigurasi caching di Steam (Valve) saat menghadapi serangan DoS membuat halaman akun milik satu user tersaji ke user lain. Menurut Valve, sekitar 34.000 user terdampak, dengan data seperti alamat email dan riwayat pembelian sempat terlihat orang lain. Cache-Control: private, no-store pada halaman yang dipersonalisasi mencegah CDN menyimpan dan membagikan halaman seperti itu.',
+        en: 'On 25 December 2015, a caching configuration change at Steam (Valve) made during a DoS attack caused one user\'s account pages to be served to other users. According to Valve, about 34,000 users were affected, with data such as email addresses and purchase history briefly visible to others. Cache-Control: private, no-store on personalized pages stops a CDN from storing and sharing pages like that.',
+      },
+      references: [
+        { label: 'MDN — Cache-Control', url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control' },
+        { label: 'RFC 9111 — HTTP Caching', url: 'https://www.rfc-editor.org/rfc/rfc9111' },
+      ],
       tags: ['privacy', 'cdn', 'cache key', 'cache-control'],
     },
     {
@@ -161,6 +193,13 @@ export const caching: Module = {
         id: ['Naikkan versi key setiap kali bentuk objek yang di-cache berubah.', 'Biarkan key lama hilang sendiri lewat TTL.'],
         en: ['Bump the key version whenever the cached object shape changes.', 'Let old keys expire naturally through TTL.'],
       },
+      scenario: {
+        id: 'Tim toko online mengubah field "price" di objek produk dari angka menjadi objek {amount, currency}. Setelah deploy, kode baru membaca cache lama berformat angka dan halaman produk error selama 5 menit sampai cache habis. Mengganti key dari product:v1 ke product:v2 membuat kode baru selalu membaca cache yang formatnya cocok.',
+        en: 'An online store team changed the product "price" field from a number to an {amount, currency} object. After deploy, the new code read old number-format cache entries and product pages errored for 5 minutes until the cache expired. Switching the key from product:v1 to product:v2 makes new code always read cache in a matching format.',
+      },
+      references: [
+        { label: 'Redis — Keys and values', url: 'https://redis.io/docs/latest/develop/use/keyspace/' },
+      ],
       tags: ['cache key', 'versioning', 'deploy'],
     },
     {
@@ -185,6 +224,14 @@ export const caching: Module = {
           'APIs: send an ETag and reply 304 Not Modified when If-None-Match matches.',
         ],
       },
+      scenario: {
+        id: 'Sebuah SPA membundel JavaScript 1,5 MB tanpa header cache, sehingga setiap kunjungan mengunduh ulang semuanya dan tagihan bandwidth CDN membengkak. Dengan nama file ber-hash dan Cache-Control: public, max-age=31536000, immutable, kunjungan berulang hampir tidak mengunduh apa pun. API katalog dengan ETag cukup membalas 304 tanpa body saat data tidak berubah.',
+        en: 'A SPA shipped a 1.5 MB JavaScript bundle with no cache headers, so every visit downloaded it all again and the CDN bandwidth bill ballooned. With hashed file names and Cache-Control: public, max-age=31536000, immutable, repeat visits download almost nothing. A catalog API with ETags simply replies 304 with no body when nothing changed.',
+      },
+      references: [
+        { label: 'web.dev — Prevent unnecessary network requests with the HTTP Cache', url: 'https://web.dev/articles/http-cache' },
+        { label: 'RFC 9111 — HTTP Caching', url: 'https://www.rfc-editor.org/rfc/rfc9111' },
+      ],
       tags: ['http cache', 'etag', 'cdn', 'cache-control'],
     },
     {
@@ -203,6 +250,14 @@ export const caching: Module = {
         id: ['Targetkan hit ratio sesuai kasus (misalnya di atas 80%).', 'Atur kebijakan eviction (misalnya allkeys-lru) dan alert saat memori hampir penuh.'],
         en: ['Set a target hit ratio per use case (e.g. above 80%).', 'Configure an eviction policy (e.g. allkeys-lru) and alert when memory is nearly full.'],
       },
+      scenario: {
+        id: 'Tim aplikasi kupon menambahkan Redis untuk cache hasil pencarian, tapi karena kata kunci pencarian sangat beragam, hit rate-nya hanya 4%. Selama berbulan-bulan cache itu menambah latency dan biaya tanpa manfaat, dan memori penuh memicu eviction acak. Memantau hit ratio sejak hari pertama akan menunjukkan bahwa cache sebaiknya dipindah ke data yang lebih sering dibaca ulang.',
+        en: 'A coupon app team added Redis to cache search results, but since search keywords varied so much, the hit rate was only 4%. For months the cache added latency and cost with no benefit, and full memory triggered random evictions. Monitoring hit ratio from day one would have shown the cache belonged on data that is read again more often.',
+      },
+      references: [
+        { label: 'Redis — Key eviction', url: 'https://redis.io/docs/latest/develop/reference/eviction/' },
+        { label: 'Redis — INFO command', url: 'https://redis.io/docs/latest/commands/info/' },
+      ],
       tags: ['hit rate', 'metrics', 'eviction', 'redis'],
     },
   ],

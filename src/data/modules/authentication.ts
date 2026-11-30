@@ -97,8 +97,14 @@ if (ok && argon2.needsRehash(user.passwordHash)) {
           { from: 'db', to: 'h2', label: { id: 'baca hash', en: 'read hash' }, dashed: true },
         ],
       },
+      scenario: {
+        id: 'Database sebuah forum komunitas dengan 200.000 akun bocor, dan password-nya disimpan sebagai MD5 tanpa salt. Dengan satu GPU, penyerang memecahkan sebagian besar password dalam beberapa jam, lalu mencobanya ke akun email dan e-wallet korban. Kalau disimpan dengan Argon2id, setiap tebakan jadi ribuan kali lebih mahal, sehingga waktu yang ada cukup untuk memaksa semua user mengganti password.',
+        en: 'A community forum\'s database with 200,000 accounts leaked, and passwords were stored as unsalted MD5. With a single GPU, the attacker cracked most of them in hours and then tried them on victims\' email and e-wallet accounts. Stored with Argon2id, every guess would be thousands of times more expensive, buying enough time to force every user to change their password.',
+      },
+      references: [
+        { label: 'OWASP Password Storage Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html' },
+      ],
       tags: ['password', 'hashing', 'argon2', 'bcrypt', 'crypto'],
-      references: [{ label: 'OWASP Password Storage Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html' }],
     },
     {
       id: 'auth-rate-limit-login',
@@ -130,8 +136,15 @@ if (ok && argon2.needsRehash(user.passwordHash)) {
         id: ['Lockout permanen yang bisa dipakai orang lain untuk mengunci akun korban', 'Rate limit hanya di frontend'],
         en: ['Permanent lockouts that let anyone lock a victim out', 'Rate limiting only in the frontend'],
       },
+      scenario: {
+        id: 'Aplikasi e-wallet menerima 300.000 percobaan login dalam satu malam dari ribuan IP, memakai daftar email-password hasil kebocoran situs lain. Tanpa rate limit, sekitar 0,5% berhasil masuk dan saldo beberapa akun dipindahkan. Batas per akun + IP, CAPTCHA setelah beberapa kegagalan, dan alert lonjakan login gagal akan membuat serangan itu terdeteksi dan melambat sejak jam pertama.',
+        en: 'An e-wallet app received 300,000 login attempts in one night from thousands of IPs, using email and password lists leaked from other sites. Without rate limits, about 0.5% got in and balances in several accounts were moved out. Per-account + IP limits, a CAPTCHA after a few failures, and an alert on failed-login spikes would have detected and slowed the attack within the first hour.',
+      },
+      references: [
+        { label: 'OWASP Authentication Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html' },
+        { label: 'OWASP — Credential Stuffing Prevention Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html' },
+      ],
       tags: ['brute force', 'credential stuffing', 'rate limit', 'login', 'captcha'],
-      references: [{ label: 'OWASP Authentication Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html' }],
     },
     {
       id: 'auth-generic-error',
@@ -166,6 +179,13 @@ if (!user || !ok) {
   throw new UnauthorizedError('Email atau password salah');
 }`,
       },
+      scenario: {
+        id: 'Halaman login aplikasi pinjaman online membalas "Email tidak terdaftar" atau "Password salah" secara berbeda. Penipu memakai perbedaan itu untuk menyaring 50.000 email dan menemukan 4.000 yang terdaftar, lalu mengirim email phishing yang meniru aplikasi tersebut khusus ke mereka. Pesan generik dan waktu respons yang sama membuat daftar email itu tidak bisa disaring.',
+        en: 'An online lending app\'s login page replied "Email not registered" or "Wrong password" differently. Scammers used that difference to filter 50,000 emails and found 4,000 registered ones, then sent them phishing emails imitating the app. A generic message and equal response times make that email list impossible to filter.',
+      },
+      references: [
+        { label: 'OWASP — Authentication Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html' },
+      ],
       tags: ['user enumeration', 'error message', 'login', 'timing attack'],
     },
     {
@@ -196,6 +216,14 @@ if (!user || !ok) {
         lang: 'http',
         code: 'Set-Cookie: __Host-sid=8f3c...; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=1800',
       },
+      scenario: {
+        id: 'Kolom komentar di portal berita punya celah XSS, dan cookie sesinya tidak memakai HttpOnly. Script yang disisipkan penyerang mengirim document.cookie setiap pembaca ke server miliknya, termasuk cookie milik admin redaksi. Dengan HttpOnly, script yang sama tidak bisa membaca cookie sesi, sehingga XSS tidak langsung berubah menjadi pengambilalihan akun.',
+        en: 'A news portal\'s comment section had an XSS hole, and its session cookie lacked HttpOnly. The attacker\'s injected script sent every reader\'s document.cookie to the attacker\'s server, including the editorial admin\'s cookie. With HttpOnly, the same script cannot read the session cookie, so the XSS does not instantly become an account takeover.',
+      },
+      references: [
+        { label: 'OWASP — Session Management Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html' },
+        { label: 'MDN — Using HTTP cookies', url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies' },
+      ],
       tags: ['cookie', 'session', 'xss', 'csrf', 'samesite'],
     },
     {
@@ -244,8 +272,15 @@ if (!user || !ok) {
           { from: 'theft', to: 'relogin' },
         ],
       },
+      scenario: {
+        id: 'Aplikasi mobile sebuah koperasi memakai JWT berumur 30 hari tanpa refresh token. Saat HP seorang pengurus dicuri, admin tidak bisa mencabut tokennya, dan pencuri masih bisa membuka data anggota selama berminggu-minggu. Access token 10 menit plus refresh token yang disimpan dan bisa dicabut di server akan memutus akses itu dalam hitungan menit.',
+        en: 'A cooperative\'s mobile app used 30-day JWTs with no refresh token. When a board member\'s phone was stolen, admins could not revoke the token, and the thief could still open member data for weeks. A 10-minute access token plus a refresh token stored and revocable on the server would have cut that access within minutes.',
+      },
+      references: [
+        { label: 'RFC 9700 — OAuth 2.0 Security Best Current Practice', url: 'https://www.rfc-editor.org/rfc/rfc9700' },
+        { label: 'RFC 8725 — JSON Web Token Best Current Practices', url: 'https://www.rfc-editor.org/rfc/rfc8725' },
+      ],
       tags: ['jwt', 'token', 'refresh token', 'oauth', 'rotation'],
-      references: [{ label: 'RFC 9700 — OAuth 2.0 Security Best Current Practice', url: 'https://www.rfc-editor.org/rfc/rfc9700' }],
     },
     {
       id: 'auth-secure-reset',
@@ -293,8 +328,14 @@ if (!user || !ok) {
           { from: 'use', to: 'rej', label: { id: 'tidak', en: 'no' } },
         ],
       },
+      scenario: {
+        id: 'Aplikasi SaaS membuat link reset password dari header Host request. Penyerang mengirim permintaan reset untuk email korban dengan Host palsu miliknya, korban menerima email asli berisi link ke domain penyerang, dan token reset bocor saat link diklik. Base URL dari konfigurasi plus token sekali pakai berumur 30 menit menutup celah ini.',
+        en: 'A SaaS app built password reset links from the request\'s Host header. An attacker requested a reset for the victim\'s email with their own fake Host, the victim received a genuine email linking to the attacker\'s domain, and the reset token leaked when the link was clicked. A base URL from config plus a single-use, 30-minute token closes this hole.',
+      },
+      references: [
+        { label: 'OWASP Forgot Password Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html' },
+      ],
       tags: ['reset password', 'token', 'recovery', 'host header'],
-      references: [{ label: 'OWASP Forgot Password Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html' }],
     },
     {
       id: 'auth-mfa',
@@ -324,6 +365,14 @@ if (!user || !ok) {
         id: ['SMS OTP sebagai satu-satunya faktor untuk akun bernilai tinggi (rawan SIM swap)'],
         en: ['SMS OTP as the only factor for high-value accounts (SIM swap risk)'],
       },
+      scenario: {
+        id: 'Seorang admin toko online tertipu halaman login palsu dan memasukkan password serta kode OTP SMS-nya. Penyerang langsung memakai keduanya secara real time dan mengganti rekening pencairan dana toko. Passkey terikat ke domain asli, jadi halaman palsu tidak bisa memakainya, dan step-up autentikasi saat ganti rekening menambah satu lapis pengaman lagi.',
+        en: 'An online store admin fell for a fake login page and entered their password and SMS OTP code. The attacker used both in real time and changed the store\'s payout bank account. Passkeys are bound to the real domain, so a fake page cannot use them, and step-up authentication when changing bank details adds another layer.',
+      },
+      references: [
+        { label: 'OWASP — Multifactor Authentication Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html' },
+        { label: 'NIST SP 800-63B-4 — Authentication and Authenticator Management', url: 'https://pages.nist.gov/800-63-4/sp800-63b.html' },
+      ],
       tags: ['mfa', '2fa', 'webauthn', 'passkey', 'totp'],
     },
     {
@@ -348,6 +397,13 @@ if (!user || !ok) {
           'Provide a "sign out of all devices" action and trigger it automatically on password change.',
         ],
       },
+      scenario: {
+        id: 'Laptop seorang karyawan bagian keuangan tertinggal di kafe dalam keadaan masih login ke aplikasi akuntansi. Tanpa daftar sesi, satu-satunya cara memutus akses adalah menunggu sesi kedaluwarsa 7 hari kemudian. Dengan halaman "perangkat aktif", karyawan itu mencabut sesi laptopnya dari HP dalam satu menit.',
+        en: 'A finance employee left their laptop at a café while still logged in to the accounting app. Without a session list, the only way to cut access was to wait for the session to expire 7 days later. With an "active devices" page, the employee revoked the laptop\'s session from their phone in one minute.',
+      },
+      references: [
+        { label: 'OWASP — Session Management Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html' },
+      ],
       tags: ['session', 'logout', 'revoke', 'device'],
     },
     {
@@ -366,16 +422,23 @@ if (!user || !ok) {
         id: [
           'Untuk SPA dan mobile, pakai Authorization Code + PKCE, bukan implicit flow.',
           'Cocokkan redirect_uri secara persis (exact match), jangan pakai wildcard.',
-          'Kalau tim kecil, pertimbangkan identity provider terkelola (Keycloak, Auth0, Cognito, dll.).',
+          'Kalau tim kecil, pertimbangkan identity provider siap pakai: layanan terkelola (Auth0, Cognito, dll.) atau Keycloak yang di-host sendiri.',
         ],
         en: [
           'For SPAs and mobile apps, use Authorization Code + PKCE, not the implicit flow.',
           'Match redirect_uri exactly; never use wildcards.',
-          'For small teams, consider a managed identity provider (Keycloak, Auth0, Cognito, etc.).',
+          'For small teams, consider a ready-made identity provider: a managed service (Auth0, Cognito, etc.) or self-hosted Keycloak.',
         ],
       },
+      scenario: {
+        id: 'Tim aplikasi sekolah membuat login Google sendiri dan menerima redirect_uri dengan wildcard *.sekolahku.id. Penyerang yang menguasai subdomain lama yang lupa dihapus bisa menerima authorization code milik siswa. Library OIDC yang matang dengan redirect_uri exact match dan PKCE menolak alur seperti itu secara default.',
+        en: 'A school app team built its own Google login and accepted a wildcard redirect_uri of *.sekolahku.id. An attacker who took over a forgotten old subdomain could receive students\' authorization codes. A mature OIDC library with exact-match redirect_uri and PKCE rejects that flow by default.',
+      },
+      references: [
+        { label: 'OAuth 2.1 draft', url: 'https://oauth.net/2.1/' },
+        { label: 'OpenID Connect Core 1.0', url: 'https://openid.net/specs/openid-connect-core-1_0.html' },
+      ],
       tags: ['oidc', 'oauth', 'sso', 'pkce', 'identity provider'],
-      references: [{ label: 'OAuth 2.1 draft', url: 'https://oauth.net/2.1/' }],
     },
   ],
 };

@@ -16,7 +16,7 @@ KanonGrid groups system design best practices into modules so they are easy to f
 | | Indonesia | English |
 |---|---|---|
 | 📚 | 41 modul, 284 best practice dengan prioritas Wajib / Disarankan / Opsional | 41 modules, 284 practices prioritized Must / Should / Nice to have |
-| 🧭 | Setiap item berisi: kenapa penting, cara praktik, hal yang dihindari, contoh kode, dan referensi | Each item covers why it matters, how to apply it, what to avoid, code examples, and references |
+| 🧭 | Setiap item berisi: kenapa penting, contoh kasus, cara praktik, hal yang dihindari, contoh kode, dan referensi | Each item covers why it matters, an example case, how to apply it, what to avoid, code examples, and references |
 | 🗺️ | 57 diagram alur (SVG) yang ikut dark mode dan bisa diperbesar | 57 flow diagrams (SVG) that follow dark mode and can be zoomed |
 | 🔎 | Pencarian lintas bahasa di judul, ringkasan, dan tag (`/` atau `Ctrl+K`) | Cross-language search over titles, summaries, and tags (`/` or `Ctrl+K`) |
 | ⚡ | Detail modul dimuat saat dibuka, jadi halaman awal tetap ringan | Module details load on demand, keeping the first load light |
@@ -102,8 +102,8 @@ src/
 3. Daftarkan ID modul baru ke salah satu kelompok di `src/data/order.json` (urutan tampil), lalu jalankan `npm test`. Test akan gagal kalau ada teks yang hanya satu bahasa, ID dobel, atau panah diagram yang menunjuk ke node yang tidak ada.
    _Add the new module ID to a group in `src/data/order.json` (display order), then run `npm test`. Tests fail on single-language text, duplicate IDs, or diagram edges pointing to missing nodes._
 
-4. Setiap item sebaiknya punya `scenario` (contoh kasus konkret) dan minimal satu `references`. Untuk modul yang terdaftar di `FULL_STANDARD` (`src/__tests__/content.test.ts`), keduanya wajib.
-   _Each item should have a `scenario` (a concrete example case) and at least one `references` entry. Modules listed in `FULL_STANDARD` require both._
+4. Setiap item wajib punya `scenario` (contoh kasus konkret) dan minimal satu `references` yang link-nya aktif. Test akan gagal kalau salah satunya kosong.
+   _Every item must have a `scenario` (a concrete example case) and at least one live `references` link. Tests fail if either is missing._
 
 > ⚠️ ID practice dipakai sebagai kunci progres di browser user. Jangan ganti ID yang sudah dirilis.
 > _Practice IDs are used as progress keys in users' browsers. Don't rename released IDs._

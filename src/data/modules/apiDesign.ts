@@ -58,6 +58,14 @@ export const apiDesign: Module = {
 
 const body = CreateOrder.parse(req.body);`,
       },
+      scenario: {
+        id: 'Endpoint update profil di aplikasi marketplace menerima seluruh body request lalu langsung menyimpannya ke tabel users. Seorang user iseng menambahkan "is_seller_verified": true di body, dan tokonya langsung tampil dengan lencana terverifikasi. Skema .strict() yang menolak field tak dikenal akan membalas 400 dan menutup celah mass assignment ini.',
+        en: 'A marketplace app\'s profile update endpoint took the whole request body and saved it straight into the users table. A curious user added "is_seller_verified": true to the body, and their shop instantly showed a verified badge. A .strict() schema that rejects unknown fields would have returned 400 and closed this mass assignment hole.',
+      },
+      references: [
+        { label: 'OWASP — Input Validation Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html' },
+        { label: 'OWASP — Mass Assignment Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html' },
+      ],
       tags: ['validation', 'schema', 'zod', 'input'],
     },
     {
@@ -92,8 +100,14 @@ const body = CreateOrder.parse(req.body);`,
   "traceId": "4bf92f3577b34da6"
 }`,
       },
+      scenario: {
+        id: 'Aplikasi mobile toko online harus menangani tiga bentuk error dari backend: {"error": "..."}, {"message": "..."}, dan HTML halaman error dari proxy. Setiap kali ada bentuk baru, aplikasi menampilkan "Terjadi kesalahan" tanpa detail dan tim support tidak punya petunjuk. Satu format Problem Details dengan kode error dan traceId membuat aplikasi bisa menampilkan pesan yang tepat dan support bisa langsung mencari log-nya.',
+        en: 'An online store\'s mobile app had to handle three error shapes from the backend: {"error": "..."}, {"message": "..."}, and an HTML error page from the proxy. Every time a new shape appeared, the app showed "Something went wrong" with no detail and support had no clues. One Problem Details format with an error code and traceId lets the app show the right message and lets support find the log immediately.',
+      },
+      references: [
+        { label: 'RFC 9457 — Problem Details for HTTP APIs', url: 'https://www.rfc-editor.org/rfc/rfc9457' },
+      ],
       tags: ['error', 'rfc 9457', 'problem details', 'status code'],
-      references: [{ label: 'RFC 9457 — Problem Details for HTTP APIs', url: 'https://www.rfc-editor.org/rfc/rfc9457' }],
     },
     {
       id: 'api-status-codes',
@@ -109,16 +123,24 @@ const body = CreateOrder.parse(req.body);`,
       },
       how: {
         id: [
-          '4xx artinya kesalahan client, jangan di-retry. 5xx artinya masalah server, boleh di-retry dengan backoff.',
+          '4xx artinya kesalahan client, umumnya jangan di-retry (kecuali 408 dan 429). 5xx artinya masalah server, boleh di-retry dengan backoff.',
           '401 berarti belum login; 403 berarti sudah login tapi tidak berhak.',
           '429 untuk rate limit, sertakan header Retry-After.',
         ],
         en: [
-          '4xx means client error, do not retry. 5xx means server trouble, retry with backoff.',
+          '4xx means client error, usually do not retry (except 408 and 429). 5xx means server trouble, retry with backoff.',
           '401 means not authenticated; 403 means authenticated but not allowed.',
           'Use 429 for rate limits, with a Retry-After header.',
         ],
       },
+      scenario: {
+        id: 'API pembayaran membalas 200 OK dengan body {"success": false} saat saldo kurang. Monitoring mencatat 100% sukses padahal 8% transaksi gagal, dan alert tidak pernah berbunyi. Membalas 422 untuk saldo kurang dan 503 untuk gangguan bank membuat dashboard error langsung jujur dan client tahu mana yang boleh dicoba ulang.',
+        en: 'A payment API replied 200 OK with {"success": false} in the body when the balance was too low. Monitoring showed 100% success while 8% of transactions actually failed, and no alert ever fired. Returning 422 for insufficient balance and 503 for bank outages made the error dashboard honest and told clients which calls were safe to retry.',
+      },
+      references: [
+        { label: 'RFC 9110 — HTTP Semantics', url: 'https://www.rfc-editor.org/rfc/rfc9110' },
+        { label: 'MDN — HTTP response status codes', url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status' },
+      ],
       tags: ['http', 'status code', 'rest'],
     },
     {
@@ -161,6 +183,14 @@ const body = CreateOrder.parse(req.body);`,
           { from: 'q', to: 'dup', label: { id: 'sudah', en: 'yes' } },
         ],
       },
+      scenario: {
+        id: 'Di aplikasi e-wallet, request top up Rp500.000 timeout setelah 30 detik karena sinyal HP buruk, padahal server sudah memprosesnya. Aplikasi otomatis mengirim ulang, dan saldo bank user terpotong dua kali. Dengan Idempotency-Key yang sama di kedua request, server cukup membalas hasil yang tersimpan dan uang hanya terpotong sekali.',
+        en: 'In an e-wallet app, a top-up request of Rp500,000 timed out after 30 seconds on a weak phone signal, even though the server had already processed it. The app automatically resent it, and the user\'s bank account was charged twice. With the same Idempotency-Key on both requests, the server simply replays the stored result and the money is charged once.',
+      },
+      references: [
+        { label: 'Stripe API — Idempotent requests', url: 'https://docs.stripe.com/api/idempotent_requests' },
+        { label: 'IETF draft — The Idempotency-Key HTTP Header Field', url: 'https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/' },
+      ],
       tags: ['idempotency', 'retry', 'duplicate', 'payment'],
     },
     {
@@ -194,6 +224,13 @@ WHERE (created_at, id) < ($1, $2)
 ORDER BY created_at DESC, id DESC
 LIMIT 50;`,
       },
+      scenario: {
+        id: 'Halaman riwayat transaksi di aplikasi kasir memakai OFFSET. Merchant besar dengan 3 juta transaksi butuh 9 detik untuk membuka halaman 50.000, dan saat transaksi baru masuk, beberapa baris muncul dua kali di halaman berikutnya. Pagination berbasis cursor (created_at, id) membuat setiap halaman dimuat dalam puluhan milidetik tanpa data dobel.',
+        en: 'The transaction history page of a point-of-sale app used OFFSET. A large merchant with 3 million transactions waited 9 seconds to open page 50,000, and when new transactions arrived, some rows appeared twice on the next page. Cursor pagination on (created_at, id) loads every page in tens of milliseconds with no duplicates.',
+      },
+      references: [
+        { label: 'Use The Index, Luke — Paging Through Results (no offset)', url: 'https://use-the-index-luke.com/no-offset' },
+      ],
       tags: ['pagination', 'cursor', 'keyset', 'offset'],
     },
     {
@@ -220,6 +257,14 @@ LIMIT 50;`,
           'Monitor old-version usage before turning it off.',
         ],
       },
+      scenario: {
+        id: 'Backend aplikasi ojek mengganti nama field "price" menjadi "fare" di endpoint yang sama. 35% pengemudi masih memakai versi aplikasi lama, dan layar order mereka menampilkan tarif kosong selama dua hari sampai hotfix dirilis. Menambah "fare" sambil tetap mengirim "price", atau merilisnya di /v2, akan membuat aplikasi lama tetap jalan.',
+        en: 'A ride-hailing backend renamed the "price" field to "fare" on the same endpoint. 35% of drivers were still on an old app version, and their order screen showed an empty fare for two days until a hotfix shipped. Adding "fare" while still sending "price", or releasing it under /v2, would have kept old apps working.',
+      },
+      references: [
+        { label: 'RFC 9745 — The Deprecation HTTP Response Header Field', url: 'https://www.rfc-editor.org/rfc/rfc9745' },
+        { label: 'RFC 8594 — The Sunset HTTP Header Field', url: 'https://www.rfc-editor.org/rfc/rfc8594' },
+      ],
       tags: ['versioning', 'breaking change', 'deprecation', 'compatibility'],
     },
     {
@@ -238,6 +283,14 @@ LIMIT 50;`,
         id: ['Generate client/SDK dari spec.', 'Cek di CI bahwa implementasi sesuai spec (contract test atau linter seperti Spectral).'],
         en: ['Generate clients/SDKs from the spec.', 'Check in CI that the implementation matches the spec (contract tests or linters like Spectral).'],
       },
+      scenario: {
+        id: 'Tim mobile aplikasi klinik menunggu dua minggu sampai endpoint jadwal dokter selesai, lalu menemukan bahwa field tanggal dikirim sebagai string "30/11/2026", bukan ISO 8601. Kalau kontrak OpenAPI ditulis dan disepakati di awal, tim mobile bisa langsung memakai mock server, dan perbedaan format tertangkap di review spec, bukan di minggu ketiga.',
+        en: 'A clinic app\'s mobile team waited two weeks for the doctor schedule endpoint, then discovered dates came as the string "30/11/2026" instead of ISO 8601. Had the OpenAPI contract been written and agreed on first, the mobile team could have used a mock server right away, and the format mismatch would have been caught in spec review, not in week three.',
+      },
+      references: [
+        { label: 'OpenAPI Specification (latest)', url: 'https://spec.openapis.org/oas/latest.html' },
+        { label: 'Stoplight Spectral — OpenAPI linter', url: 'https://github.com/stoplightio/spectral' },
+      ],
       tags: ['openapi', 'swagger', 'contract', 'documentation'],
     },
     {
@@ -264,6 +317,13 @@ LIMIT 50;`,
           'Set request timeouts and cancel work when the client disconnects.',
         ],
       },
+      scenario: {
+        id: 'Endpoint import produk di aplikasi toko online menerima JSON tanpa batas ukuran. Seorang seller mengunggah file 400 MB berisi 2 juta produk, memori server habis, dan semua seller lain mendapat error 502 selama 20 menit. Batas body 5 MB, maksimal 1.000 item per request, dan import besar lewat background job akan menahan masalah itu di satu request saja.',
+        en: 'An online store\'s product import endpoint accepted JSON with no size limit. One seller uploaded a 400 MB file with 2 million products, the server ran out of memory, and every other seller got 502 errors for 20 minutes. A 5 MB body cap, at most 1,000 items per request, and large imports via a background job would have contained the problem to that one request.',
+      },
+      references: [
+        { label: 'OWASP API Security Top 10 — API4:2023 Unrestricted Resource Consumption', url: 'https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/' },
+      ],
       tags: ['payload', 'timeout', 'dos', 'graphql'],
     },
     {
@@ -282,6 +342,14 @@ LIMIT 50;`,
         id: ['Contoh: GET /orders, GET /orders/{id}, POST /orders/{id}/cancel.', 'Format tanggal ISO 8601 dengan zona waktu, misalnya 2026-11-30T10:00:00Z.'],
         en: ['Example: GET /orders, GET /orders/{id}, POST /orders/{id}/cancel.', 'Use ISO 8601 timestamps with a time zone, e.g. 2026-11-30T10:00:00Z.'],
       },
+      scenario: {
+        id: 'API sebuah aplikasi HR punya /getEmployees, /employee/{id}, dan /Employees/list, dengan field campuran "userId" dan "user_id". Partner integrasi payroll salah memanggil endpoint dan salah membaca field berkali-kali, sehingga integrasi yang ditaksir seminggu jadi sebulan. Konvensi tunggal (kata benda jamak, huruf kecil, snake_case) membuat endpoint baru bisa ditebak tanpa membuka dokumentasi.',
+        en: 'An HR app\'s API had /getEmployees, /employee/{id}, and /Employees/list, with fields mixing "userId" and "user_id". A payroll integration partner called the wrong endpoints and misread fields again and again, so an integration estimated at a week took a month. One convention (plural nouns, lowercase, snake_case) makes new endpoints guessable without opening the docs.',
+      },
+      references: [
+        { label: 'Google AIP-122 — Resource names', url: 'https://google.aip.dev/122' },
+        { label: 'RFC 3339 — Date and Time on the Internet: Timestamps', url: 'https://www.rfc-editor.org/rfc/rfc3339' },
+      ],
       tags: ['naming', 'rest', 'convention', 'iso 8601'],
     },
   ],

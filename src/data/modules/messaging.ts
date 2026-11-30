@@ -61,6 +61,14 @@ export const messaging: Module = {
 ON CONFLICT DO NOTHING;
 -- 0 baris tersisip = pesan dobel, lewati`,
       },
+      scenario: {
+        id: 'Consumer top-up saldo di sebuah e-wallet crash setelah menambah saldo tapi sebelum mengirim ack ke broker. Broker mengirim ulang pesan yang sama, dan 1.500 user mendapat saldo dobel dengan total kerugian ratusan juta rupiah. Tabel processed_messages dengan unique key membuat pesan kedua langsung dilewati.',
+        en: 'An e-wallet\'s top-up consumer crashed after crediting the balance but before acking the broker. The broker redelivered the same message, and 1,500 users got double credit, costing hundreds of millions of rupiah. A processed_messages table with a unique key makes the second message get skipped immediately.',
+      },
+      references: [
+        { label: 'microservices.io — Pattern: Idempotent Consumer', url: 'https://microservices.io/patterns/communication-style/idempotent-consumer.html' },
+        { label: 'AWS — Amazon SQS at-least-once delivery', url: 'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html' },
+      ],
       tags: ['idempotent', 'at least once', 'duplicate', 'consumer'],
     },
     {
@@ -79,6 +87,14 @@ ON CONFLICT DO NOTHING;
         id: ['Relay membaca outbox (polling atau CDC seperti Debezium) dan publish.', 'Tandai baris outbox setelah terkirim, dan bersihkan secara berkala.'],
         en: ['A relay reads the outbox (polling or CDC like Debezium) and publishes.', 'Mark outbox rows once sent and clean them up periodically.'],
       },
+      scenario: {
+        id: 'Service order sebuah toko online menyimpan pesanan ke database lalu publish event "OrderCreated" ke Kafka. Saat Kafka gangguan 10 menit, 900 pesanan tersimpan tanpa event, sehingga gudang tidak pernah mengemas barangnya dan pelanggan menunggu berhari-hari. Dengan outbox, event tersimpan di transaksi yang sama dan terkirim otomatis begitu Kafka pulih.',
+        en: 'An online store\'s order service saved orders to the database and then published an "OrderCreated" event to Kafka. When Kafka had a 10-minute outage, 900 orders were saved without events, so the warehouse never packed them and customers waited for days. With an outbox, the event is saved in the same transaction and sent automatically once Kafka recovers.',
+      },
+      references: [
+        { label: 'microservices.io — Pattern: Transactional outbox', url: 'https://microservices.io/patterns/data/transactional-outbox.html' },
+        { label: 'Debezium — Outbox Event Router', url: 'https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html' },
+      ],
       tags: ['outbox', 'dual write', 'cdc', 'debezium'],
     },
     {
@@ -125,6 +141,14 @@ ON CONFLICT DO NOTHING;
           { from: 'retry', to: 'dlq', label: { id: 'tidak', en: 'no' } },
         ],
       },
+      scenario: {
+        id: 'Satu pesan notifikasi berisi karakter emoji yang membuat parser consumer error. Pesan itu di-retry terus-menerus selama 6 jam dan 200 ribu notifikasi OTP di belakangnya ikut tertahan, sehingga user tidak bisa login. Dengan batas 5 retry lalu pindah ke DLQ, pesan rusak itu disisihkan dan antrian langsung jalan lagi.',
+        en: 'One notification message contained an emoji that made the consumer\'s parser fail. It was retried endlessly for 6 hours and 200 thousand OTP notifications behind it were stuck, so users could not log in. With a cap of 5 retries before moving to a DLQ, the bad message is set aside and the queue keeps flowing.',
+      },
+      references: [
+        { label: 'AWS — Using dead-letter queues in Amazon SQS', url: 'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html' },
+        { label: 'RabbitMQ — Dead Letter Exchanges', url: 'https://www.rabbitmq.com/docs/dlx' },
+      ],
       tags: ['dlq', 'dead letter', 'poison message', 'retry'],
     },
     {
@@ -149,6 +173,14 @@ ON CONFLICT DO NOTHING;
           'Use a schema registry (Avro/Protobuf/JSON Schema) and check compatibility in CI.',
         ],
       },
+      scenario: {
+        id: 'Tim pembayaran mengganti field amount dari angka (150000) menjadi objek ({ value, currency }) di event PaymentCompleted. Service loyalty dan akuntansi yang belum di-update langsung crash, dan poin pelanggan tidak bertambah selama 2 hari. Schema registry dengan cek kompatibilitas di CI akan menolak perubahan itu, dan tim cukup menambah field baru tanpa mengubah yang lama.',
+        en: 'The payments team changed the amount field in the PaymentCompleted event from a number (150000) to an object ({ value, currency }). The loyalty and accounting services, not yet updated, crashed immediately, and customer points stopped accruing for 2 days. A schema registry with a compatibility check in CI would have rejected the change, and the team could simply add a new field without altering the old one.',
+      },
+      references: [
+        { label: 'Confluent — Schema Evolution and Compatibility', url: 'https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html' },
+        { label: 'CloudEvents — A specification for describing event data', url: 'https://cloudevents.io/' },
+      ],
       tags: ['schema', 'versioning', 'avro', 'protobuf', 'contract'],
     },
     {
@@ -167,6 +199,14 @@ ON CONFLICT DO NOTHING;
         id: ['Pilih key yang membagi beban merata.', 'Tetap siapkan consumer untuk menangani event yang datang tidak urut, misalnya dengan nomor versi.'],
         en: ['Pick a key that spreads load evenly.', 'Still handle out-of-order events in consumers, e.g. with version numbers.'],
       },
+      scenario: {
+        id: 'Event "OrderPaid" dan "OrderCancelled" untuk pesanan yang sama dikirim ke partisi Kafka yang berbeda karena key-nya acak. Consumer memproses pembatalan lebih dulu, lalu pembayaran, sehingga pesanan yang sudah dibatalkan tetap dikirim ke pelanggan. Memakai order_id sebagai partition key menjamin semua event satu pesanan diproses berurutan.',
+        en: 'The "OrderPaid" and "OrderCancelled" events for the same order went to different Kafka partitions because the key was random. The consumer processed the cancellation first, then the payment, so an order that had been cancelled still shipped to the customer. Using order_id as the partition key guarantees all events for one order are processed in order.',
+      },
+      references: [
+        { label: 'Apache Kafka — Documentation (topics, partitions and ordering)', url: 'https://kafka.apache.org/documentation/' },
+        { label: 'AWS — Amazon SQS FIFO queues (message groups)', url: 'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues.html' },
+      ],
       tags: ['ordering', 'partition key', 'kafka', 'fifo'],
     },
     {
@@ -185,6 +225,14 @@ ON CONFLICT DO NOTHING;
         id: ['Pantau jumlah pesan tertunda dan umur pesan tertua.', 'Autoscale consumer berdasarkan lag.'],
         en: ['Track pending message count and the age of the oldest message.', 'Autoscale consumers on lag.'],
       },
+      scenario: {
+        id: 'Consumer pengirim email konfirmasi tiket kereta melambat setelah sebuah deploy, dan antrian menumpuk sampai 300 ribu pesan. Tidak ada alert, jadi masalahnya baru ketahuan 5 jam kemudian saat penumpang komplain belum menerima e-ticket menjelang berangkat. Alert pada umur pesan tertua (misalnya lebih dari 5 menit) akan memberi tahu tim dalam hitungan menit.',
+        en: 'The consumer sending train ticket confirmation emails slowed down after a deploy, and the queue piled up to 300 thousand messages. There was no alert, so it was only noticed 5 hours later when passengers complained they had no e-ticket just before departure. An alert on the age of the oldest message (e.g. over 5 minutes) would have told the team within minutes.',
+      },
+      references: [
+        { label: 'AWS — Available CloudWatch metrics for Amazon SQS (ApproximateAgeOfOldestMessage)', url: 'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-available-cloudwatch-metrics.html' },
+        { label: 'Apache Kafka — Documentation (monitoring)', url: 'https://kafka.apache.org/documentation/' },
+      ],
       tags: ['consumer lag', 'monitoring', 'backlog', 'autoscaling'],
     },
     {
@@ -203,6 +251,14 @@ ON CONFLICT DO NOTHING;
         id: ['Wajib ada: event_id, event_type, occurred_at, dan entity ID.', 'Jangan masukkan data sensitif yang tidak dibutuhkan consumer.'],
         en: ['Required: event_id, event_type, occurred_at, and the entity ID.', "Don't include sensitive data that consumers don't need."],
       },
+      scenario: {
+        id: 'Event "UserUpdated" sebuah aplikasi hanya berisi user_id, sehingga 7 consumer memanggil balik API user service setiap kali ada event, dan saat migrasi data 2 juta user, user service tumbang karena banjir request. Di sisi lain, event lain berisi seluruh profil termasuk NIK yang tidak dibutuhkan consumer. Event dengan data secukupnya menghindari kedua masalah itu.',
+        en: 'An app\'s "UserUpdated" event carried only a user_id, so 7 consumers called back the user service API for every event, and during a 2-million-user data migration the user service collapsed under the flood. Meanwhile another event carried the entire profile, including national ID numbers no consumer needed. Events with just enough data avoid both problems.',
+      },
+      references: [
+        { label: 'Martin Fowler — What do you mean by "Event-Driven"?', url: 'https://martinfowler.com/articles/201701-event-driven.html' },
+        { label: 'CloudEvents — A specification for describing event data', url: 'https://cloudevents.io/' },
+      ],
       tags: ['event design', 'domain event', 'naming'],
     },
   ],

@@ -55,6 +55,14 @@ export const distributedTransactions: Module = {
           'Accept eventual consistency and show interim states to users, like "Payment processing".',
         ],
       },
+      scenario: {
+        id: 'Sebuah platform travel memakai two-phase commit antara service booking, pembayaran, dan loyalty poin. Saat service loyalty macet 30 detik, baris kursi pesawat ikut terkunci dan ratusan pembeli lain tidak bisa memesan. Dengan saga, booking dan pembayaran tetap selesai, dan poin loyalty ditambahkan belakangan saat service-nya pulih.',
+        en: 'A travel platform used two-phase commit across the booking, payment, and loyalty points services. When the loyalty service stalled for 30 seconds, the flight seat rows stayed locked and hundreds of other buyers could not book. With a saga, booking and payment still complete, and loyalty points are added later once that service recovers.',
+      },
+      references: [
+        { label: 'microservices.io — Pattern: Saga', url: 'https://microservices.io/patterns/data/saga.html' },
+        { label: 'Microsoft Azure Architecture Center — Saga pattern', url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/saga' },
+      ],
       tags: ['2pc', 'saga', 'eventual consistency', 'service boundaries'],
     },
     {
@@ -81,6 +89,13 @@ export const distributedTransactions: Module = {
           'Put hard-to-undo steps (like sending email) at the end.',
         ],
       },
+      scenario: {
+        id: 'Di aplikasi pemesanan tiket konser, stok tiket sudah dikurangi lalu pembayaran kartu ditolak bank. Karena tidak ada kompensasi, 1.200 tiket tertahan berstatus "dipesan" tanpa pembayaran dan penjualan terlihat habis padahal masih ada. Aksi kompensasi "lepaskan reservasi" mengembalikan tiket ke stok begitu pembayaran gagal.',
+        en: 'In a concert ticketing app, ticket stock was decremented and then the card payment was declined by the bank. With no compensation, 1,200 tickets stayed "reserved" without payment and the event looked sold out while seats were still available. A "release reservation" compensating action returns the ticket to stock as soon as payment fails.',
+      },
+      references: [
+        { label: 'Microsoft Azure Architecture Center — Compensating Transaction pattern', url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction' },
+      ],
       tags: ['compensation', 'rollback', 'refund', 'saga'],
     },
     {
@@ -128,6 +143,14 @@ export const distributedTransactions: Module = {
           { from: 'b1', to: 'b2' },
         ],
       },
+      scenario: {
+        id: 'Proses onboarding merchant di sebuah platform pembayaran awalnya memakai koreografi dengan 3 event. Setelah bertambah menjadi 9 langkah (KYC, rekening, kontrak, aktivasi, dan seterusnya), tidak ada lagi yang bisa menjelaskan kenapa merchant tertentu tertahan, karena alurnya tersebar di 6 service. Memindahkan alur ke orkestrator membuat status setiap merchant terlihat di satu tempat.',
+        en: 'A payment platform\'s merchant onboarding started as choreography with 3 events. Once it grew to 9 steps (KYC, bank account, contract, activation, and so on), nobody could explain why a given merchant was stuck, because the flow was spread across 6 services. Moving the flow into an orchestrator made each merchant\'s status visible in one place.',
+      },
+      references: [
+        { label: 'Microsoft Azure Architecture Center — Saga pattern (orchestration and choreography)', url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/saga' },
+        { label: 'Temporal — Workflows', url: 'https://docs.temporal.io/workflows' },
+      ],
       tags: ['orchestration', 'choreography', 'temporal', 'workflow engine'],
     },
     {
@@ -146,6 +169,14 @@ export const distributedTransactions: Module = {
         id: ['Teruskan saga_id ke semua service dan pakai sebagai idempotency key.', 'Simpan hasil setiap langkah supaya retry bisa mengembalikan hasil yang sama.'],
         en: ['Pass a saga_id to every service and use it as the idempotency key.', 'Store each step’s result so retries return the same outcome.'],
       },
+      scenario: {
+        id: 'Langkah "tagih kartu" dalam saga checkout timeout, lalu orkestrator me-retry. Padahal tagihan pertama sudah berhasil di sisi payment gateway, sehingga 300 pelanggan tertagih dua kali dalam satu hari promo. Dengan saga_id sebagai idempotency key, retry hanya mengembalikan hasil tagihan yang pertama.',
+        en: 'The "charge card" step in a checkout saga timed out and the orchestrator retried it. The first charge had actually succeeded at the payment gateway, so 300 customers were charged twice on a single promo day. With the saga_id as the idempotency key, the retry simply returns the first charge result.',
+      },
+      references: [
+        { label: 'microservices.io — Pattern: Idempotent Consumer', url: 'https://microservices.io/patterns/communication-style/idempotent-consumer.html' },
+        { label: 'Stripe API — Idempotent requests', url: 'https://docs.stripe.com/api/idempotent_requests' },
+      ],
       tags: ['idempotency', 'saga id', 'retry'],
     },
     {
@@ -164,6 +195,14 @@ export const distributedTransactions: Module = {
         id: ['Pakai tabel saga atau workflow engine yang menyimpan state otomatis.', 'Siapkan job yang mencari saga macet (melewati batas waktu) dan melanjutkan atau mengompensasinya.'],
         en: ['Use a saga table or a workflow engine that persists state for you.', 'Run a job that finds stuck sagas (past their deadline) and resumes or compensates them.'],
       },
+      scenario: {
+        id: 'Saga refund di sebuah marketplace menyimpan progresnya hanya di memori. Saat deploy me-restart server, 85 refund berhenti setelah saldo penjual dipotong tapi sebelum uang dikembalikan ke pembeli, dan baru ketahuan seminggu kemudian dari komplain. Dengan state di tabel saga dan job pencari saga macet, proses itu otomatis dilanjutkan setelah restart.',
+        en: 'A marketplace refund saga kept its progress only in memory. When a deploy restarted the server, 85 refunds stopped after the seller balance was debited but before the buyer was repaid, and nobody noticed until complaints arrived a week later. With state in a saga table and a stuck-saga job, those processes would resume automatically after the restart.',
+      },
+      references: [
+        { label: 'Temporal — Workflows (durable execution)', url: 'https://docs.temporal.io/workflows' },
+        { label: 'microservices.io — Pattern: Saga', url: 'https://microservices.io/patterns/data/saga.html' },
+      ],
       tags: ['state machine', 'persistence', 'recovery', 'timeout'],
     },
     {
@@ -182,6 +221,14 @@ export const distributedTransactions: Module = {
         id: ['Alert untuk saga yang terlalu lama di satu status atau sering masuk kompensasi.', 'Sediakan alat admin untuk retry atau kompensasi manual dengan audit log.'],
         en: ['Alert on sagas stuck in one status too long or compensating too often.', 'Provide admin tools for manual retry or compensation, with an audit log.'],
       },
+      scenario: {
+        id: 'Seorang pelanggan menanyakan pesanan furniturnya yang 3 hari "menunggu konfirmasi". Tim support harus meminta engineer menelusuri log di 4 service selama 2 jam, dan ternyata langkah reservasi gudang gagal diam-diam. Dashboard status saga yang terhubung ke trace ID membuat support bisa melihat langkah yang macet dalam 1 menit.',
+        en: 'A customer asked about a furniture order that had been "awaiting confirmation" for 3 days. Support had to ask an engineer to dig through logs in 4 services for 2 hours, only to find the warehouse reservation step had failed silently. A saga status dashboard linked to trace IDs lets support see the stuck step in a minute.',
+      },
+      references: [
+        { label: 'OpenTelemetry — Traces', url: 'https://opentelemetry.io/docs/concepts/signals/traces/' },
+        { label: 'Microsoft Azure Architecture Center — Saga pattern', url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/saga' },
+      ],
       tags: ['observability', 'tracing', 'support', 'admin tools'],
     },
   ],

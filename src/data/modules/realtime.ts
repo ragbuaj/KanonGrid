@@ -59,6 +59,14 @@ export const realtime: Module = {
           'Chat, collaboration, games: WebSocket.',
         ],
       },
+      scenario: {
+        id: 'Tim aplikasi pesan-antar makanan membangun cluster WebSocket hanya untuk menampilkan status "pesanan sedang dimasak". Mereka harus mengurus sticky session, idle timeout, dan scaling koneksi, padahal status hanya berubah 4–5 kali per pesanan. SSE atau polling 15 detik sudah cukup dan jauh lebih murah dioperasikan.',
+        en: 'A food delivery team built a WebSocket cluster just to show "your order is being cooked". They had to manage sticky sessions, idle timeouts, and connection scaling, even though the status only changes 4–5 times per order. SSE or 15-second polling would have been enough and far cheaper to run.',
+      },
+      references: [
+        { label: 'MDN — Using server-sent events', url: 'https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events' },
+        { label: 'RFC 6455 — The WebSocket Protocol', url: 'https://www.rfc-editor.org/rfc/rfc6455' },
+      ],
       tags: ['websocket', 'sse', 'polling', 'transport'],
     },
     {
@@ -85,6 +93,13 @@ export const realtime: Module = {
           'Force periodic reconnects so tokens get refreshed.',
         ],
       },
+      scenario: {
+        id: 'Karyawan yang baru dikeluarkan dari tim proyek di aplikasi kolaborasi tetap menerima update dokumen rahasia lewat WebSocket yang terbuka sejak pagi, karena izin hanya dicek saat koneksi dibuka. Cek izin di setiap subscribe dan memutus koneksi saat akses dicabut menutup celah ini.',
+        en: 'An employee just removed from a project team in a collaboration app kept receiving confidential document updates over a WebSocket opened that morning, because permissions were only checked on connect. Checking permissions on every subscribe and dropping connections when access is revoked closes this gap.',
+      },
+      references: [
+        { label: 'OWASP — WebSocket Security Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html' },
+      ],
       tags: ['authentication', 'authorization', 'websocket', 'cswsh'],
     },
     {
@@ -127,6 +142,14 @@ export const realtime: Module = {
           { from: 'conn', to: 'reload' },
         ],
       },
+      scenario: {
+        id: 'Server chat sebuah aplikasi komunitas restart saat deploy, dan 80.000 client langsung reconnect di detik yang sama. Lonjakan itu membuat server kewalahan dan restart lagi berkali-kali. Dengan jeda acak 1–30 detik, reconnect tersebar, dan Last-Event-ID membantu mengirim pesan yang terlewat.',
+        en: 'A community app\'s chat server restarted during a deploy and 80,000 clients reconnected in the same second. The spike overwhelmed the server and it restarted again and again. With random 1–30 second delays, reconnects spread out, and Last-Event-ID helps replay missed messages.',
+      },
+      references: [
+        { label: 'WHATWG HTML Standard — Server-sent events', url: 'https://html.spec.whatwg.org/multipage/server-sent-events.html' },
+        { label: 'AWS Builders\' Library — Timeouts, retries, and backoff with jitter', url: 'https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/' },
+      ],
       tags: ['reconnect', 'backoff', 'last-event-id', 'resync'],
     },
     {
@@ -145,6 +168,14 @@ export const realtime: Module = {
         id: ['Gunakan channel per room/topik, bukan satu channel global.', 'Pastikan pesan bisa hilang tanpa merusak data; sumber kebenaran tetap di database.'],
         en: ['Use channels per room/topic, not one global channel.', 'Make sure losing a message does not corrupt data; the database stays the source of truth.'],
       },
+      scenario: {
+        id: 'Aplikasi live score menambah instance kedua saat trafik naik. Tiba-tiba separuh user tidak melihat update gol, karena event diproses di instance A sementara mereka terhubung ke instance B. Redis Pub/Sub membuat setiap instance menerima event yang sama dan meneruskannya ke client masing-masing.',
+        en: 'A live score app added a second instance as traffic grew. Suddenly half the users missed goal updates, because events were processed on instance A while they were connected to instance B. Redis Pub/Sub lets every instance receive the same event and forward it to its own clients.',
+      },
+      references: [
+        { label: 'Redis Docs — Pub/Sub', url: 'https://redis.io/docs/latest/develop/interact/pubsub/' },
+        { label: 'Socket.IO — Redis adapter', url: 'https://socket.io/docs/v4/redis-adapter/' },
+      ],
       tags: ['pub/sub', 'redis', 'nats', 'fan-out', 'scaling'],
     },
     {
@@ -163,6 +194,14 @@ export const realtime: Module = {
         id: ['Untuk data yang sering berubah (harga, lokasi), kirim nilai terbaru saja.', 'Pantau jumlah koneksi, ukuran buffer, dan pesan yang dibuang.'],
         en: ['For fast-changing data (prices, locations), send only the latest value.', 'Monitor connection counts, buffer sizes, and dropped messages.'],
       },
+      scenario: {
+        id: 'Aplikasi pemantau harga saham mengirim update 50 kali per detik ke setiap client. Beberapa ratus user di jaringan seluler lemah tidak sanggup menerima secepat itu, antrian pesan menumpuk di memori server, dan server mati karena kehabisan memori. Dengan hanya mengirim harga terbaru, client yang lambat cukup menerima update yang lebih jarang.',
+        en: 'A stock price app pushed 50 updates per second to every client. A few hundred users on weak mobile networks could not keep up, queued messages piled up in server memory, and the server crashed out of memory. Sending only the latest price lets slow clients just receive fewer updates.',
+      },
+      references: [
+        { label: 'Node.js — Backpressuring in streams', url: 'https://nodejs.org/en/learn/modules/backpressuring-in-streams' },
+        { label: 'MDN — WebSocket.bufferedAmount', url: 'https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/bufferedAmount' },
+      ],
       tags: ['backpressure', 'slow consumer', 'memory', 'coalescing'],
     },
     {
@@ -189,6 +228,14 @@ export const realtime: Module = {
           "During deploys, drain connections gradually so clients don't all reconnect at once.",
         ],
       },
+      scenario: {
+        id: 'Dashboard pelacakan armada truk sering "membeku" tanpa error. Penyebabnya, load balancer memutus koneksi WebSocket yang diam lebih dari 60 detik, sementara client tidak sadar koneksinya sudah mati. Ping setiap 25 detik menjaga koneksi tetap hidup dan membuat koneksi yang mati cepat terdeteksi.',
+        en: 'A truck fleet tracking dashboard kept "freezing" without any error. The load balancer was closing WebSocket connections idle for more than 60 seconds, and the client never noticed the connection had died. A ping every 25 seconds keeps the connection alive and makes dead ones show up quickly.',
+      },
+      references: [
+        { label: 'AWS — Application Load Balancers: connection idle timeout', url: 'https://docs.aws.amazon.com/elasticloadbalancing/latest/application/application-load-balancers.html' },
+        { label: 'RFC 6455 — The WebSocket Protocol', url: 'https://www.rfc-editor.org/rfc/rfc6455' },
+      ],
       tags: ['heartbeat', 'ping', 'idle timeout', 'connection limit'],
     },
   ],

@@ -52,7 +52,7 @@ KanonGrid groups system design best practices into modules so they are easy to f
 
    Di ChatGPT atau chat lain, cukup salin prompt-nya lalu tempel bersama kode yang relevan.
 3. Agen membalas dengan tabel bukti (`path/file:baris`) dan blok JSON progres. Kalau agennya bisa menulis file, JSON itu juga disimpan sebagai `kanongrid-progress.json`.
-4. Kembali ke KanonGrid → **Ekspor** → **Tempel dari AI** (atau **Impor dari file**) → **Gabungkan**.
+4. Kembali ke KanonGrid → **Ekspor** → **Tempel dari AI** (atau **Impor file**) → **Gabungkan**.
 
 Prompt hanya berisi checklist, tidak ada data dari repo kamu yang dikirim ke KanonGrid. Semuanya tetap di browser.
 

@@ -101,14 +101,14 @@ export function ProgressBackup({ modules, progress }: { modules: ModuleMeta[]; p
       <h3 id="backup-title" className="backup-title">{t('backup.title')}</h3>
       <p className="muted small">{t('backup.lead')}</p>
 
-      <div className="dialog-actions">
+      <div className="dialog-actions backup-actions">
         <button type="button" className="btn" onClick={onExport}>
           <Icon name="download" size={16} /> {t('backup.export')}
         </button>
         <button ref={importBtnRef} type="button" className="btn" onClick={() => fileRef.current?.click()}>
           <Icon name="upload" size={16} /> {t('backup.import')}
         </button>
-        <button type="button" className="btn" aria-expanded={pasteOpen} aria-controls={pasteId} onClick={() => setPasteOpen((v) => !v)}>
+        <button type="button" className="btn backup-paste-toggle" aria-expanded={pasteOpen} aria-controls={pasteId} onClick={() => setPasteOpen((v) => !v)}>
           <Icon name="paste" size={16} /> {t('backup.paste')}
         </button>
         <input ref={fileRef} type="file" accept=".json,application/json" hidden tabIndex={-1} onChange={onFile} />
@@ -147,7 +147,7 @@ export function ProgressBackup({ modules, progress }: { modules: ModuleMeta[]; p
             {status.data.ignored > 0 && <p className="muted small">{t('backup.ignored', { n: status.data.ignored })}</p>}
             {exportedAt && <p className="muted small">{t('backup.exportedAt', { date: exportedAt })}</p>}
             <p className="muted small">{t('backup.mergeHint')}</p>
-            <div className="dialog-actions">
+            <div className="dialog-actions review-actions">
               <button type="button" className="btn btn-ghost" onClick={onCancel}>
                 {t('backup.cancel')}
               </button>

@@ -342,7 +342,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--border-
 .dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .dialog-title { font-size: 18px; }
 .dialog-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
-.dialog-actions .btn { flex: 1 1 140px; }
+.dialog-actions .btn { flex: 1 1 140px; white-space: nowrap; }
 .dialog-sheet { align-items: flex-end; }
 .dialog-sheet .dialog-panel {
   width: 100%; max-height: 85dvh; overflow-y: auto; border-radius: 18px 18px 0 0;
@@ -447,3 +447,12 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--border-
 .backup-msg.is-success { color: var(--accent); }
 .backup-paste { display: grid; gap: 6px; }
 .backup-paste .export-preview { min-height: 110px; }
+/* Tiga tombol: di HP jadi 2 kolom + 1 baris penuh supaya tidak ada tombol yang lebarnya beda sendiri. */
+.export-dialog > .dialog-actions, .backup-actions, .review-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.backup-actions .backup-paste-toggle { grid-column: 1 / -1; }
+.review-actions .btn-primary { grid-column: 1 / -1; order: -1; }
+.export-dialog .export-preview { max-height: 40dvh; }
+@media (min-width: 768px) {
+  .backup-actions, .review-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .backup-actions .backup-paste-toggle, .review-actions .btn-primary { grid-column: auto; order: 0; }
+}

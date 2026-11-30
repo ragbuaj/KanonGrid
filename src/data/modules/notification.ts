@@ -78,19 +78,25 @@ export const notification: Module = {
         en: 'Users choose notification types and channels, and marketing email has one-click unsubscribe.',
       },
       why: {
-        id: 'Ini kewajiban hukum di banyak negara, dan provider email besar mewajibkan one-click unsubscribe untuk pengirim massal.',
-        en: 'It is legally required in many countries, and major mailbox providers require one-click unsubscribe from bulk senders.',
+        id: 'Ini kewajiban hukum di banyak negara. Sejak 2024, Gmail dan Yahoo juga mewajibkan one-click unsubscribe untuk pengirim massal (Gmail: 5.000+ email per hari ke akun Gmail).',
+        en: 'It is legally required in many countries. Since 2024, Gmail and Yahoo also require one-click unsubscribe from bulk senders (Gmail: 5,000+ messages a day to Gmail accounts).',
       },
       how: {
         id: [
           'Bedakan notifikasi transaksional (wajib) dan marketing (bisa dimatikan).',
-          'Tambahkan header List-Unsubscribe dan List-Unsubscribe-Post.',
+          'Tambahkan header List-Unsubscribe (URL HTTPS) dan List-Unsubscribe-Post sesuai RFC 8058, tanpa langkah konfirmasi tambahan.',
+          'Proses permintaan unsubscribe paling lambat 2 hari.',
         ],
         en: [
           'Separate transactional (required) and marketing (opt-out) notifications.',
-          'Add List-Unsubscribe and List-Unsubscribe-Post headers.',
+          'Add List-Unsubscribe (HTTPS URL) and List-Unsubscribe-Post headers per RFC 8058, with no extra confirmation step.',
+          'Honor unsubscribe requests within 2 days.',
         ],
       },
+      references: [
+        { label: 'Google — Email sender guidelines FAQ', url: 'https://support.google.com/a/answer/14229414' },
+        { label: 'RFC 8058 — One-Click Unsubscribe', url: 'https://www.rfc-editor.org/rfc/rfc8058' },
+      ],
       tags: ['preferences', 'unsubscribe', 'consent', 'marketing'],
     },
     {

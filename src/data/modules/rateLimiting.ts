@@ -94,17 +94,26 @@ export const rateLimiting: Module = {
         en: 'Without guidance, clients tend to retry immediately and make the load worse.',
       },
       how: {
-        id: ['Kirim Retry-After (detik) dan header RateLimit-Limit/Remaining/Reset.', 'Client wajib menghormati Retry-After dan memakai backoff.'],
-        en: ['Send Retry-After (seconds) and RateLimit-Limit/Remaining/Reset headers.', 'Clients must honor Retry-After and use backoff.'],
+        id: [
+          'Selalu kirim Retry-After (detik). Header ini sudah standar HTTP dan dipahami banyak client.',
+          'Untuk info kuota, ikuti draft IETF terbaru (RateLimit-Policy dan RateLimit). Banyak API masih memakai X-RateLimit-*, jadi pilih satu format dan dokumentasikan.',
+          'Client wajib menghormati Retry-After dan memakai backoff.',
+        ],
+        en: [
+          'Always send Retry-After (seconds). It is standard HTTP and widely understood by clients.',
+          'For quota info, follow the latest IETF draft (RateLimit-Policy and RateLimit). Many APIs still use X-RateLimit-*, so pick one format and document it.',
+          'Clients must honor Retry-After and use backoff.',
+        ],
       },
       example: {
         lang: 'http',
+        caption: { id: 'Format header RateLimit masih draft IETF', en: 'The RateLimit header format is still an IETF draft' },
         code: `HTTP/1.1 429 Too Many Requests
 Retry-After: 30
-RateLimit-Limit: 100
-RateLimit-Remaining: 0
-RateLimit-Reset: 30`,
+RateLimit-Policy: "default";q=100;w=60
+RateLimit: "default";r=0;t=30`,
       },
+      references: [{ label: 'IETF draft — RateLimit header fields for HTTP', url: 'https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/' }],
       tags: ['429', 'retry-after', 'headers'],
     },
     {

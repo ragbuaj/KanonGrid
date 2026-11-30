@@ -47,13 +47,13 @@ export const authentication: Module = {
       },
       how: {
         id: [
-          'Pakai Argon2id (pilihan utama) atau bcrypt dengan cost minimal 12.',
+          'Pakai Argon2id (OWASP: minimal 19 MiB memori, 2 iterasi, 1 paralelisme). Kalau tidak tersedia, pakai bcrypt dengan cost minimal 10, dan ingat bcrypt hanya membaca 72 byte pertama.',
           'Biarkan library membuat salt unik per user, jangan bikin sendiri.',
           'Simpan parameter di string hash supaya bisa di-upgrade bertahap saat user login berikutnya.',
           'Izinkan password panjang (minimal sampai 64 karakter) dan cek terhadap daftar password yang pernah bocor.',
         ],
         en: [
-          'Use Argon2id (first choice) or bcrypt with a cost of at least 12.',
+          'Use Argon2id (OWASP minimum: 19 MiB memory, 2 iterations, parallelism 1). If unavailable, use bcrypt with a cost of at least 10, and remember bcrypt only reads the first 72 bytes.',
           'Let the library generate a unique salt per user; never roll your own.',
           'Keep the parameters inside the hash string so you can upgrade them gradually on next login.',
           'Allow long passwords (at least up to 64 characters) and check them against known breached passwords.',

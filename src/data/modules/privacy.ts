@@ -65,11 +65,13 @@ export const privacy: Module = {
       },
       how: {
         id: [
-          'Data sensitif (misalnya kesehatan, biometrik, keuangan, NIK) butuh enkripsi field dan akses yang lebih ketat.',
+          'UU PDP Pasal 4 menggolongkan data kesehatan, biometrik, genetika, catatan kejahatan, data anak, dan data keuangan pribadi sebagai data spesifik. Data ini butuh enkripsi field dan akses yang lebih ketat.',
+          'Identitas seperti NIK atau nomor paspor memang bukan data spesifik menurut UU PDP, tapi tetap perlakukan sebagai rahasia karena sering dipakai untuk penipuan.',
           'Tandai kolom sensitif di skema atau katalog data.',
         ],
         en: [
-          'Sensitive data (health, biometrics, financial, national ID) needs field encryption and stricter access.',
+          "Indonesia's PDP Law (Art. 4) classes health, biometric, genetic, criminal record, children's, and personal financial data as specific data; GDPR has similar special categories. These need field encryption and stricter access.",
+          'National ID or passport numbers are not "specific data" under the PDP Law, but still treat them as confidential because they are often used for fraud.',
           'Tag sensitive columns in the schema or data catalog.',
         ],
       },
@@ -164,8 +166,8 @@ export const privacy: Module = {
         en: 'Prepare procedures to detect, contain, investigate, and report breaches within legal deadlines.',
       },
       why: {
-        id: 'UU PDP mewajibkan pemberitahuan tertulis paling lambat 3 x 24 jam. Tanpa rencana, waktu itu habis untuk kebingungan.',
-        en: "Indonesia's PDP Law requires written notice within 3 × 24 hours (GDPR: 72 hours). Without a plan, that time goes to confusion.",
+        id: 'UU PDP Pasal 46 mewajibkan pemberitahuan tertulis paling lambat 3 x 24 jam kepada subjek data dan lembaga pengawas (GDPR: 72 jam ke otoritas pengawas). Tanpa rencana, waktu itu habis untuk kebingungan.',
+        en: "Indonesia's PDP Law (Art. 46) requires written notice to data subjects and the supervisory agency within 3 × 24 hours (GDPR: 72 hours to the supervisory authority). Without a plan, that time goes to confusion.",
       },
       how: {
         id: ['Tentukan penanggung jawab, kontak, dan template pemberitahuan.', 'Latih skenario kebocoran minimal setahun sekali.'],

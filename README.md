@@ -27,7 +27,16 @@ KanonGrid groups system design best practices into modules so they are easy to f
 
 ### Modul / Modules
 
-Authentication · Authorization · Application Security · Supply Chain Security · API Design · Architecture & Service Boundaries · Rate Limiting · Database & Data · Caching · Scalability · Reliability & Resilience · Multi-region & Disaster Recovery · Messaging & Events · Background Jobs · Distributed Transactions (Saga) · Real-time · Webhooks & Integrations · Observability · Incident Management & On-call · File Storage · Search · Data Pipeline & Analytics · Payments · Notifications · AI/LLM Integration · Frontend Performance · Accessibility · Internationalization (i18n) · Mobile & Offline Sync · Privacy & Data Protection · Testing & Quality · Cost Efficiency (FinOps) · Configuration Management · Feature Flags & Experimentation · Deployment & Operations
+| Kelompok / Group | Modul / Modules |
+|---|---|
+| Keamanan & privasi / Security & privacy | Authentication · Authorization · Application Security · Supply Chain Security · Privacy & Data Protection · Rate Limiting |
+| Fondasi desain / Design foundations | Architecture & Service Boundaries · API Design · Database & Data · Caching · Search · File Storage |
+| Skala & keandalan / Scale & reliability | Scalability · Reliability & Resilience · Multi-region & Disaster Recovery · Distributed Transactions (Saga) |
+| Async & integrasi / Async & integration | Messaging & Events · Background Jobs · Real-time · Webhooks & Integrations · Notifications |
+| Domain khusus / Specialized domains | Payments · AI/LLM Integration · Data Pipeline & Analytics |
+| Frontend & klien / Frontend & clients | Frontend Performance · Accessibility · Internationalization (i18n) · Mobile & Offline Sync |
+| Operasional / Operations | Observability · Incident Management & On-call · Cost Efficiency (FinOps) |
+| Delivery | Testing & Quality · Configuration Management · Feature Flags & Experimentation · Deployment & Operations |
 
 ---
 
@@ -56,7 +65,7 @@ npm run build      # build production ke dist/
 src/
 ├── data/
 │   ├── types.ts            # tipe Module, Practice, DiagramSpec
-│   ├── order.json          # urutan modul
+│   ├── order.json          # kelompok + urutan modul
 │   ├── meta.generated.ts   # ringkasan modul (dibuat otomatis, jangan diedit)
 │   ├── index.ts            # ringkasan + lazy loader per modul
 │   └── modules/*.ts        # konten per modul (ID + EN)
@@ -90,8 +99,8 @@ src/
    },
    ```
 
-3. Daftarkan ID modul baru di `src/data/order.json` (urutan tampil), lalu jalankan `npm test`. Test akan gagal kalau ada teks yang hanya satu bahasa, ID dobel, atau panah diagram yang menunjuk ke node yang tidak ada.
-   _Register the new module ID in `src/data/order.json` (display order), then run `npm test`. Tests fail on single-language text, duplicate IDs, or diagram edges pointing to missing nodes._
+3. Daftarkan ID modul baru ke salah satu kelompok di `src/data/order.json` (urutan tampil), lalu jalankan `npm test`. Test akan gagal kalau ada teks yang hanya satu bahasa, ID dobel, atau panah diagram yang menunjuk ke node yang tidak ada.
+   _Add the new module ID to a group in `src/data/order.json` (display order), then run `npm test`. Tests fail on single-language text, duplicate IDs, or diagram edges pointing to missing nodes._
 
 > ⚠️ ID practice dipakai sebagai kunci progres di browser user. Jangan ganti ID yang sudah dirilis.
 > _Practice IDs are used as progress keys in users' browsers. Don't rename released IDs._

@@ -1,11 +1,26 @@
-import { moduleMetas } from './meta.generated';
-import type { Module, ModuleMeta } from './types';
+import { moduleGroups, moduleMetas } from './meta.generated';
+import type { Module, ModuleGroup, ModuleMeta } from './types';
 
 /**
  * Ringkasan semua modul (dibuat oleh scripts/gen-meta.mjs), dimuat di bundle awal.
  * Urutan mengikuti src/data/order.json.
  */
-export { moduleMetas };
+export { moduleGroups, moduleMetas };
+
+export interface ModuleSection {
+  group: ModuleGroup;
+  modules: ModuleMeta[];
+}
+
+/** Modul yang sudah dikelompokkan, siap ditampilkan berurutan. */
+export const moduleSections: ModuleSection[] = moduleGroups.map((group) => ({
+  group,
+  modules: group.moduleIds.map((id) => {
+    const meta = moduleMetas.find((m) => m.id === id);
+    if (!meta) throw new Error(`Modul "${id}" di kelompok "${group.id}" tidak ditemukan`);
+    return meta;
+  }),
+}));
 
 // Setiap file modul menjadi chunk terpisah yang baru diunduh saat modulnya dibuka.
 const loaders = import.meta.glob<Record<string, unknown>>('./modules/*.ts');

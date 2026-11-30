@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { loadModule, moduleMetas } from '../data';
-import order from '../data/order.json';
+import { loadModule, moduleGroups, moduleMetas, moduleSections } from '../data';
+import groups from '../data/order.json';
 import type { DiagramSpec, L, LList, Module } from '../data/types';
+
+const order = groups.flatMap((g) => g.modules);
 
 // Muat semua file modul langsung (eager) untuk divalidasi.
 const files = import.meta.glob<Record<string, unknown>>('../data/modules/*.ts', { eager: true });
@@ -13,6 +15,23 @@ const modules: Module[] = Object.values(files)
 describe('ringkasan modul (meta.generated.ts)', () => {
   it('order.json memuat semua modul, tanpa sisa', () => {
     expect([...order].sort()).toEqual(modules.map((m) => m.id).sort());
+  });
+
+  it('setiap modul masuk tepat satu kelompok', () => {
+    expect(new Set(order).size).toBe(order.length);
+  });
+
+  it('kelompok punya ID unik, nama dua bahasa, dan minimal satu modul', () => {
+    expect(new Set(groups.map((g) => g.id)).size).toBe(groups.length);
+    for (const g of groups) {
+      expect(g.name.id.trim() && g.name.en.trim(), g.id).toBeTruthy();
+      expect(g.modules.length, g.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('kelompok di meta.generated.ts sinkron dengan order.json', () => {
+    expect(moduleGroups).toEqual(groups.map((g) => ({ id: g.id, name: g.name, moduleIds: g.modules })));
+    expect(moduleSections.flatMap((s) => s.modules.map((m) => m.id))).toEqual(moduleMetas.map((m) => m.id));
   });
 
   it('sinkron dengan file modul — kalau gagal, jalankan: npm run gen:meta', () => {

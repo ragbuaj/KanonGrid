@@ -1,37 +1,42 @@
 [
-  "authentication",
-  "authorization",
-  "security",
-  "supply-chain-security",
-  "api-design",
-  "architecture",
-  "rate-limiting",
-  "database",
-  "caching",
-  "scalability",
-  "reliability",
-  "multi-region",
-  "messaging",
-  "background-jobs",
-  "distributed-transactions",
-  "realtime",
-  "webhooks",
-  "observability",
-  "incident-management",
-  "file-storage",
-  "search",
-  "data-pipeline",
-  "payment",
-  "notification",
-  "ai-llm",
-  "frontend-performance",
-  "accessibility",
-  "i18n",
-  "mobile-offline",
-  "privacy",
-  "testing",
-  "finops",
-  "configuration",
-  "feature-flags",
-  "deployment"
+  {
+    "id": "security",
+    "name": { "id": "Keamanan & privasi", "en": "Security & privacy" },
+    "modules": ["authentication", "authorization", "security", "supply-chain-security", "privacy", "rate-limiting"]
+  },
+  {
+    "id": "foundations",
+    "name": { "id": "Fondasi desain", "en": "Design foundations" },
+    "modules": ["architecture", "api-design", "database", "caching", "search", "file-storage"]
+  },
+  {
+    "id": "scale",
+    "name": { "id": "Skala & keandalan", "en": "Scale & reliability" },
+    "modules": ["scalability", "reliability", "multi-region", "distributed-transactions"]
+  },
+  {
+    "id": "async",
+    "name": { "id": "Async & integrasi", "en": "Async & integration" },
+    "modules": ["messaging", "background-jobs", "realtime", "webhooks", "notification"]
+  },
+  {
+    "id": "domain",
+    "name": { "id": "Domain khusus", "en": "Specialized domains" },
+    "modules": ["payment", "ai-llm", "data-pipeline"]
+  },
+  {
+    "id": "client",
+    "name": { "id": "Frontend & klien", "en": "Frontend & clients" },
+    "modules": ["frontend-performance", "accessibility", "i18n", "mobile-offline"]
+  },
+  {
+    "id": "operations",
+    "name": { "id": "Operasional", "en": "Operations" },
+    "modules": ["observability", "incident-management", "finops"]
+  },
+  {
+    "id": "delivery",
+    "name": { "id": "Delivery", "en": "Delivery" },
+    "modules": ["testing", "configuration", "feature-flags", "deployment"]
+  }
 ]

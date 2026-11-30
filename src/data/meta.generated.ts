@@ -1,6 +1,116 @@
 // FILE INI DIBUAT OTOMATIS oleh scripts/gen-meta.mjs. Jangan diedit manual.
 // Ubah konten di src/data/modules/*.ts atau urutan di src/data/order.json, lalu jalankan: npm run gen:meta
-import type { ModuleMeta } from './types';
+import type { ModuleGroup, ModuleMeta } from './types';
+
+export const moduleGroups: ModuleGroup[] = [
+  {
+    "id": "security",
+    "name": {
+      "id": "Keamanan & privasi",
+      "en": "Security & privacy"
+    },
+    "moduleIds": [
+      "authentication",
+      "authorization",
+      "security",
+      "supply-chain-security",
+      "privacy",
+      "rate-limiting"
+    ]
+  },
+  {
+    "id": "foundations",
+    "name": {
+      "id": "Fondasi desain",
+      "en": "Design foundations"
+    },
+    "moduleIds": [
+      "architecture",
+      "api-design",
+      "database",
+      "caching",
+      "search",
+      "file-storage"
+    ]
+  },
+  {
+    "id": "scale",
+    "name": {
+      "id": "Skala & keandalan",
+      "en": "Scale & reliability"
+    },
+    "moduleIds": [
+      "scalability",
+      "reliability",
+      "multi-region",
+      "distributed-transactions"
+    ]
+  },
+  {
+    "id": "async",
+    "name": {
+      "id": "Async & integrasi",
+      "en": "Async & integration"
+    },
+    "moduleIds": [
+      "messaging",
+      "background-jobs",
+      "realtime",
+      "webhooks",
+      "notification"
+    ]
+  },
+  {
+    "id": "domain",
+    "name": {
+      "id": "Domain khusus",
+      "en": "Specialized domains"
+    },
+    "moduleIds": [
+      "payment",
+      "ai-llm",
+      "data-pipeline"
+    ]
+  },
+  {
+    "id": "client",
+    "name": {
+      "id": "Frontend & klien",
+      "en": "Frontend & clients"
+    },
+    "moduleIds": [
+      "frontend-performance",
+      "accessibility",
+      "i18n",
+      "mobile-offline"
+    ]
+  },
+  {
+    "id": "operations",
+    "name": {
+      "id": "Operasional",
+      "en": "Operations"
+    },
+    "moduleIds": [
+      "observability",
+      "incident-management",
+      "finops"
+    ]
+  },
+  {
+    "id": "delivery",
+    "name": {
+      "id": "Delivery",
+      "en": "Delivery"
+    },
+    "moduleIds": [
+      "testing",
+      "configuration",
+      "feature-flags",
+      "deployment"
+    ]
+  }
+];
 
 export const moduleMetas: ModuleMeta[] = [
   {
@@ -668,6 +778,403 @@ export const moduleMetas: ModuleMeta[] = [
     ]
   },
   {
+    "id": "privacy",
+    "code": "PV",
+    "name": {
+      "id": "Privacy & Perlindungan Data",
+      "en": "Privacy & Data Protection"
+    },
+    "description": {
+      "id": "Mengelola data pribadi sesuai UU PDP (UU 27/2022) dan GDPR: kumpulkan seperlunya, lindungi, dan hormati hak pemilik data.",
+      "en": "Handling personal data under laws like Indonesia's PDP Law and GDPR: collect only what you need, protect it, and honor data subject rights."
+    },
+    "file": "privacy",
+    "practices": [
+      {
+        "id": "priv-minimization",
+        "priority": "must",
+        "title": {
+          "id": "Minimalisasi data",
+          "en": "Data minimization"
+        },
+        "summary": {
+          "id": "Kumpulkan dan simpan hanya data yang benar-benar dibutuhkan untuk tujuan yang jelas.",
+          "en": "Collect and keep only the data you truly need for a clear purpose."
+        },
+        "tags": [
+          "minimization",
+          "pii",
+          "uu pdp",
+          "gdpr"
+        ]
+      },
+      {
+        "id": "priv-classification",
+        "priority": "should",
+        "title": {
+          "id": "Klasifikasi data",
+          "en": "Data classification"
+        },
+        "summary": {
+          "id": "Beri label tiap data: publik, internal, rahasia, atau sangat sensitif, lalu terapkan kontrol sesuai labelnya.",
+          "en": "Label data as public, internal, confidential, or highly sensitive, and apply controls accordingly."
+        },
+        "tags": [
+          "classification",
+          "sensitive data",
+          "data catalog"
+        ]
+      },
+      {
+        "id": "priv-retention",
+        "priority": "must",
+        "title": {
+          "id": "Kebijakan retensi dan penghapusan",
+          "en": "Retention and deletion policy"
+        },
+        "summary": {
+          "id": "Tentukan berapa lama setiap jenis data disimpan, lalu hapus atau anonimkan secara otomatis.",
+          "en": "Define how long each data type is kept, then delete or anonymize it automatically."
+        },
+        "tags": [
+          "retention",
+          "deletion",
+          "anonymization"
+        ]
+      },
+      {
+        "id": "priv-subject-rights",
+        "priority": "must",
+        "title": {
+          "id": "Dukung hak pemilik data",
+          "en": "Support data subject rights"
+        },
+        "summary": {
+          "id": "User bisa meminta salinan datanya, memperbaikinya, dan meminta datanya dihapus.",
+          "en": "Users can request a copy of their data, correct it, and ask for deletion."
+        },
+        "tags": [
+          "data subject rights",
+          "right to erasure",
+          "export",
+          "dsar"
+        ]
+      },
+      {
+        "id": "priv-mask-nonprod",
+        "priority": "must",
+        "title": {
+          "id": "Masking data di environment non-production",
+          "en": "Mask data in non-production environments"
+        },
+        "summary": {
+          "id": "Jangan salin data production apa adanya ke staging, development, atau laptop.",
+          "en": "Don't copy production data as-is to staging, development, or laptops."
+        },
+        "tags": [
+          "masking",
+          "staging",
+          "synthetic data",
+          "anonymization"
+        ]
+      },
+      {
+        "id": "priv-consent",
+        "priority": "should",
+        "title": {
+          "id": "Consent yang jelas dan tercatat",
+          "en": "Clear, recorded consent"
+        },
+        "summary": {
+          "id": "Minta persetujuan untuk tujuan spesifik, simpan buktinya, dan izinkan user menariknya kapan saja.",
+          "en": "Ask consent for specific purposes, keep proof, and let users withdraw it at any time."
+        },
+        "tags": [
+          "consent",
+          "cookie",
+          "marketing",
+          "audit"
+        ]
+      },
+      {
+        "id": "priv-breach-response",
+        "priority": "should",
+        "title": {
+          "id": "Rencana respons kebocoran data",
+          "en": "Data breach response plan"
+        },
+        "summary": {
+          "id": "Siapkan prosedur untuk mendeteksi, menahan, menyelidiki, dan melaporkan kebocoran sesuai tenggat hukum.",
+          "en": "Prepare procedures to detect, contain, investigate, and report breaches within legal deadlines."
+        },
+        "tags": [
+          "breach",
+          "incident response",
+          "notification",
+          "uu pdp"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rate-limiting",
+    "code": "RL",
+    "name": {
+      "id": "Rate Limiting & Abuse Prevention",
+      "en": "Rate Limiting & Abuse Prevention"
+    },
+    "description": {
+      "id": "Membatasi laju request supaya sistem tetap adil, stabil, dan tahan terhadap bot serta penyalahgunaan.",
+      "en": "Limiting request rates to keep the system fair, stable, and resilient against bots and abuse."
+    },
+    "file": "rateLimiting",
+    "practices": [
+      {
+        "id": "rl-choose-algorithm",
+        "priority": "must",
+        "title": {
+          "id": "Pilih algoritma sesuai kebutuhan",
+          "en": "Pick the right algorithm"
+        },
+        "summary": {
+          "id": "Token bucket untuk mengizinkan burst; sliding window untuk batas yang lebih presisi.",
+          "en": "Token bucket to allow bursts; sliding window for more precise limits."
+        },
+        "tags": [
+          "token bucket",
+          "sliding window",
+          "algorithm"
+        ]
+      },
+      {
+        "id": "rl-key-strategy",
+        "priority": "must",
+        "title": {
+          "id": "Tentukan kunci limit yang tepat",
+          "en": "Choose the right limit key"
+        },
+        "summary": {
+          "id": "Batasi per user/API key untuk request yang login, dan per IP untuk yang belum login.",
+          "en": "Limit per user/API key for authenticated requests and per IP for anonymous ones."
+        },
+        "tags": [
+          "rate limit key",
+          "ip",
+          "api key",
+          "tenant"
+        ]
+      },
+      {
+        "id": "rl-headers-429",
+        "priority": "must",
+        "title": {
+          "id": "Balas 429 dengan header yang informatif",
+          "en": "Return 429 with informative headers"
+        },
+        "summary": {
+          "id": "Sertakan Retry-After dan sisa kuota supaya client tahu kapan boleh mencoba lagi.",
+          "en": "Include Retry-After and remaining quota so clients know when to try again."
+        },
+        "tags": [
+          "429",
+          "retry-after",
+          "headers"
+        ]
+      },
+      {
+        "id": "rl-distributed",
+        "priority": "should",
+        "title": {
+          "id": "Rate limit terdistribusi",
+          "en": "Distributed rate limiting"
+        },
+        "summary": {
+          "id": "Kalau ada banyak instance server, simpan counter di tempat bersama seperti Redis.",
+          "en": "With many server instances, keep counters in a shared store such as Redis."
+        },
+        "tags": [
+          "redis",
+          "distributed",
+          "atomic",
+          "lua"
+        ]
+      },
+      {
+        "id": "rl-expensive-endpoints",
+        "priority": "should",
+        "title": {
+          "id": "Limit lebih ketat untuk endpoint mahal",
+          "en": "Stricter limits for expensive endpoints"
+        },
+        "summary": {
+          "id": "Ekspor, laporan, search, upload, dan panggilan AI diberi batas terpisah yang lebih rendah.",
+          "en": "Exports, reports, search, uploads, and AI calls get separate, lower limits."
+        },
+        "tags": [
+          "cost",
+          "export",
+          "search",
+          "weighted"
+        ]
+      },
+      {
+        "id": "rl-quota-plans",
+        "priority": "nice",
+        "title": {
+          "id": "Kuota per paket langganan",
+          "en": "Quotas per subscription plan"
+        },
+        "summary": {
+          "id": "Bedakan kuota harian/bulanan untuk paket free, pro, dan enterprise.",
+          "en": "Differentiate daily/monthly quotas for free, pro, and enterprise plans."
+        },
+        "tags": [
+          "quota",
+          "billing",
+          "plan",
+          "usage"
+        ]
+      },
+      {
+        "id": "rl-bot-protection",
+        "priority": "should",
+        "title": {
+          "id": "Proteksi bot dan scraping",
+          "en": "Bot and scraping protection"
+        },
+        "summary": {
+          "id": "Deteksi pola tidak wajar dan tambahkan tantangan (CAPTCHA, proof-of-work) di titik rawan.",
+          "en": "Detect unusual patterns and add challenges (CAPTCHA, proof-of-work) at sensitive points."
+        },
+        "tags": [
+          "bot",
+          "scraping",
+          "captcha",
+          "waf"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "architecture",
+    "code": "AR",
+    "name": {
+      "id": "Architecture & Service Boundaries",
+      "en": "Architecture & Service Boundaries"
+    },
+    "description": {
+      "id": "Menentukan bentuk sistem: kapan cukup satu aplikasi, kapan dipecah, dan bagaimana menarik batas antar bagian supaya tim bisa bergerak cepat.",
+      "en": "Shaping the system: when one app is enough, when to split, and where to draw boundaries so teams can move fast."
+    },
+    "file": "architecture",
+    "practices": [
+      {
+        "id": "arch-modular-monolith-first",
+        "priority": "should",
+        "title": {
+          "id": "Mulai dari modular monolith",
+          "en": "Start with a modular monolith"
+        },
+        "summary": {
+          "id": "Satu aplikasi yang dibagi menjadi modul dengan batas jelas, sebelum memecah jadi microservice.",
+          "en": "One application split into clearly bounded modules, before breaking it into microservices."
+        },
+        "tags": [
+          "modular monolith",
+          "microservices",
+          "architecture"
+        ]
+      },
+      {
+        "id": "arch-split-reasons",
+        "priority": "should",
+        "title": {
+          "id": "Pecah service karena alasan yang jelas",
+          "en": "Split services for clear reasons"
+        },
+        "summary": {
+          "id": "Pisahkan service kalau ada kebutuhan nyata: skala berbeda, tim berbeda, batas keamanan/regulasi, atau siklus rilis berbeda.",
+          "en": "Split a service when there is a real need: different scale, different teams, a security/regulatory boundary, or a different release cycle."
+        },
+        "tags": [
+          "microservices",
+          "distributed monolith",
+          "service boundaries"
+        ]
+      },
+      {
+        "id": "arch-bounded-context",
+        "priority": "should",
+        "title": {
+          "id": "Tarik batas berdasarkan domain bisnis",
+          "en": "Draw boundaries along business domains"
+        },
+        "summary": {
+          "id": "Pakai konsep bounded context dari Domain-Driven Design: setiap bagian punya model dan bahasanya sendiri.",
+          "en": "Use bounded contexts from Domain-Driven Design: each part owns its own model and language."
+        },
+        "tags": [
+          "ddd",
+          "bounded context",
+          "domain",
+          "event storming"
+        ]
+      },
+      {
+        "id": "arch-data-ownership",
+        "priority": "must",
+        "title": {
+          "id": "Satu data, satu pemilik",
+          "en": "One owner per dataset"
+        },
+        "summary": {
+          "id": "Setiap tabel atau dataset dimiliki satu modul/service. Pihak lain membaca lewat API atau event, bukan query langsung.",
+          "en": "Every table or dataset is owned by one module/service. Others read through APIs or events, not direct queries."
+        },
+        "tags": [
+          "data ownership",
+          "shared database",
+          "coupling"
+        ]
+      },
+      {
+        "id": "arch-adr",
+        "priority": "should",
+        "title": {
+          "id": "Catat keputusan arsitektur (ADR)",
+          "en": "Record architecture decisions (ADRs)"
+        },
+        "summary": {
+          "id": "Tulis keputusan penting dalam dokumen singkat: konteks, pilihan, keputusan, dan konsekuensinya.",
+          "en": "Write important decisions as short documents: context, options, decision, and consequences."
+        },
+        "tags": [
+          "adr",
+          "documentation",
+          "decision record"
+        ]
+      },
+      {
+        "id": "arch-team-alignment",
+        "priority": "nice",
+        "title": {
+          "id": "Selaraskan batas sistem dengan tim",
+          "en": "Align system boundaries with teams"
+        },
+        "summary": {
+          "id": "Satu tim sebaiknya memiliki satu area sistem secara utuh, dari kode sampai on-call.",
+          "en": "One team should fully own one area of the system, from code to on-call."
+        },
+        "tags": [
+          "conways law",
+          "ownership",
+          "codeowners",
+          "team topology"
+        ]
+      }
+    ]
+  },
+  {
     "id": "api-design",
     "code": "AP",
     "name": {
@@ -839,264 +1346,6 @@ export const moduleMetas: ModuleMeta[] = [
           "rest",
           "convention",
           "iso 8601"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "architecture",
-    "code": "AR",
-    "name": {
-      "id": "Architecture & Service Boundaries",
-      "en": "Architecture & Service Boundaries"
-    },
-    "description": {
-      "id": "Menentukan bentuk sistem: kapan cukup satu aplikasi, kapan dipecah, dan bagaimana menarik batas antar bagian supaya tim bisa bergerak cepat.",
-      "en": "Shaping the system: when one app is enough, when to split, and where to draw boundaries so teams can move fast."
-    },
-    "file": "architecture",
-    "practices": [
-      {
-        "id": "arch-modular-monolith-first",
-        "priority": "should",
-        "title": {
-          "id": "Mulai dari modular monolith",
-          "en": "Start with a modular monolith"
-        },
-        "summary": {
-          "id": "Satu aplikasi yang dibagi menjadi modul dengan batas jelas, sebelum memecah jadi microservice.",
-          "en": "One application split into clearly bounded modules, before breaking it into microservices."
-        },
-        "tags": [
-          "modular monolith",
-          "microservices",
-          "architecture"
-        ]
-      },
-      {
-        "id": "arch-split-reasons",
-        "priority": "should",
-        "title": {
-          "id": "Pecah service karena alasan yang jelas",
-          "en": "Split services for clear reasons"
-        },
-        "summary": {
-          "id": "Pisahkan service kalau ada kebutuhan nyata: skala berbeda, tim berbeda, batas keamanan/regulasi, atau siklus rilis berbeda.",
-          "en": "Split a service when there is a real need: different scale, different teams, a security/regulatory boundary, or a different release cycle."
-        },
-        "tags": [
-          "microservices",
-          "distributed monolith",
-          "service boundaries"
-        ]
-      },
-      {
-        "id": "arch-bounded-context",
-        "priority": "should",
-        "title": {
-          "id": "Tarik batas berdasarkan domain bisnis",
-          "en": "Draw boundaries along business domains"
-        },
-        "summary": {
-          "id": "Pakai konsep bounded context dari Domain-Driven Design: setiap bagian punya model dan bahasanya sendiri.",
-          "en": "Use bounded contexts from Domain-Driven Design: each part owns its own model and language."
-        },
-        "tags": [
-          "ddd",
-          "bounded context",
-          "domain",
-          "event storming"
-        ]
-      },
-      {
-        "id": "arch-data-ownership",
-        "priority": "must",
-        "title": {
-          "id": "Satu data, satu pemilik",
-          "en": "One owner per dataset"
-        },
-        "summary": {
-          "id": "Setiap tabel atau dataset dimiliki satu modul/service. Pihak lain membaca lewat API atau event, bukan query langsung.",
-          "en": "Every table or dataset is owned by one module/service. Others read through APIs or events, not direct queries."
-        },
-        "tags": [
-          "data ownership",
-          "shared database",
-          "coupling"
-        ]
-      },
-      {
-        "id": "arch-adr",
-        "priority": "should",
-        "title": {
-          "id": "Catat keputusan arsitektur (ADR)",
-          "en": "Record architecture decisions (ADRs)"
-        },
-        "summary": {
-          "id": "Tulis keputusan penting dalam dokumen singkat: konteks, pilihan, keputusan, dan konsekuensinya.",
-          "en": "Write important decisions as short documents: context, options, decision, and consequences."
-        },
-        "tags": [
-          "adr",
-          "documentation",
-          "decision record"
-        ]
-      },
-      {
-        "id": "arch-team-alignment",
-        "priority": "nice",
-        "title": {
-          "id": "Selaraskan batas sistem dengan tim",
-          "en": "Align system boundaries with teams"
-        },
-        "summary": {
-          "id": "Satu tim sebaiknya memiliki satu area sistem secara utuh, dari kode sampai on-call.",
-          "en": "One team should fully own one area of the system, from code to on-call."
-        },
-        "tags": [
-          "conways law",
-          "ownership",
-          "codeowners",
-          "team topology"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "rate-limiting",
-    "code": "RL",
-    "name": {
-      "id": "Rate Limiting & Abuse Prevention",
-      "en": "Rate Limiting & Abuse Prevention"
-    },
-    "description": {
-      "id": "Membatasi laju request supaya sistem tetap adil, stabil, dan tahan terhadap bot serta penyalahgunaan.",
-      "en": "Limiting request rates to keep the system fair, stable, and resilient against bots and abuse."
-    },
-    "file": "rateLimiting",
-    "practices": [
-      {
-        "id": "rl-choose-algorithm",
-        "priority": "must",
-        "title": {
-          "id": "Pilih algoritma sesuai kebutuhan",
-          "en": "Pick the right algorithm"
-        },
-        "summary": {
-          "id": "Token bucket untuk mengizinkan burst; sliding window untuk batas yang lebih presisi.",
-          "en": "Token bucket to allow bursts; sliding window for more precise limits."
-        },
-        "tags": [
-          "token bucket",
-          "sliding window",
-          "algorithm"
-        ]
-      },
-      {
-        "id": "rl-key-strategy",
-        "priority": "must",
-        "title": {
-          "id": "Tentukan kunci limit yang tepat",
-          "en": "Choose the right limit key"
-        },
-        "summary": {
-          "id": "Batasi per user/API key untuk request yang login, dan per IP untuk yang belum login.",
-          "en": "Limit per user/API key for authenticated requests and per IP for anonymous ones."
-        },
-        "tags": [
-          "rate limit key",
-          "ip",
-          "api key",
-          "tenant"
-        ]
-      },
-      {
-        "id": "rl-headers-429",
-        "priority": "must",
-        "title": {
-          "id": "Balas 429 dengan header yang informatif",
-          "en": "Return 429 with informative headers"
-        },
-        "summary": {
-          "id": "Sertakan Retry-After dan sisa kuota supaya client tahu kapan boleh mencoba lagi.",
-          "en": "Include Retry-After and remaining quota so clients know when to try again."
-        },
-        "tags": [
-          "429",
-          "retry-after",
-          "headers"
-        ]
-      },
-      {
-        "id": "rl-distributed",
-        "priority": "should",
-        "title": {
-          "id": "Rate limit terdistribusi",
-          "en": "Distributed rate limiting"
-        },
-        "summary": {
-          "id": "Kalau ada banyak instance server, simpan counter di tempat bersama seperti Redis.",
-          "en": "With many server instances, keep counters in a shared store such as Redis."
-        },
-        "tags": [
-          "redis",
-          "distributed",
-          "atomic",
-          "lua"
-        ]
-      },
-      {
-        "id": "rl-expensive-endpoints",
-        "priority": "should",
-        "title": {
-          "id": "Limit lebih ketat untuk endpoint mahal",
-          "en": "Stricter limits for expensive endpoints"
-        },
-        "summary": {
-          "id": "Ekspor, laporan, search, upload, dan panggilan AI diberi batas terpisah yang lebih rendah.",
-          "en": "Exports, reports, search, uploads, and AI calls get separate, lower limits."
-        },
-        "tags": [
-          "cost",
-          "export",
-          "search",
-          "weighted"
-        ]
-      },
-      {
-        "id": "rl-quota-plans",
-        "priority": "nice",
-        "title": {
-          "id": "Kuota per paket langganan",
-          "en": "Quotas per subscription plan"
-        },
-        "summary": {
-          "id": "Bedakan kuota harian/bulanan untuk paket free, pro, dan enterprise.",
-          "en": "Differentiate daily/monthly quotas for free, pro, and enterprise plans."
-        },
-        "tags": [
-          "quota",
-          "billing",
-          "plan",
-          "usage"
-        ]
-      },
-      {
-        "id": "rl-bot-protection",
-        "priority": "should",
-        "title": {
-          "id": "Proteksi bot dan scraping",
-          "en": "Bot and scraping protection"
-        },
-        "summary": {
-          "id": "Deteksi pola tidak wajar dan tambahkan tantangan (CAPTCHA, proof-of-work) di titik rawan.",
-          "en": "Detect unusual patterns and add challenges (CAPTCHA, proof-of-work) at sensitive points."
-        },
-        "tags": [
-          "bot",
-          "scraping",
-          "captcha",
-          "waf"
         ]
       }
     ]
@@ -1413,6 +1662,268 @@ export const moduleMetas: ModuleMeta[] = [
           "metrics",
           "eviction",
           "redis"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "search",
+    "code": "SR",
+    "name": {
+      "id": "Search",
+      "en": "Search"
+    },
+    "description": {
+      "id": "Pencarian teks yang cepat, relevan, dan tetap menghormati izin akses.",
+      "en": "Text search that is fast, relevant, and respects access permissions."
+    },
+    "file": "search",
+    "practices": [
+      {
+        "id": "search-right-tool",
+        "priority": "should",
+        "title": {
+          "id": "Pakai search engine saat LIKE tidak cukup",
+          "en": "Use a search engine when LIKE is not enough"
+        },
+        "summary": {
+          "id": "Untuk pencarian teks bebas, typo, dan ranking relevansi, pakai full-text search atau search engine, bukan LIKE '%kata%'.",
+          "en": "For free-text search, typos, and relevance ranking, use full-text search or a search engine, not LIKE '%word%'."
+        },
+        "tags": [
+          "full text search",
+          "elasticsearch",
+          "opensearch",
+          "meilisearch",
+          "pg_trgm"
+        ]
+      },
+      {
+        "id": "search-sync-index",
+        "priority": "must",
+        "title": {
+          "id": "Sinkronisasi index yang andal",
+          "en": "Reliable index synchronization"
+        },
+        "summary": {
+          "id": "Perbarui index lewat event (outbox/CDC), bukan dual write dari kode aplikasi.",
+          "en": "Update the index through events (outbox/CDC), not dual writes from app code."
+        },
+        "tags": [
+          "cdc",
+          "outbox",
+          "sync",
+          "indexing"
+        ]
+      },
+      {
+        "id": "search-permission-filter",
+        "priority": "must",
+        "title": {
+          "id": "Terapkan izin akses di hasil search",
+          "en": "Apply permissions to search results"
+        },
+        "summary": {
+          "id": "Hasil search hanya boleh berisi dokumen yang memang boleh dilihat user.",
+          "en": "Search results may only contain documents the user is allowed to see."
+        },
+        "tags": [
+          "authorization",
+          "filter",
+          "tenant",
+          "data leak"
+        ]
+      },
+      {
+        "id": "search-zero-downtime-reindex",
+        "priority": "should",
+        "title": {
+          "id": "Reindex tanpa downtime dengan alias",
+          "en": "Zero-downtime reindex with aliases"
+        },
+        "summary": {
+          "id": "Bangun index baru di samping index lama, lalu pindahkan alias setelah selesai.",
+          "en": "Build the new index next to the old one, then switch the alias when done."
+        },
+        "tags": [
+          "reindex",
+          "alias",
+          "mapping",
+          "zero downtime"
+        ]
+      },
+      {
+        "id": "search-debounce",
+        "priority": "should",
+        "title": {
+          "id": "Debounce dan batasi query autocomplete",
+          "en": "Debounce and limit autocomplete queries"
+        },
+        "summary": {
+          "id": "Tunggu user berhenti mengetik sebentar (sekitar 200–300 ms) sebelum mengirim query.",
+          "en": "Wait for a short typing pause (around 200–300 ms) before sending a query."
+        },
+        "tags": [
+          "debounce",
+          "autocomplete",
+          "frontend"
+        ]
+      },
+      {
+        "id": "search-guard-heavy-queries",
+        "priority": "nice",
+        "title": {
+          "id": "Lindungi dari query yang terlalu berat",
+          "en": "Guard against overly heavy queries"
+        },
+        "summary": {
+          "id": "Batasi ukuran halaman, kedalaman pagination, wildcard di depan, dan agregasi besar.",
+          "en": "Cap page size, pagination depth, leading wildcards, and large aggregations."
+        },
+        "tags": [
+          "performance",
+          "pagination",
+          "timeout",
+          "aggregation"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "file-storage",
+    "code": "FS",
+    "name": {
+      "id": "File Storage & Upload",
+      "en": "File Storage & Upload"
+    },
+    "description": {
+      "id": "Menerima, memeriksa, menyimpan, dan membagikan file dengan aman dan hemat biaya.",
+      "en": "Accepting, checking, storing, and sharing files safely and cost-effectively."
+    },
+    "file": "fileStorage",
+    "practices": [
+      {
+        "id": "fs-presigned-upload",
+        "priority": "should",
+        "title": {
+          "id": "Upload langsung ke object storage",
+          "en": "Upload directly to object storage"
+        },
+        "summary": {
+          "id": "Pakai presigned URL supaya file besar tidak melewati server aplikasi.",
+          "en": "Use presigned URLs so large files don't pass through your app servers."
+        },
+        "tags": [
+          "presigned url",
+          "s3",
+          "upload",
+          "object storage"
+        ]
+      },
+      {
+        "id": "fs-validate-content",
+        "priority": "must",
+        "title": {
+          "id": "Validasi tipe file dari isinya",
+          "en": "Validate file type from its content"
+        },
+        "summary": {
+          "id": "Cek magic bytes isi file, jangan percaya ekstensi atau Content-Type dari client.",
+          "en": "Check the file's magic bytes; don't trust the extension or the client's Content-Type."
+        },
+        "tags": [
+          "file validation",
+          "magic bytes",
+          "mime",
+          "allowlist"
+        ]
+      },
+      {
+        "id": "fs-malware-scan",
+        "priority": "should",
+        "title": {
+          "id": "Scan malware untuk file dari user",
+          "en": "Scan user files for malware"
+        },
+        "summary": {
+          "id": "File yang akan diunduh user lain harus di-scan dulu sebelum ditandai aman.",
+          "en": "Files other users will download must be scanned before being marked safe."
+        },
+        "tags": [
+          "malware",
+          "clamav",
+          "quarantine"
+        ]
+      },
+      {
+        "id": "fs-private-bucket",
+        "priority": "must",
+        "title": {
+          "id": "Bucket privat dan signed URL untuk akses",
+          "en": "Private buckets and signed URLs for access"
+        },
+        "summary": {
+          "id": "Jangan jadikan bucket publik. Bagikan file lewat signed URL yang berumur pendek setelah cek izin.",
+          "en": "Don't make buckets public. Share files via short-lived signed URLs after a permission check."
+        },
+        "tags": [
+          "bucket",
+          "signed url",
+          "public access",
+          "s3"
+        ]
+      },
+      {
+        "id": "fs-random-names",
+        "priority": "should",
+        "title": {
+          "id": "Nama file acak di storage",
+          "en": "Random object names in storage"
+        },
+        "summary": {
+          "id": "Simpan file dengan key acak (UUID) dan simpan nama asli di database.",
+          "en": "Store objects under random keys (UUIDs) and keep the original name in the database."
+        },
+        "tags": [
+          "path traversal",
+          "uuid",
+          "naming"
+        ]
+      },
+      {
+        "id": "fs-strip-metadata",
+        "priority": "nice",
+        "title": {
+          "id": "Hapus metadata EXIF dari foto",
+          "en": "Strip EXIF metadata from photos"
+        },
+        "summary": {
+          "id": "Buang lokasi GPS dan info perangkat sebelum foto ditampilkan ke orang lain.",
+          "en": "Remove GPS location and device info before photos are shown to others."
+        },
+        "tags": [
+          "exif",
+          "gps",
+          "privacy",
+          "image"
+        ]
+      },
+      {
+        "id": "fs-lifecycle",
+        "priority": "nice",
+        "title": {
+          "id": "Lifecycle policy untuk file lama",
+          "en": "Lifecycle policies for old files"
+        },
+        "summary": {
+          "id": "Pindahkan file lama ke storage yang lebih murah dan hapus file sementara secara otomatis.",
+          "en": "Move old files to cheaper storage tiers and delete temporary files automatically."
+        },
+        "tags": [
+          "lifecycle",
+          "cost",
+          "storage class",
+          "cleanup"
         ]
       }
     ]
@@ -1870,6 +2381,128 @@ export const moduleMetas: ModuleMeta[] = [
     ]
   },
   {
+    "id": "distributed-transactions",
+    "code": "DT",
+    "name": {
+      "id": "Distributed Transactions (Saga)",
+      "en": "Distributed Transactions (Saga)"
+    },
+    "description": {
+      "id": "Menjaga konsistensi proses bisnis yang melibatkan beberapa service, saat transaksi database biasa tidak bisa dipakai.",
+      "en": "Keeping multi-service business processes consistent when a regular database transaction is not an option."
+    },
+    "file": "distributedTransactions",
+    "practices": [
+      {
+        "id": "dt-avoid-2pc",
+        "priority": "should",
+        "title": {
+          "id": "Hindari two-phase commit lintas service",
+          "en": "Avoid two-phase commit across services"
+        },
+        "summary": {
+          "id": "Pakai saga (rangkaian transaksi lokal + kompensasi) daripada 2PC yang mengunci banyak service sekaligus.",
+          "en": "Use sagas (local transactions + compensation) instead of 2PC, which locks many services at once."
+        },
+        "tags": [
+          "2pc",
+          "saga",
+          "eventual consistency",
+          "service boundaries"
+        ]
+      },
+      {
+        "id": "dt-compensation",
+        "priority": "must",
+        "title": {
+          "id": "Setiap langkah punya aksi kompensasi",
+          "en": "Every step has a compensating action"
+        },
+        "summary": {
+          "id": "Untuk setiap langkah yang mengubah data, definisikan cara membatalkannya secara bisnis.",
+          "en": "For every step that changes data, define how to undo it in business terms."
+        },
+        "tags": [
+          "compensation",
+          "rollback",
+          "refund",
+          "saga"
+        ]
+      },
+      {
+        "id": "dt-orchestration-vs-choreography",
+        "priority": "should",
+        "title": {
+          "id": "Pilih orkestrasi atau koreografi dengan sadar",
+          "en": "Choose orchestration or choreography deliberately"
+        },
+        "summary": {
+          "id": "Koreografi: service saling bereaksi lewat event. Orkestrasi: satu koordinator mengatur urutan langkah.",
+          "en": "Choreography: services react to each other’s events. Orchestration: one coordinator drives the steps."
+        },
+        "tags": [
+          "orchestration",
+          "choreography",
+          "temporal",
+          "workflow engine"
+        ]
+      },
+      {
+        "id": "dt-idempotent-steps",
+        "priority": "must",
+        "title": {
+          "id": "Semua langkah idempotent",
+          "en": "All steps are idempotent"
+        },
+        "summary": {
+          "id": "Setiap langkah dan kompensasi aman dijalankan lebih dari sekali dengan ID saga/langkah yang sama.",
+          "en": "Every step and compensation is safe to run more than once with the same saga/step ID."
+        },
+        "tags": [
+          "idempotency",
+          "saga id",
+          "retry"
+        ]
+      },
+      {
+        "id": "dt-state-persisted",
+        "priority": "must",
+        "title": {
+          "id": "Simpan state saga secara persisten",
+          "en": "Persist saga state"
+        },
+        "summary": {
+          "id": "Catat langkah mana yang sudah selesai, sedang berjalan, atau gagal, supaya proses bisa dilanjutkan setelah crash.",
+          "en": "Record which steps are done, running, or failed so the process can resume after a crash."
+        },
+        "tags": [
+          "state machine",
+          "persistence",
+          "recovery",
+          "timeout"
+        ]
+      },
+      {
+        "id": "dt-observability",
+        "priority": "should",
+        "title": {
+          "id": "Lacak saga dari awal sampai akhir",
+          "en": "Trace sagas end to end"
+        },
+        "summary": {
+          "id": "Tampilkan status setiap saga dan langkahnya, dan hubungkan dengan trace ID.",
+          "en": "Show the status of each saga and its steps, linked to trace IDs."
+        },
+        "tags": [
+          "observability",
+          "tracing",
+          "support",
+          "admin tools"
+        ]
+      }
+    ]
+  },
+  {
     "id": "messaging",
     "code": "MQ",
     "name": {
@@ -2150,128 +2783,6 @@ export const moduleMetas: ModuleMeta[] = [
     ]
   },
   {
-    "id": "distributed-transactions",
-    "code": "DT",
-    "name": {
-      "id": "Distributed Transactions (Saga)",
-      "en": "Distributed Transactions (Saga)"
-    },
-    "description": {
-      "id": "Menjaga konsistensi proses bisnis yang melibatkan beberapa service, saat transaksi database biasa tidak bisa dipakai.",
-      "en": "Keeping multi-service business processes consistent when a regular database transaction is not an option."
-    },
-    "file": "distributedTransactions",
-    "practices": [
-      {
-        "id": "dt-avoid-2pc",
-        "priority": "should",
-        "title": {
-          "id": "Hindari two-phase commit lintas service",
-          "en": "Avoid two-phase commit across services"
-        },
-        "summary": {
-          "id": "Pakai saga (rangkaian transaksi lokal + kompensasi) daripada 2PC yang mengunci banyak service sekaligus.",
-          "en": "Use sagas (local transactions + compensation) instead of 2PC, which locks many services at once."
-        },
-        "tags": [
-          "2pc",
-          "saga",
-          "eventual consistency",
-          "service boundaries"
-        ]
-      },
-      {
-        "id": "dt-compensation",
-        "priority": "must",
-        "title": {
-          "id": "Setiap langkah punya aksi kompensasi",
-          "en": "Every step has a compensating action"
-        },
-        "summary": {
-          "id": "Untuk setiap langkah yang mengubah data, definisikan cara membatalkannya secara bisnis.",
-          "en": "For every step that changes data, define how to undo it in business terms."
-        },
-        "tags": [
-          "compensation",
-          "rollback",
-          "refund",
-          "saga"
-        ]
-      },
-      {
-        "id": "dt-orchestration-vs-choreography",
-        "priority": "should",
-        "title": {
-          "id": "Pilih orkestrasi atau koreografi dengan sadar",
-          "en": "Choose orchestration or choreography deliberately"
-        },
-        "summary": {
-          "id": "Koreografi: service saling bereaksi lewat event. Orkestrasi: satu koordinator mengatur urutan langkah.",
-          "en": "Choreography: services react to each other’s events. Orchestration: one coordinator drives the steps."
-        },
-        "tags": [
-          "orchestration",
-          "choreography",
-          "temporal",
-          "workflow engine"
-        ]
-      },
-      {
-        "id": "dt-idempotent-steps",
-        "priority": "must",
-        "title": {
-          "id": "Semua langkah idempotent",
-          "en": "All steps are idempotent"
-        },
-        "summary": {
-          "id": "Setiap langkah dan kompensasi aman dijalankan lebih dari sekali dengan ID saga/langkah yang sama.",
-          "en": "Every step and compensation is safe to run more than once with the same saga/step ID."
-        },
-        "tags": [
-          "idempotency",
-          "saga id",
-          "retry"
-        ]
-      },
-      {
-        "id": "dt-state-persisted",
-        "priority": "must",
-        "title": {
-          "id": "Simpan state saga secara persisten",
-          "en": "Persist saga state"
-        },
-        "summary": {
-          "id": "Catat langkah mana yang sudah selesai, sedang berjalan, atau gagal, supaya proses bisa dilanjutkan setelah crash.",
-          "en": "Record which steps are done, running, or failed so the process can resume after a crash."
-        },
-        "tags": [
-          "state machine",
-          "persistence",
-          "recovery",
-          "timeout"
-        ]
-      },
-      {
-        "id": "dt-observability",
-        "priority": "should",
-        "title": {
-          "id": "Lacak saga dari awal sampai akhir",
-          "en": "Trace sagas end to end"
-        },
-        "summary": {
-          "id": "Tampilkan status setiap saga dan langkahnya, dan hubungkan dengan trace ID.",
-          "en": "Show the status of each saga and its steps, linked to trace IDs."
-        },
-        "tags": [
-          "observability",
-          "tracing",
-          "support",
-          "admin tools"
-        ]
-      }
-    ]
-  },
-  {
     "id": "realtime",
     "code": "RT",
     "name": {
@@ -2537,668 +3048,141 @@ export const moduleMetas: ModuleMeta[] = [
     ]
   },
   {
-    "id": "observability",
-    "code": "OB",
+    "id": "notification",
+    "code": "NT",
     "name": {
-      "id": "Observability",
-      "en": "Observability"
+      "id": "Notification",
+      "en": "Notifications"
     },
     "description": {
-      "id": "Log, metrik, dan tracing supaya tim bisa tahu apa yang terjadi di production dan menemukan penyebab masalah dengan cepat.",
-      "en": "Logs, metrics, and traces so the team knows what happens in production and finds root causes fast."
+      "id": "Mengirim email, push, dan SMS secara andal, tidak dobel, tidak masuk spam, dan menghormati preferensi user.",
+      "en": "Sending email, push, and SMS reliably, without duplicates or spam folders, and respecting user preferences."
     },
-    "file": "observability",
+    "file": "notification",
     "practices": [
       {
-        "id": "obs-structured-logging",
+        "id": "notif-async",
         "priority": "must",
         "title": {
-          "id": "Structured logging",
-          "en": "Structured logging"
+          "id": "Kirim lewat queue, bukan di dalam request",
+          "en": "Send through a queue, not inside the request"
         },
         "summary": {
-          "id": "Tulis log dalam format JSON dengan field yang konsisten, bukan kalimat bebas.",
-          "en": "Write logs as JSON with consistent fields, not free-form sentences."
+          "id": "Request cukup mencatat \"perlu kirim notifikasi\"; worker yang benar-benar mengirim.",
+          "en": "The request only records \"a notification is needed\"; a worker does the actual sending."
         },
         "tags": [
-          "logging",
-          "json",
-          "structured",
-          "log level"
+          "async",
+          "queue",
+          "email",
+          "sms"
         ]
       },
       {
-        "id": "obs-correlation-id",
+        "id": "notif-dedupe",
         "priority": "must",
         "title": {
-          "id": "Correlation / trace ID di setiap request",
-          "en": "Correlation / trace ID on every request"
+          "id": "Cegah notifikasi dobel",
+          "en": "Prevent duplicate notifications"
         },
         "summary": {
-          "id": "Buat ID unik per request dan teruskan ke semua service, log, dan respons error.",
-          "en": "Create a unique ID per request and pass it to every service, log line, and error response."
+          "id": "Pakai kunci unik per notifikasi (misalnya order_id + tipe) supaya retry tidak mengirim dua kali.",
+          "en": "Use a unique key per notification (e.g. order_id + type) so retries never send twice."
         },
         "tags": [
-          "trace id",
-          "correlation id",
-          "traceparent",
-          "w3c"
-        ]
-      },
-      {
-        "id": "obs-no-secrets-in-logs",
-        "priority": "must",
-        "title": {
-          "id": "Jangan log secret dan data pribadi",
-          "en": "Don't log secrets or personal data"
-        },
-        "summary": {
-          "id": "Password, token, nomor kartu, dan data pribadi harus disamarkan sebelum ditulis ke log.",
-          "en": "Passwords, tokens, card numbers, and personal data must be masked before logging."
-        },
-        "tags": [
-          "pii",
-          "redaction",
-          "secret",
-          "privacy"
-        ]
-      },
-      {
-        "id": "obs-red-use-metrics",
-        "priority": "must",
-        "title": {
-          "id": "Metrik RED dan USE",
-          "en": "RED and USE metrics"
-        },
-        "summary": {
-          "id": "Untuk service: Rate, Errors, Duration. Untuk resource: Utilization, Saturation, Errors.",
-          "en": "For services: Rate, Errors, Duration. For resources: Utilization, Saturation, Errors."
-        },
-        "tags": [
-          "metrics",
-          "red",
-          "use",
-          "prometheus",
-          "percentile"
-        ]
-      },
-      {
-        "id": "obs-tracing",
-        "priority": "should",
-        "title": {
-          "id": "Distributed tracing",
-          "en": "Distributed tracing"
-        },
-        "summary": {
-          "id": "Lacak satu request yang melewati banyak service untuk melihat di mana waktu habis.",
-          "en": "Follow one request across many services to see where time is spent."
-        },
-        "tags": [
-          "tracing",
-          "opentelemetry",
-          "jaeger",
-          "span",
-          "sampling"
-        ]
-      },
-      {
-        "id": "obs-symptom-alerts",
-        "priority": "should",
-        "title": {
-          "id": "Alert berdasarkan gejala yang dirasakan user",
-          "en": "Alert on user-facing symptoms"
-        },
-        "summary": {
-          "id": "Alert untuk error rate dan latency yang melanggar SLO, bukan untuk setiap CPU yang sempat 80%.",
-          "en": "Alert on error rates and latency that breach SLOs, not on every CPU spike to 80%."
-        },
-        "tags": [
-          "alerting",
-          "slo",
-          "burn rate",
-          "runbook",
-          "on-call"
-        ]
-      },
-      {
-        "id": "obs-dashboards",
-        "priority": "nice",
-        "title": {
-          "id": "Dashboard per service",
-          "en": "A dashboard per service"
-        },
-        "summary": {
-          "id": "Setiap service punya dashboard standar: trafik, error, latency, saturasi, dan dependency.",
-          "en": "Each service has a standard dashboard: traffic, errors, latency, saturation, and dependencies."
-        },
-        "tags": [
-          "dashboard",
-          "grafana",
-          "deploy annotation"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "incident-management",
-    "code": "IM",
-    "name": {
-      "id": "Incident Management & On-call",
-      "en": "Incident Management & On-call"
-    },
-    "description": {
-      "id": "Menangani gangguan production dengan tenang dan terstruktur: siapa melakukan apa, bagaimana berkomunikasi, dan bagaimana belajar darinya.",
-      "en": "Handling production incidents calmly and in a structured way: who does what, how to communicate, and how to learn from them."
-    },
-    "file": "incidentManagement",
-    "practices": [
-      {
-        "id": "im-severity-levels",
-        "priority": "must",
-        "title": {
-          "id": "Definisikan level severity",
-          "en": "Define severity levels"
-        },
-        "summary": {
-          "id": "Tetapkan kriteria SEV1–SEV3 yang jelas, beserta siapa yang dilibatkan dan seberapa cepat harus direspons.",
-          "en": "Set clear SEV1–SEV3 criteria, with who gets involved and how fast they must respond."
-        },
-        "tags": [
-          "severity",
-          "sev1",
-          "triage",
-          "escalation"
-        ]
-      },
-      {
-        "id": "im-roles",
-        "priority": "should",
-        "title": {
-          "id": "Bagi peran saat insiden",
-          "en": "Assign roles during incidents"
-        },
-        "summary": {
-          "id": "Pisahkan incident commander, pemegang komunikasi, dan engineer yang memperbaiki.",
-          "en": "Separate the incident commander, the communications lead, and the engineers fixing it."
-        },
-        "tags": [
-          "incident commander",
-          "roles",
-          "communication"
-        ]
-      },
-      {
-        "id": "im-mitigate-first",
-        "priority": "must",
-        "title": {
-          "id": "Pulihkan dulu, cari akar masalah kemudian",
-          "en": "Mitigate first, find root cause later"
-        },
-        "summary": {
-          "id": "Prioritaskan langkah tercepat yang mengembalikan layanan: rollback, matikan feature flag, atau tambah kapasitas.",
-          "en": "Prioritize the fastest way to restore service: rollback, flip a feature flag, or add capacity."
-        },
-        "tags": [
-          "mitigation",
-          "rollback",
-          "kill switch",
-          "mttr"
-        ]
-      },
-      {
-        "id": "im-runbooks",
-        "priority": "should",
-        "title": {
-          "id": "Runbook untuk setiap alert",
-          "en": "A runbook for every alert"
-        },
-        "summary": {
-          "id": "Setiap alert menautkan dokumen singkat: artinya apa, cara cek, dan langkah perbaikan.",
-          "en": "Every alert links a short doc: what it means, how to check, and how to fix it."
-        },
-        "tags": [
-          "runbook",
-          "on-call",
-          "alerting",
-          "automation"
-        ]
-      },
-      {
-        "id": "im-status-communication",
-        "priority": "should",
-        "title": {
-          "id": "Komunikasi status yang jujur dan rutin",
-          "en": "Honest, regular status communication"
-        },
-        "summary": {
-          "id": "Umumkan gangguan di status page, beri update berkala walaupun belum ada kabar baru.",
-          "en": "Announce incidents on a status page and post regular updates even when nothing has changed."
-        },
-        "tags": [
-          "status page",
-          "communication",
-          "customer trust"
-        ]
-      },
-      {
-        "id": "im-healthy-oncall",
-        "priority": "should",
-        "title": {
-          "id": "Rotasi on-call yang sehat",
-          "en": "A healthy on-call rotation"
-        },
-        "summary": {
-          "id": "Rotasi adil, ada cadangan, alert berisik dikurangi, dan beban on-call diakui (kompensasi atau libur pengganti).",
-          "en": "Fair rotations, a backup person, fewer noisy alerts, and recognized on-call load (pay or time off)."
-        },
-        "tags": [
-          "on-call",
-          "burnout",
-          "rotation",
-          "alert fatigue"
-        ]
-      },
-      {
-        "id": "im-postmortem-actions",
-        "priority": "must",
-        "title": {
-          "id": "Postmortem dengan action item yang dilacak",
-          "en": "Postmortems with tracked action items"
-        },
-        "summary": {
-          "id": "Setiap insiden SEV1/SEV2 menghasilkan postmortem tanpa menyalahkan, dengan tindakan perbaikan yang punya pemilik dan tenggat.",
-          "en": "Every SEV1/SEV2 gets a blameless postmortem with fixes that have owners and deadlines."
-        },
-        "tags": [
-          "postmortem",
-          "blameless",
-          "action items",
-          "learning"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "file-storage",
-    "code": "FS",
-    "name": {
-      "id": "File Storage & Upload",
-      "en": "File Storage & Upload"
-    },
-    "description": {
-      "id": "Menerima, memeriksa, menyimpan, dan membagikan file dengan aman dan hemat biaya.",
-      "en": "Accepting, checking, storing, and sharing files safely and cost-effectively."
-    },
-    "file": "fileStorage",
-    "practices": [
-      {
-        "id": "fs-presigned-upload",
-        "priority": "should",
-        "title": {
-          "id": "Upload langsung ke object storage",
-          "en": "Upload directly to object storage"
-        },
-        "summary": {
-          "id": "Pakai presigned URL supaya file besar tidak melewati server aplikasi.",
-          "en": "Use presigned URLs so large files don't pass through your app servers."
-        },
-        "tags": [
-          "presigned url",
-          "s3",
-          "upload",
-          "object storage"
-        ]
-      },
-      {
-        "id": "fs-validate-content",
-        "priority": "must",
-        "title": {
-          "id": "Validasi tipe file dari isinya",
-          "en": "Validate file type from its content"
-        },
-        "summary": {
-          "id": "Cek magic bytes isi file, jangan percaya ekstensi atau Content-Type dari client.",
-          "en": "Check the file's magic bytes; don't trust the extension or the client's Content-Type."
-        },
-        "tags": [
-          "file validation",
-          "magic bytes",
-          "mime",
-          "allowlist"
-        ]
-      },
-      {
-        "id": "fs-malware-scan",
-        "priority": "should",
-        "title": {
-          "id": "Scan malware untuk file dari user",
-          "en": "Scan user files for malware"
-        },
-        "summary": {
-          "id": "File yang akan diunduh user lain harus di-scan dulu sebelum ditandai aman.",
-          "en": "Files other users will download must be scanned before being marked safe."
-        },
-        "tags": [
-          "malware",
-          "clamav",
-          "quarantine"
-        ]
-      },
-      {
-        "id": "fs-private-bucket",
-        "priority": "must",
-        "title": {
-          "id": "Bucket privat dan signed URL untuk akses",
-          "en": "Private buckets and signed URLs for access"
-        },
-        "summary": {
-          "id": "Jangan jadikan bucket publik. Bagikan file lewat signed URL yang berumur pendek setelah cek izin.",
-          "en": "Don't make buckets public. Share files via short-lived signed URLs after a permission check."
-        },
-        "tags": [
-          "bucket",
-          "signed url",
-          "public access",
-          "s3"
-        ]
-      },
-      {
-        "id": "fs-random-names",
-        "priority": "should",
-        "title": {
-          "id": "Nama file acak di storage",
-          "en": "Random object names in storage"
-        },
-        "summary": {
-          "id": "Simpan file dengan key acak (UUID) dan simpan nama asli di database.",
-          "en": "Store objects under random keys (UUIDs) and keep the original name in the database."
-        },
-        "tags": [
-          "path traversal",
-          "uuid",
-          "naming"
-        ]
-      },
-      {
-        "id": "fs-strip-metadata",
-        "priority": "nice",
-        "title": {
-          "id": "Hapus metadata EXIF dari foto",
-          "en": "Strip EXIF metadata from photos"
-        },
-        "summary": {
-          "id": "Buang lokasi GPS dan info perangkat sebelum foto ditampilkan ke orang lain.",
-          "en": "Remove GPS location and device info before photos are shown to others."
-        },
-        "tags": [
-          "exif",
-          "gps",
-          "privacy",
-          "image"
-        ]
-      },
-      {
-        "id": "fs-lifecycle",
-        "priority": "nice",
-        "title": {
-          "id": "Lifecycle policy untuk file lama",
-          "en": "Lifecycle policies for old files"
-        },
-        "summary": {
-          "id": "Pindahkan file lama ke storage yang lebih murah dan hapus file sementara secara otomatis.",
-          "en": "Move old files to cheaper storage tiers and delete temporary files automatically."
-        },
-        "tags": [
-          "lifecycle",
-          "cost",
-          "storage class",
-          "cleanup"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "search",
-    "code": "SR",
-    "name": {
-      "id": "Search",
-      "en": "Search"
-    },
-    "description": {
-      "id": "Pencarian teks yang cepat, relevan, dan tetap menghormati izin akses.",
-      "en": "Text search that is fast, relevant, and respects access permissions."
-    },
-    "file": "search",
-    "practices": [
-      {
-        "id": "search-right-tool",
-        "priority": "should",
-        "title": {
-          "id": "Pakai search engine saat LIKE tidak cukup",
-          "en": "Use a search engine when LIKE is not enough"
-        },
-        "summary": {
-          "id": "Untuk pencarian teks bebas, typo, dan ranking relevansi, pakai full-text search atau search engine, bukan LIKE '%kata%'.",
-          "en": "For free-text search, typos, and relevance ranking, use full-text search or a search engine, not LIKE '%word%'."
-        },
-        "tags": [
-          "full text search",
-          "elasticsearch",
-          "opensearch",
-          "meilisearch",
-          "pg_trgm"
-        ]
-      },
-      {
-        "id": "search-sync-index",
-        "priority": "must",
-        "title": {
-          "id": "Sinkronisasi index yang andal",
-          "en": "Reliable index synchronization"
-        },
-        "summary": {
-          "id": "Perbarui index lewat event (outbox/CDC), bukan dual write dari kode aplikasi.",
-          "en": "Update the index through events (outbox/CDC), not dual writes from app code."
-        },
-        "tags": [
-          "cdc",
-          "outbox",
-          "sync",
-          "indexing"
-        ]
-      },
-      {
-        "id": "search-permission-filter",
-        "priority": "must",
-        "title": {
-          "id": "Terapkan izin akses di hasil search",
-          "en": "Apply permissions to search results"
-        },
-        "summary": {
-          "id": "Hasil search hanya boleh berisi dokumen yang memang boleh dilihat user.",
-          "en": "Search results may only contain documents the user is allowed to see."
-        },
-        "tags": [
-          "authorization",
-          "filter",
-          "tenant",
-          "data leak"
-        ]
-      },
-      {
-        "id": "search-zero-downtime-reindex",
-        "priority": "should",
-        "title": {
-          "id": "Reindex tanpa downtime dengan alias",
-          "en": "Zero-downtime reindex with aliases"
-        },
-        "summary": {
-          "id": "Bangun index baru di samping index lama, lalu pindahkan alias setelah selesai.",
-          "en": "Build the new index next to the old one, then switch the alias when done."
-        },
-        "tags": [
-          "reindex",
-          "alias",
-          "mapping",
-          "zero downtime"
-        ]
-      },
-      {
-        "id": "search-debounce",
-        "priority": "should",
-        "title": {
-          "id": "Debounce dan batasi query autocomplete",
-          "en": "Debounce and limit autocomplete queries"
-        },
-        "summary": {
-          "id": "Tunggu user berhenti mengetik sebentar (sekitar 200–300 ms) sebelum mengirim query.",
-          "en": "Wait for a short typing pause (around 200–300 ms) before sending a query."
-        },
-        "tags": [
-          "debounce",
-          "autocomplete",
-          "frontend"
-        ]
-      },
-      {
-        "id": "search-guard-heavy-queries",
-        "priority": "nice",
-        "title": {
-          "id": "Lindungi dari query yang terlalu berat",
-          "en": "Guard against overly heavy queries"
-        },
-        "summary": {
-          "id": "Batasi ukuran halaman, kedalaman pagination, wildcard di depan, dan agregasi besar.",
-          "en": "Cap page size, pagination depth, leading wildcards, and large aggregations."
-        },
-        "tags": [
-          "performance",
-          "pagination",
-          "timeout",
-          "aggregation"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "data-pipeline",
-    "code": "DA",
-    "name": {
-      "id": "Data Pipeline & Analytics",
-      "en": "Data Pipeline & Analytics"
-    },
-    "description": {
-      "id": "Memindahkan data dari sistem operasional ke analytics secara andal, bisa diulang, terjaga kualitasnya, dan aman untuk data pribadi.",
-      "en": "Moving data from operational systems to analytics reliably, repeatably, with quality checks, and safely for personal data."
-    },
-    "file": "dataPipeline",
-    "practices": [
-      {
-        "id": "da-separate-workloads",
-        "priority": "must",
-        "title": {
-          "id": "Pisahkan analytics dari database aplikasi",
-          "en": "Keep analytics off the application database"
-        },
-        "summary": {
-          "id": "Query laporan berat dijalankan di warehouse atau replica khusus, bukan di database production.",
-          "en": "Run heavy reporting queries in a warehouse or dedicated replica, not the production database."
-        },
-        "tags": [
-          "oltp",
-          "olap",
-          "warehouse",
-          "cdc"
-        ]
-      },
-      {
-        "id": "da-idempotent-jobs",
-        "priority": "must",
-        "title": {
-          "id": "Job data yang bisa diulang dengan aman",
-          "en": "Re-runnable, idempotent data jobs"
-        },
-        "summary": {
-          "id": "Menjalankan ulang job untuk periode yang sama harus menghasilkan data yang sama, tanpa dobel.",
-          "en": "Re-running a job for the same period must produce the same data, without duplicates."
-        },
-        "tags": [
+          "dedupe",
           "idempotent",
-          "backfill",
-          "partition",
-          "merge"
+          "duplicate"
         ]
       },
       {
-        "id": "da-data-contracts",
-        "priority": "should",
-        "title": {
-          "id": "Kontrak data dengan tim sumber",
-          "en": "Data contracts with source teams"
-        },
-        "summary": {
-          "id": "Sepakati skema, arti kolom, dan aturan perubahan untuk data yang dipakai analytics.",
-          "en": "Agree on schemas, column meanings, and change rules for data consumed by analytics."
-        },
-        "tags": [
-          "data contract",
-          "schema",
-          "ownership",
-          "lineage"
-        ]
-      },
-      {
-        "id": "da-quality-tests",
-        "priority": "should",
-        "title": {
-          "id": "Uji kualitas data otomatis",
-          "en": "Automated data quality tests"
-        },
-        "summary": {
-          "id": "Cek keunikan, nilai kosong, rentang, relasi, dan kesegaran data setiap kali pipeline jalan.",
-          "en": "Check uniqueness, nulls, ranges, relationships, and freshness every time the pipeline runs."
-        },
-        "tags": [
-          "data quality",
-          "dbt",
-          "great expectations",
-          "freshness"
-        ]
-      },
-      {
-        "id": "da-event-time",
-        "priority": "should",
-        "title": {
-          "id": "Bedakan waktu kejadian dan waktu diproses",
-          "en": "Distinguish event time from processing time"
-        },
-        "summary": {
-          "id": "Simpan kapan event terjadi (event time) terpisah dari kapan event diterima, dan siapkan data yang terlambat datang.",
-          "en": "Store when an event happened (event time) separately from when it arrived, and plan for late data."
-        },
-        "tags": [
-          "event time",
-          "late data",
-          "streaming",
-          "utc"
-        ]
-      },
-      {
-        "id": "da-pii",
+        "id": "notif-preferences",
         "priority": "must",
         "title": {
-          "id": "Lindungi data pribadi di warehouse",
-          "en": "Protect personal data in the warehouse"
+          "id": "Preferensi dan unsubscribe per kanal",
+          "en": "Per-channel preferences and unsubscribe"
         },
         "summary": {
-          "id": "Bawa data pribadi seperlunya, samarkan (pseudonymize) identitas, dan batasi akses per kolom.",
-          "en": "Bring only the personal data you need, pseudonymize identities, and restrict access per column."
+          "id": "User bisa memilih jenis dan kanal notifikasi, dan email marketing punya tautan unsubscribe satu klik.",
+          "en": "Users choose notification types and channels, and marketing email has one-click unsubscribe."
         },
         "tags": [
-          "pii",
-          "pseudonymization",
-          "column security",
-          "privacy"
+          "preferences",
+          "unsubscribe",
+          "consent",
+          "marketing"
+        ]
+      },
+      {
+        "id": "notif-email-auth",
+        "priority": "must",
+        "title": {
+          "id": "Konfigurasi SPF, DKIM, dan DMARC",
+          "en": "Configure SPF, DKIM, and DMARC"
+        },
+        "summary": {
+          "id": "Autentikasi domain pengirim supaya email tidak masuk spam dan domain tidak dipalsukan.",
+          "en": "Authenticate your sending domain so email avoids spam folders and cannot be spoofed."
+        },
+        "tags": [
+          "spf",
+          "dkim",
+          "dmarc",
+          "deliverability",
+          "email"
+        ]
+      },
+      {
+        "id": "notif-bounce-handling",
+        "priority": "should",
+        "title": {
+          "id": "Tangani bounce dan complaint",
+          "en": "Handle bounces and complaints"
+        },
+        "summary": {
+          "id": "Berhenti mengirim ke alamat yang bounce permanen atau menandai email sebagai spam.",
+          "en": "Stop sending to addresses that hard-bounce or mark your email as spam."
+        },
+        "tags": [
+          "bounce",
+          "complaint",
+          "reputation",
+          "suppression list"
+        ]
+      },
+      {
+        "id": "notif-rate-limit",
+        "priority": "should",
+        "title": {
+          "id": "Batasi jumlah notifikasi per user",
+          "en": "Limit notifications per user"
+        },
+        "summary": {
+          "id": "Gabungkan (digest) atau tunda notifikasi yang terlalu sering, dan hormati jam tenang.",
+          "en": "Batch (digest) or delay notifications that come too often, and respect quiet hours."
+        },
+        "tags": [
+          "rate limit",
+          "digest",
+          "quiet hours",
+          "push"
+        ]
+      },
+      {
+        "id": "notif-templates",
+        "priority": "nice",
+        "title": {
+          "id": "Template terpisah dari kode",
+          "en": "Templates separate from code"
+        },
+        "summary": {
+          "id": "Simpan template notifikasi per bahasa dengan variabel, dan bisa dipratinjau sebelum dikirim.",
+          "en": "Keep per-language notification templates with variables that can be previewed before sending."
+        },
+        "tags": [
+          "template",
+          "i18n",
+          "email design"
         ]
       }
     ]
@@ -3340,146 +3324,6 @@ export const moduleMetas: ModuleMeta[] = [
           "double entry",
           "accounting",
           "audit trail"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "notification",
-    "code": "NT",
-    "name": {
-      "id": "Notification",
-      "en": "Notifications"
-    },
-    "description": {
-      "id": "Mengirim email, push, dan SMS secara andal, tidak dobel, tidak masuk spam, dan menghormati preferensi user.",
-      "en": "Sending email, push, and SMS reliably, without duplicates or spam folders, and respecting user preferences."
-    },
-    "file": "notification",
-    "practices": [
-      {
-        "id": "notif-async",
-        "priority": "must",
-        "title": {
-          "id": "Kirim lewat queue, bukan di dalam request",
-          "en": "Send through a queue, not inside the request"
-        },
-        "summary": {
-          "id": "Request cukup mencatat \"perlu kirim notifikasi\"; worker yang benar-benar mengirim.",
-          "en": "The request only records \"a notification is needed\"; a worker does the actual sending."
-        },
-        "tags": [
-          "async",
-          "queue",
-          "email",
-          "sms"
-        ]
-      },
-      {
-        "id": "notif-dedupe",
-        "priority": "must",
-        "title": {
-          "id": "Cegah notifikasi dobel",
-          "en": "Prevent duplicate notifications"
-        },
-        "summary": {
-          "id": "Pakai kunci unik per notifikasi (misalnya order_id + tipe) supaya retry tidak mengirim dua kali.",
-          "en": "Use a unique key per notification (e.g. order_id + type) so retries never send twice."
-        },
-        "tags": [
-          "dedupe",
-          "idempotent",
-          "duplicate"
-        ]
-      },
-      {
-        "id": "notif-preferences",
-        "priority": "must",
-        "title": {
-          "id": "Preferensi dan unsubscribe per kanal",
-          "en": "Per-channel preferences and unsubscribe"
-        },
-        "summary": {
-          "id": "User bisa memilih jenis dan kanal notifikasi, dan email marketing punya tautan unsubscribe satu klik.",
-          "en": "Users choose notification types and channels, and marketing email has one-click unsubscribe."
-        },
-        "tags": [
-          "preferences",
-          "unsubscribe",
-          "consent",
-          "marketing"
-        ]
-      },
-      {
-        "id": "notif-email-auth",
-        "priority": "must",
-        "title": {
-          "id": "Konfigurasi SPF, DKIM, dan DMARC",
-          "en": "Configure SPF, DKIM, and DMARC"
-        },
-        "summary": {
-          "id": "Autentikasi domain pengirim supaya email tidak masuk spam dan domain tidak dipalsukan.",
-          "en": "Authenticate your sending domain so email avoids spam folders and cannot be spoofed."
-        },
-        "tags": [
-          "spf",
-          "dkim",
-          "dmarc",
-          "deliverability",
-          "email"
-        ]
-      },
-      {
-        "id": "notif-bounce-handling",
-        "priority": "should",
-        "title": {
-          "id": "Tangani bounce dan complaint",
-          "en": "Handle bounces and complaints"
-        },
-        "summary": {
-          "id": "Berhenti mengirim ke alamat yang bounce permanen atau menandai email sebagai spam.",
-          "en": "Stop sending to addresses that hard-bounce or mark your email as spam."
-        },
-        "tags": [
-          "bounce",
-          "complaint",
-          "reputation",
-          "suppression list"
-        ]
-      },
-      {
-        "id": "notif-rate-limit",
-        "priority": "should",
-        "title": {
-          "id": "Batasi jumlah notifikasi per user",
-          "en": "Limit notifications per user"
-        },
-        "summary": {
-          "id": "Gabungkan (digest) atau tunda notifikasi yang terlalu sering, dan hormati jam tenang.",
-          "en": "Batch (digest) or delay notifications that come too often, and respect quiet hours."
-        },
-        "tags": [
-          "rate limit",
-          "digest",
-          "quiet hours",
-          "push"
-        ]
-      },
-      {
-        "id": "notif-templates",
-        "priority": "nice",
-        "title": {
-          "id": "Template terpisah dari kode",
-          "en": "Templates separate from code"
-        },
-        "summary": {
-          "id": "Simpan template notifikasi per bahasa dengan variabel, dan bisa dipratinjau sebelum dikirim.",
-          "en": "Keep per-language notification templates with variables that can be previewed before sending."
-        },
-        "tags": [
-          "template",
-          "i18n",
-          "email design"
         ]
       }
     ]
@@ -3639,6 +3483,129 @@ export const moduleMetas: ModuleMeta[] = [
           "tracing",
           "feedback",
           "cost tracking"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data-pipeline",
+    "code": "DA",
+    "name": {
+      "id": "Data Pipeline & Analytics",
+      "en": "Data Pipeline & Analytics"
+    },
+    "description": {
+      "id": "Memindahkan data dari sistem operasional ke analytics secara andal, bisa diulang, terjaga kualitasnya, dan aman untuk data pribadi.",
+      "en": "Moving data from operational systems to analytics reliably, repeatably, with quality checks, and safely for personal data."
+    },
+    "file": "dataPipeline",
+    "practices": [
+      {
+        "id": "da-separate-workloads",
+        "priority": "must",
+        "title": {
+          "id": "Pisahkan analytics dari database aplikasi",
+          "en": "Keep analytics off the application database"
+        },
+        "summary": {
+          "id": "Query laporan berat dijalankan di warehouse atau replica khusus, bukan di database production.",
+          "en": "Run heavy reporting queries in a warehouse or dedicated replica, not the production database."
+        },
+        "tags": [
+          "oltp",
+          "olap",
+          "warehouse",
+          "cdc"
+        ]
+      },
+      {
+        "id": "da-idempotent-jobs",
+        "priority": "must",
+        "title": {
+          "id": "Job data yang bisa diulang dengan aman",
+          "en": "Re-runnable, idempotent data jobs"
+        },
+        "summary": {
+          "id": "Menjalankan ulang job untuk periode yang sama harus menghasilkan data yang sama, tanpa dobel.",
+          "en": "Re-running a job for the same period must produce the same data, without duplicates."
+        },
+        "tags": [
+          "idempotent",
+          "backfill",
+          "partition",
+          "merge"
+        ]
+      },
+      {
+        "id": "da-data-contracts",
+        "priority": "should",
+        "title": {
+          "id": "Kontrak data dengan tim sumber",
+          "en": "Data contracts with source teams"
+        },
+        "summary": {
+          "id": "Sepakati skema, arti kolom, dan aturan perubahan untuk data yang dipakai analytics.",
+          "en": "Agree on schemas, column meanings, and change rules for data consumed by analytics."
+        },
+        "tags": [
+          "data contract",
+          "schema",
+          "ownership",
+          "lineage"
+        ]
+      },
+      {
+        "id": "da-quality-tests",
+        "priority": "should",
+        "title": {
+          "id": "Uji kualitas data otomatis",
+          "en": "Automated data quality tests"
+        },
+        "summary": {
+          "id": "Cek keunikan, nilai kosong, rentang, relasi, dan kesegaran data setiap kali pipeline jalan.",
+          "en": "Check uniqueness, nulls, ranges, relationships, and freshness every time the pipeline runs."
+        },
+        "tags": [
+          "data quality",
+          "dbt",
+          "great expectations",
+          "freshness"
+        ]
+      },
+      {
+        "id": "da-event-time",
+        "priority": "should",
+        "title": {
+          "id": "Bedakan waktu kejadian dan waktu diproses",
+          "en": "Distinguish event time from processing time"
+        },
+        "summary": {
+          "id": "Simpan kapan event terjadi (event time) terpisah dari kapan event diterima, dan siapkan data yang terlambat datang.",
+          "en": "Store when an event happened (event time) separately from when it arrived, and plan for late data."
+        },
+        "tags": [
+          "event time",
+          "late data",
+          "streaming",
+          "utc"
+        ]
+      },
+      {
+        "id": "da-pii",
+        "priority": "must",
+        "title": {
+          "id": "Lindungi data pribadi di warehouse",
+          "en": "Protect personal data in the warehouse"
+        },
+        "summary": {
+          "id": "Bawa data pribadi seperlunya, samarkan (pseudonymize) identitas, dan batasi akses per kolom.",
+          "en": "Bring only the personal data you need, pseudonymize identities, and restrict access per column."
+        },
+        "tags": [
+          "pii",
+          "pseudonymization",
+          "column security",
+          "privacy"
         ]
       }
     ]
@@ -4158,277 +4125,283 @@ export const moduleMetas: ModuleMeta[] = [
     ]
   },
   {
-    "id": "privacy",
-    "code": "PV",
+    "id": "observability",
+    "code": "OB",
     "name": {
-      "id": "Privacy & Perlindungan Data",
-      "en": "Privacy & Data Protection"
+      "id": "Observability",
+      "en": "Observability"
     },
     "description": {
-      "id": "Mengelola data pribadi sesuai UU PDP (UU 27/2022) dan GDPR: kumpulkan seperlunya, lindungi, dan hormati hak pemilik data.",
-      "en": "Handling personal data under laws like Indonesia's PDP Law and GDPR: collect only what you need, protect it, and honor data subject rights."
+      "id": "Log, metrik, dan tracing supaya tim bisa tahu apa yang terjadi di production dan menemukan penyebab masalah dengan cepat.",
+      "en": "Logs, metrics, and traces so the team knows what happens in production and finds root causes fast."
     },
-    "file": "privacy",
+    "file": "observability",
     "practices": [
       {
-        "id": "priv-minimization",
+        "id": "obs-structured-logging",
         "priority": "must",
         "title": {
-          "id": "Minimalisasi data",
-          "en": "Data minimization"
+          "id": "Structured logging",
+          "en": "Structured logging"
         },
         "summary": {
-          "id": "Kumpulkan dan simpan hanya data yang benar-benar dibutuhkan untuk tujuan yang jelas.",
-          "en": "Collect and keep only the data you truly need for a clear purpose."
+          "id": "Tulis log dalam format JSON dengan field yang konsisten, bukan kalimat bebas.",
+          "en": "Write logs as JSON with consistent fields, not free-form sentences."
         },
         "tags": [
-          "minimization",
+          "logging",
+          "json",
+          "structured",
+          "log level"
+        ]
+      },
+      {
+        "id": "obs-correlation-id",
+        "priority": "must",
+        "title": {
+          "id": "Correlation / trace ID di setiap request",
+          "en": "Correlation / trace ID on every request"
+        },
+        "summary": {
+          "id": "Buat ID unik per request dan teruskan ke semua service, log, dan respons error.",
+          "en": "Create a unique ID per request and pass it to every service, log line, and error response."
+        },
+        "tags": [
+          "trace id",
+          "correlation id",
+          "traceparent",
+          "w3c"
+        ]
+      },
+      {
+        "id": "obs-no-secrets-in-logs",
+        "priority": "must",
+        "title": {
+          "id": "Jangan log secret dan data pribadi",
+          "en": "Don't log secrets or personal data"
+        },
+        "summary": {
+          "id": "Password, token, nomor kartu, dan data pribadi harus disamarkan sebelum ditulis ke log.",
+          "en": "Passwords, tokens, card numbers, and personal data must be masked before logging."
+        },
+        "tags": [
           "pii",
-          "uu pdp",
-          "gdpr"
+          "redaction",
+          "secret",
+          "privacy"
         ]
       },
       {
-        "id": "priv-classification",
-        "priority": "should",
-        "title": {
-          "id": "Klasifikasi data",
-          "en": "Data classification"
-        },
-        "summary": {
-          "id": "Beri label tiap data: publik, internal, rahasia, atau sangat sensitif, lalu terapkan kontrol sesuai labelnya.",
-          "en": "Label data as public, internal, confidential, or highly sensitive, and apply controls accordingly."
-        },
-        "tags": [
-          "classification",
-          "sensitive data",
-          "data catalog"
-        ]
-      },
-      {
-        "id": "priv-retention",
+        "id": "obs-red-use-metrics",
         "priority": "must",
         "title": {
-          "id": "Kebijakan retensi dan penghapusan",
-          "en": "Retention and deletion policy"
+          "id": "Metrik RED dan USE",
+          "en": "RED and USE metrics"
         },
         "summary": {
-          "id": "Tentukan berapa lama setiap jenis data disimpan, lalu hapus atau anonimkan secara otomatis.",
-          "en": "Define how long each data type is kept, then delete or anonymize it automatically."
+          "id": "Untuk service: Rate, Errors, Duration. Untuk resource: Utilization, Saturation, Errors.",
+          "en": "For services: Rate, Errors, Duration. For resources: Utilization, Saturation, Errors."
         },
         "tags": [
-          "retention",
-          "deletion",
-          "anonymization"
+          "metrics",
+          "red",
+          "use",
+          "prometheus",
+          "percentile"
         ]
       },
       {
-        "id": "priv-subject-rights",
-        "priority": "must",
-        "title": {
-          "id": "Dukung hak pemilik data",
-          "en": "Support data subject rights"
-        },
-        "summary": {
-          "id": "User bisa meminta salinan datanya, memperbaikinya, dan meminta datanya dihapus.",
-          "en": "Users can request a copy of their data, correct it, and ask for deletion."
-        },
-        "tags": [
-          "data subject rights",
-          "right to erasure",
-          "export",
-          "dsar"
-        ]
-      },
-      {
-        "id": "priv-mask-nonprod",
-        "priority": "must",
-        "title": {
-          "id": "Masking data di environment non-production",
-          "en": "Mask data in non-production environments"
-        },
-        "summary": {
-          "id": "Jangan salin data production apa adanya ke staging, development, atau laptop.",
-          "en": "Don't copy production data as-is to staging, development, or laptops."
-        },
-        "tags": [
-          "masking",
-          "staging",
-          "synthetic data",
-          "anonymization"
-        ]
-      },
-      {
-        "id": "priv-consent",
+        "id": "obs-tracing",
         "priority": "should",
         "title": {
-          "id": "Consent yang jelas dan tercatat",
-          "en": "Clear, recorded consent"
+          "id": "Distributed tracing",
+          "en": "Distributed tracing"
         },
         "summary": {
-          "id": "Minta persetujuan untuk tujuan spesifik, simpan buktinya, dan izinkan user menariknya kapan saja.",
-          "en": "Ask consent for specific purposes, keep proof, and let users withdraw it at any time."
+          "id": "Lacak satu request yang melewati banyak service untuk melihat di mana waktu habis.",
+          "en": "Follow one request across many services to see where time is spent."
         },
         "tags": [
-          "consent",
-          "cookie",
-          "marketing",
-          "audit"
+          "tracing",
+          "opentelemetry",
+          "jaeger",
+          "span",
+          "sampling"
         ]
       },
       {
-        "id": "priv-breach-response",
+        "id": "obs-symptom-alerts",
         "priority": "should",
         "title": {
-          "id": "Rencana respons kebocoran data",
-          "en": "Data breach response plan"
+          "id": "Alert berdasarkan gejala yang dirasakan user",
+          "en": "Alert on user-facing symptoms"
         },
         "summary": {
-          "id": "Siapkan prosedur untuk mendeteksi, menahan, menyelidiki, dan melaporkan kebocoran sesuai tenggat hukum.",
-          "en": "Prepare procedures to detect, contain, investigate, and report breaches within legal deadlines."
+          "id": "Alert untuk error rate dan latency yang melanggar SLO, bukan untuk setiap CPU yang sempat 80%.",
+          "en": "Alert on error rates and latency that breach SLOs, not on every CPU spike to 80%."
         },
         "tags": [
-          "breach",
-          "incident response",
-          "notification",
-          "uu pdp"
+          "alerting",
+          "slo",
+          "burn rate",
+          "runbook",
+          "on-call"
+        ]
+      },
+      {
+        "id": "obs-dashboards",
+        "priority": "nice",
+        "title": {
+          "id": "Dashboard per service",
+          "en": "A dashboard per service"
+        },
+        "summary": {
+          "id": "Setiap service punya dashboard standar: trafik, error, latency, saturasi, dan dependency.",
+          "en": "Each service has a standard dashboard: traffic, errors, latency, saturation, and dependencies."
+        },
+        "tags": [
+          "dashboard",
+          "grafana",
+          "deploy annotation"
         ]
       }
     ]
   },
   {
-    "id": "testing",
-    "code": "TS",
+    "id": "incident-management",
+    "code": "IM",
     "name": {
-      "id": "Testing & Quality",
-      "en": "Testing & Quality"
+      "id": "Incident Management & On-call",
+      "en": "Incident Management & On-call"
     },
     "description": {
-      "id": "Strategi test yang memberi rasa aman saat deploy, tanpa membuat pipeline lambat dan rapuh.",
-      "en": "A test strategy that makes deploys feel safe without making the pipeline slow and flaky."
+      "id": "Menangani gangguan production dengan tenang dan terstruktur: siapa melakukan apa, bagaimana berkomunikasi, dan bagaimana belajar darinya.",
+      "en": "Handling production incidents calmly and in a structured way: who does what, how to communicate, and how to learn from them."
     },
-    "file": "testing",
+    "file": "incidentManagement",
     "practices": [
       {
-        "id": "test-pyramid",
-        "priority": "should",
-        "title": {
-          "id": "Ikuti piramida test",
-          "en": "Follow the test pyramid"
-        },
-        "summary": {
-          "id": "Banyak unit test, integration test secukupnya, dan E2E hanya untuk alur paling kritis.",
-          "en": "Many unit tests, enough integration tests, and E2E only for the most critical flows."
-        },
-        "tags": [
-          "test pyramid",
-          "unit",
-          "integration",
-          "e2e"
-        ]
-      },
-      {
-        "id": "test-real-db",
-        "priority": "should",
-        "title": {
-          "id": "Integration test dengan database asli",
-          "en": "Integration tests with a real database"
-        },
-        "summary": {
-          "id": "Jalankan test terhadap engine database yang sama dengan production (misalnya lewat Testcontainers).",
-          "en": "Run tests against the same database engine as production (e.g. via Testcontainers)."
-        },
-        "tags": [
-          "testcontainers",
-          "integration test",
-          "database"
-        ]
-      },
-      {
-        "id": "test-failure-paths",
+        "id": "im-severity-levels",
         "priority": "must",
         "title": {
-          "id": "Test skenario gagal, bukan hanya skenario sukses",
-          "en": "Test failure paths, not just happy paths"
+          "id": "Definisikan level severity",
+          "en": "Define severity levels"
         },
         "summary": {
-          "id": "Uji timeout, input tidak valid, izin ditolak, pesan dobel, dan dependency yang mati.",
-          "en": "Test timeouts, invalid input, denied permissions, duplicate messages, and dead dependencies."
+          "id": "Tetapkan kriteria SEV1–SEV3 yang jelas, beserta siapa yang dilibatkan dan seberapa cepat harus direspons.",
+          "en": "Set clear SEV1–SEV3 criteria, with who gets involved and how fast they must respond."
         },
         "tags": [
-          "negative test",
-          "edge case",
-          "fault injection",
-          "idor"
+          "severity",
+          "sev1",
+          "triage",
+          "escalation"
         ]
       },
       {
-        "id": "test-contract",
-        "priority": "nice",
-        "title": {
-          "id": "Contract test antar service",
-          "en": "Contract tests between services"
-        },
-        "summary": {
-          "id": "Pastikan perubahan di provider tidak merusak consumer, tanpa harus menjalankan seluruh sistem.",
-          "en": "Make sure provider changes do not break consumers without running the whole system."
-        },
-        "tags": [
-          "contract test",
-          "pact",
-          "microservices"
-        ]
-      },
-      {
-        "id": "test-migrations",
+        "id": "im-roles",
         "priority": "should",
         "title": {
-          "id": "Test migrasi database",
-          "en": "Test database migrations"
+          "id": "Bagi peran saat insiden",
+          "en": "Assign roles during incidents"
         },
         "summary": {
-          "id": "Jalankan migrasi naik (dan turun, kalau ada) di CI terhadap salinan skema yang realistis.",
-          "en": "Run migrations up (and down, if supported) in CI against a realistic schema copy."
+          "id": "Pisahkan incident commander, pemegang komunikasi, dan engineer yang memperbaiki.",
+          "en": "Separate the incident commander, the communications lead, and the engineers fixing it."
         },
         "tags": [
-          "migration",
-          "ci",
-          "schema"
+          "incident commander",
+          "roles",
+          "communication"
         ]
       },
       {
-        "id": "test-quality-gate",
+        "id": "im-mitigate-first",
         "priority": "must",
         "title": {
-          "id": "Quality gate di CI",
-          "en": "A quality gate in CI"
+          "id": "Pulihkan dulu, cari akar masalah kemudian",
+          "en": "Mitigate first, find root cause later"
         },
         "summary": {
-          "id": "Lint, typecheck, test, dan security scan wajib lulus sebelum merge.",
-          "en": "Lint, typecheck, tests, and security scans must pass before merging."
+          "id": "Prioritaskan langkah tercepat yang mengembalikan layanan: rollback, matikan feature flag, atau tambah kapasitas.",
+          "en": "Prioritize the fastest way to restore service: rollback, flip a feature flag, or add capacity."
         },
         "tags": [
-          "ci",
-          "quality gate",
-          "lint",
-          "branch protection"
+          "mitigation",
+          "rollback",
+          "kill switch",
+          "mttr"
         ]
       },
       {
-        "id": "test-flaky",
+        "id": "im-runbooks",
         "priority": "should",
         "title": {
-          "id": "Tangani flaky test dengan serius",
-          "en": "Treat flaky tests seriously"
+          "id": "Runbook untuk setiap alert",
+          "en": "A runbook for every alert"
         },
         "summary": {
-          "id": "Test yang kadang lulus kadang gagal harus segera diperbaiki atau dikarantina.",
-          "en": "Tests that pass and fail randomly must be fixed or quarantined quickly."
+          "id": "Setiap alert menautkan dokumen singkat: artinya apa, cara cek, dan langkah perbaikan.",
+          "en": "Every alert links a short doc: what it means, how to check, and how to fix it."
         },
         "tags": [
-          "flaky",
-          "reliability",
-          "ci"
+          "runbook",
+          "on-call",
+          "alerting",
+          "automation"
+        ]
+      },
+      {
+        "id": "im-status-communication",
+        "priority": "should",
+        "title": {
+          "id": "Komunikasi status yang jujur dan rutin",
+          "en": "Honest, regular status communication"
+        },
+        "summary": {
+          "id": "Umumkan gangguan di status page, beri update berkala walaupun belum ada kabar baru.",
+          "en": "Announce incidents on a status page and post regular updates even when nothing has changed."
+        },
+        "tags": [
+          "status page",
+          "communication",
+          "customer trust"
+        ]
+      },
+      {
+        "id": "im-healthy-oncall",
+        "priority": "should",
+        "title": {
+          "id": "Rotasi on-call yang sehat",
+          "en": "A healthy on-call rotation"
+        },
+        "summary": {
+          "id": "Rotasi adil, ada cadangan, alert berisik dikurangi, dan beban on-call diakui (kompensasi atau libur pengganti).",
+          "en": "Fair rotations, a backup person, fewer noisy alerts, and recognized on-call load (pay or time off)."
+        },
+        "tags": [
+          "on-call",
+          "burnout",
+          "rotation",
+          "alert fatigue"
+        ]
+      },
+      {
+        "id": "im-postmortem-actions",
+        "priority": "must",
+        "title": {
+          "id": "Postmortem dengan action item yang dilacak",
+          "en": "Postmortems with tracked action items"
+        },
+        "summary": {
+          "id": "Setiap insiden SEV1/SEV2 menghasilkan postmortem tanpa menyalahkan, dengan tindakan perbaikan yang punya pemilik dan tenggat.",
+          "en": "Every SEV1/SEV2 gets a blameless postmortem with fixes that have owners and deadlines."
+        },
+        "tags": [
+          "postmortem",
+          "blameless",
+          "action items",
+          "learning"
         ]
       }
     ]
@@ -4566,6 +4539,143 @@ export const moduleMetas: ModuleMeta[] = [
           "unit economics",
           "cost per user",
           "design review"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "testing",
+    "code": "TS",
+    "name": {
+      "id": "Testing & Quality",
+      "en": "Testing & Quality"
+    },
+    "description": {
+      "id": "Strategi test yang memberi rasa aman saat deploy, tanpa membuat pipeline lambat dan rapuh.",
+      "en": "A test strategy that makes deploys feel safe without making the pipeline slow and flaky."
+    },
+    "file": "testing",
+    "practices": [
+      {
+        "id": "test-pyramid",
+        "priority": "should",
+        "title": {
+          "id": "Ikuti piramida test",
+          "en": "Follow the test pyramid"
+        },
+        "summary": {
+          "id": "Banyak unit test, integration test secukupnya, dan E2E hanya untuk alur paling kritis.",
+          "en": "Many unit tests, enough integration tests, and E2E only for the most critical flows."
+        },
+        "tags": [
+          "test pyramid",
+          "unit",
+          "integration",
+          "e2e"
+        ]
+      },
+      {
+        "id": "test-real-db",
+        "priority": "should",
+        "title": {
+          "id": "Integration test dengan database asli",
+          "en": "Integration tests with a real database"
+        },
+        "summary": {
+          "id": "Jalankan test terhadap engine database yang sama dengan production (misalnya lewat Testcontainers).",
+          "en": "Run tests against the same database engine as production (e.g. via Testcontainers)."
+        },
+        "tags": [
+          "testcontainers",
+          "integration test",
+          "database"
+        ]
+      },
+      {
+        "id": "test-failure-paths",
+        "priority": "must",
+        "title": {
+          "id": "Test skenario gagal, bukan hanya skenario sukses",
+          "en": "Test failure paths, not just happy paths"
+        },
+        "summary": {
+          "id": "Uji timeout, input tidak valid, izin ditolak, pesan dobel, dan dependency yang mati.",
+          "en": "Test timeouts, invalid input, denied permissions, duplicate messages, and dead dependencies."
+        },
+        "tags": [
+          "negative test",
+          "edge case",
+          "fault injection",
+          "idor"
+        ]
+      },
+      {
+        "id": "test-contract",
+        "priority": "nice",
+        "title": {
+          "id": "Contract test antar service",
+          "en": "Contract tests between services"
+        },
+        "summary": {
+          "id": "Pastikan perubahan di provider tidak merusak consumer, tanpa harus menjalankan seluruh sistem.",
+          "en": "Make sure provider changes do not break consumers without running the whole system."
+        },
+        "tags": [
+          "contract test",
+          "pact",
+          "microservices"
+        ]
+      },
+      {
+        "id": "test-migrations",
+        "priority": "should",
+        "title": {
+          "id": "Test migrasi database",
+          "en": "Test database migrations"
+        },
+        "summary": {
+          "id": "Jalankan migrasi naik (dan turun, kalau ada) di CI terhadap salinan skema yang realistis.",
+          "en": "Run migrations up (and down, if supported) in CI against a realistic schema copy."
+        },
+        "tags": [
+          "migration",
+          "ci",
+          "schema"
+        ]
+      },
+      {
+        "id": "test-quality-gate",
+        "priority": "must",
+        "title": {
+          "id": "Quality gate di CI",
+          "en": "A quality gate in CI"
+        },
+        "summary": {
+          "id": "Lint, typecheck, test, dan security scan wajib lulus sebelum merge.",
+          "en": "Lint, typecheck, tests, and security scans must pass before merging."
+        },
+        "tags": [
+          "ci",
+          "quality gate",
+          "lint",
+          "branch protection"
+        ]
+      },
+      {
+        "id": "test-flaky",
+        "priority": "should",
+        "title": {
+          "id": "Tangani flaky test dengan serius",
+          "en": "Treat flaky tests seriously"
+        },
+        "summary": {
+          "id": "Test yang kadang lulus kadang gagal harus segera diperbaiki atau dikarantina.",
+          "en": "Tests that pass and fail randomly must be fixed or quarantined quickly."
+        },
+        "tags": [
+          "flaky",
+          "reliability",
+          "ci"
         ]
       }
     ]

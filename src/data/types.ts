@@ -84,6 +84,13 @@ export interface Module {
  */
 export type PracticeMeta = Pick<Practice, 'id' | 'priority' | 'title' | 'summary' | 'tags'>;
 
+/** Kelompok modul untuk navigasi (sidebar, sheet mobile, halaman Home). Sumber: src/data/order.json. */
+export interface ModuleGroup {
+  id: string;
+  name: L;
+  moduleIds: string[];
+}
+
 export interface ModuleMeta {
   id: string;
   code: string;

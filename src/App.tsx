@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { findMeta, moduleMetas as modules } from './data';
+import { findMeta, moduleMetas as modules, moduleSections } from './data';
 import type { Lang } from './data/types';
 import { LangProvider, useLang } from './i18n/LangContext';
 import { useProgress } from './lib/progress';
@@ -106,12 +106,12 @@ function Shell({ route }: { route: Route }) {
 
       <div className="layout">
         <aside className="sidebar">
-          <ModuleList modules={modules} progress={progress} activeId={moduleId} />
+          <ModuleList sections={moduleSections} progress={progress} activeId={moduleId} />
         </aside>
 
         <main id="main" className="main" tabIndex={-1}>
           {route.view === 'home' ? (
-            <HomeView modules={modules} progress={progress} />
+            <HomeView modules={modules} sections={moduleSections} progress={progress} />
           ) : (
             <ModuleView key={moduleId} meta={currentModule} progress={progress} focusPracticeId={practiceId} />
           )}
@@ -148,7 +148,7 @@ function Shell({ route }: { route: Route }) {
             <Icon name="x" />
           </button>
         </div>
-        <ModuleList modules={modules} progress={progress} activeId={moduleId} onNavigate={() => setSheetOpen(false)} />
+        <ModuleList sections={moduleSections} progress={progress} activeId={moduleId} onNavigate={() => setSheetOpen(false)} />
       </Dialog>
 
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} modules={modules} />

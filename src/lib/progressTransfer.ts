@@ -1,9 +1,13 @@
 import type { ProgressMap } from '../data/types';
+import { sanitizeNotes, type NotesMap } from './notes';
 import { sanitize } from './progress';
 
-/** Format file cadangan progres. Naikkan FORMAT_VERSION kalau strukturnya berubah. */
+/**
+ * Format file cadangan progres. Naikkan FORMAT_VERSION kalau strukturnya berubah.
+ * v2: tambah `notes` (opsional). File v1 tetap bisa dibaca karena `notes` boleh tidak ada.
+ */
 export const FORMAT_APP = 'kanongrid';
-export const FORMAT_VERSION = 1;
+export const FORMAT_VERSION = 2;
 /** File progres normal hanya beberapa KB; batasi supaya file asing yang besar tidak dibaca. */
 export const MAX_FILE_BYTES = 1024 * 1024;
 
@@ -12,14 +16,17 @@ export interface ProgressFile {
   version: number;
   exportedAt: string;
   progress: ProgressMap;
+  /** Sejak v2. Catatan/bukti per item. */
+  notes?: NotesMap;
 }
 
-export function serializeProgress(progress: ProgressMap, now: Date = new Date()): string {
+export function serializeProgress(progress: ProgressMap, now: Date = new Date(), notes: NotesMap = {}): string {
   const file: ProgressFile = {
     app: FORMAT_APP,
     version: FORMAT_VERSION,
     exportedAt: now.toISOString(),
     progress: sanitize(progress),
+    notes: sanitizeNotes(notes),
   };
   return JSON.stringify(file, null, 2) + '\n';
 }
@@ -31,7 +38,12 @@ export function progressFilename(now: Date = new Date()): string {
 export type ParseError = 'too-large' | 'invalid-json' | 'wrong-format' | 'newer-version' | 'empty';
 
 export type ParseResult =
-  | { ok: true; progress: ProgressMap; done: number; na: number; ignored: number; exportedAt?: string }
+  | {
+      ok: true;
+      progress: ProgressMap;
+      /** undefined kalau file tidak punya `notes` (v1 atau balasan AI tanpa catatan): catatan lokal jangan disentuh. */
+      notes?: NotesMap;
+      done: number; na: number; ignored: number; exportedAt?: string }
   | { ok: false; error: ParseError };
 
 /**
@@ -51,23 +63,30 @@ export function parseProgressFile(text: string, knownIds: ReadonlySet<string>): 
 
   const all = sanitize(obj.progress);
   const progress: ProgressMap = {};
-  let ignored = 0;
+  /** ID tidak dikenal dihitung sekali walau muncul di progres dan catatan. */
+  const unknown = new Set<string>();
   for (const [id, status] of Object.entries(all)) {
     if (knownIds.has(id)) progress[id] = status;
-    else ignored++;
+    else unknown.add(id);
+  }
+  const notes: NotesMap = {};
+  for (const [id, note] of Object.entries(sanitizeNotes(obj.notes))) {
+    if (knownIds.has(id)) notes[id] = note;
+    else unknown.add(id);
   }
 
   const values = Object.values(progress);
   // Tidak ada satu pun item yang cocok dengan konten sekarang: tolak, supaya "Ganti semua"
   // tidak bisa menghapus progres user dengan isi kosong.
-  if (values.length === 0) return { ok: false, error: 'empty' };
+  if (values.length === 0 && Object.keys(notes).length === 0) return { ok: false, error: 'empty' };
 
   return {
     ok: true,
     progress,
+    notes: obj.notes === undefined ? undefined : notes,
+    ignored: unknown.size,
     done: values.filter((s) => s === 'done').length,
     na: values.filter((s) => s === 'na').length,
-    ignored,
     exportedAt: typeof obj.exportedAt === 'string' ? obj.exportedAt : undefined,
   };
 }
@@ -126,6 +145,6 @@ export type ImportMode = 'merge' | 'replace';
  * merge: progres sekarang tetap ada, dan status dari file menimpa item yang sama.
  * replace: progres sekarang dibuang dan diganti isi file.
  */
-export function applyImport(current: ProgressMap, incoming: ProgressMap, mode: ImportMode): ProgressMap {
+export function applyImport<T>(current: Record<string, T>, incoming: Record<string, T>, mode: ImportMode): Record<string, T> {
   return mode === 'replace' ? { ...incoming } : { ...current, ...incoming };
 }

@@ -3,6 +3,7 @@ import { getLoadedModule, loadModule } from '../data';
 import type { Module, ModuleMeta, Priority, ProgressMap } from '../data/types';
 import { useLang } from '../i18n/LangContext';
 import type { UIKey } from '../i18n/ui';
+import { useNotes } from '../lib/notes';
 import { moduleStats, resetModule } from '../lib/progress';
 import { toHash } from '../lib/router';
 import { Diagram } from './Diagram';
@@ -64,6 +65,7 @@ interface Props {
 export function ModuleView({ meta, progress, focusPracticeId }: Props) {
   const { lang, t, tx } = useLang();
   const [filter, setFilter] = useState<Filter>('all');
+  const notes = useNotes();
   const { state, retry } = useModuleDetail(meta);
   const module = state.status === 'ready' ? state.module : undefined;
 
@@ -96,7 +98,8 @@ export function ModuleView({ meta, progress, focusPracticeId }: Props) {
   }
 
   const s = moduleStats(meta, progress);
-  const hasProgress = s.done > 0 || s.na > 0;
+  const hasNotes = meta.practices.some((p) => notes[p.id]);
+  const hasProgress = s.done > 0 || s.na > 0 || hasNotes;
 
   return (
     <div className="module">
@@ -166,7 +169,14 @@ export function ModuleView({ meta, progress, focusPracticeId }: Props) {
           ) : (
             <div className="practice-list">
               {visible.map((p) => (
-                <PracticeCard key={p.id} module={module} practice={p} status={progress[p.id]} focused={p.id === focusPracticeId} />
+                <PracticeCard
+                  key={p.id}
+                  module={module}
+                  practice={p}
+                  status={progress[p.id]}
+                  note={notes[p.id]}
+                  focused={p.id === focusPracticeId}
+                />
               ))}
             </div>
           )}
@@ -179,7 +189,7 @@ export function ModuleView({ meta, progress, focusPracticeId }: Props) {
             type="button"
             className="btn-ghost btn-sm"
             onClick={() => {
-              if (window.confirm(t('module.resetConfirm'))) resetModule(meta);
+              if (window.confirm(t(hasNotes ? 'module.resetConfirmNotes' : 'module.resetConfirm'))) resetModule(meta);
             }}
           >
             <Icon name="reset" size={15} /> {t('module.reset')}

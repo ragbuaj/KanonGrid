@@ -296,6 +296,22 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--border-
 .list-num, .list-avoid, .list-refs { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
 .list-avoid li::marker { color: var(--danger-text); }
 .list-refs a { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Catatan/bukti per item */
+.meta-note { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-text); }
+.practice-note { display: grid; gap: 8px; }
+.note-toggle { justify-self: start; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.note-panel { display: grid; gap: 6px; }
+.note-panel[hidden] { display: none; }
+.note-panel .label { margin-bottom: 0; }
+.note-input {
+  width: 100%; min-height: 72px; resize: vertical; font: inherit; font-size: 15px; line-height: 1.45;
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; background: var(--surface); color: var(--text);
+}
+.note-input:focus-visible { outline: none; border-color: var(--accent); box-shadow: var(--focus); }
+.note-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 12px; color: var(--text-3); }
+.note-count { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.note-error { font-size: 13px; color: var(--danger-text); }
 .practice-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border-top: 1px dashed var(--border); padding-top: 12px; }
 .tags { display: flex; gap: 6px; flex-wrap: wrap; }
 .tag { font-size: 12px; color: var(--text-2); border: 1px solid var(--border); border-radius: 6px; padding: 1px 8px; font-family: var(--mono); }

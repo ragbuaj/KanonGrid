@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { Priority, PracticeStatus, ProgressMap } from '../data/types';
+import { clearNotes } from './notes';
 
 /** Cukup id dan prioritas, jadi bisa dipakai untuk ringkasan modul maupun modul lengkap. */
 export interface StatsSource {
@@ -69,6 +70,8 @@ export function resetModule(mod: StatsSource) {
   const next = { ...read() };
   mod.practices.forEach((p) => delete next[p.id]);
   write(next);
+  // Catatan biasanya bukti untuk centang yang baru dihapus, jadi ikut dibersihkan.
+  clearNotes(mod.practices.map((p) => p.id));
 }
 
 function subscribe(cb: () => void) {

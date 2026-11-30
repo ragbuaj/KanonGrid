@@ -5,6 +5,7 @@ import { useLang } from '../i18n/LangContext';
 import { copyText, downloadText } from '../lib/clipboard';
 import { agentFilename, toAgentPrompt } from '../lib/exportAgent';
 import { toMarkdown } from '../lib/exportMarkdown';
+import { useNotes } from '../lib/notes';
 import { Dialog } from './Dialog';
 import { Icon } from './Icon';
 import { ProgressBackup } from './ProgressBackup';
@@ -21,6 +22,7 @@ type Format = 'checklist' | 'agent';
 
 export function ExportDialog({ open, onClose, modules, currentModule, progress }: Props) {
   const { lang, t } = useLang();
+  const notes = useNotes();
   const [scope, setScope] = useState<'module' | 'all'>(currentModule ? 'module' : 'all');
   const [format, setFormat] = useState<Format>('checklist');
   const [copied, setCopied] = useState(false);
@@ -65,11 +67,11 @@ export function ExportDialog({ open, onClose, modules, currentModule, progress }
   const loading = pending.length > 0 && !loadFailed;
 
   const text = useMemo(() => {
-    if (format === 'checklist') return toMarkdown(selected, progress, lang);
+    if (format === 'checklist') return toMarkdown(selected, progress, lang, notes);
     // Pakai detail modul kalau sudah ada, kalau belum cukup ringkasannya.
-    return toAgentPrompt(selected.map((m) => getLoadedModule(m.id) ?? m), progress, lang);
+    return toAgentPrompt(selected.map((m) => getLoadedModule(m.id) ?? m), progress, lang, new Date(), notes);
     // loadedTick sengaja jadi dependensi: berubah saat modul selesai dimuat.
-  },[format, selected, progress, lang, loadedTick]);
+  },[format, selected, progress, notes, lang, loadedTick]);
 
   const scopeName = scope === 'module' && currentModule ? currentModule.id : 'all';
   const filename = format === 'agent' ? agentFilename(scopeName, lang) : `kanongrid-${scopeName}-${lang}.md`;
@@ -131,7 +133,7 @@ export function ExportDialog({ open, onClose, modules, currentModule, progress }
         </button>
       </div>
 
-      <ProgressBackup modules={modules} progress={progress} />
+      <ProgressBackup modules={modules} progress={progress} notes={notes} />
     </Dialog>
   );
 }

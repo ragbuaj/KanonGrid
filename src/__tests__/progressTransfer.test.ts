@@ -14,12 +14,17 @@ describe('serializeProgress', () => {
   it('menulis format yang bisa dibaca ulang', () => {
     const text = serializeProgress({ a: 'done', b: 'na' }, NOW);
     const parsed = JSON.parse(text);
-    expect(parsed).toEqual({ app: 'kanongrid', version: 1, exportedAt: '2026-11-30T10:00:00.000Z', progress: { a: 'done', b: 'na' } });
+    expect(parsed).toEqual({ app: 'kanongrid', version: 2, exportedAt: '2026-11-30T10:00:00.000Z', progress: { a: 'done', b: 'na' }, notes: {} });
   });
 
   it('membuang status yang tidak valid sebelum disimpan', () => {
     const parsed = JSON.parse(serializeProgress({ a: 'done', b: 'oops' as never }, NOW));
     expect(parsed.progress).toEqual({ a: 'done' });
+  });
+
+  it('menulis catatan yang sudah dirapikan', () => {
+    const parsed = JSON.parse(serializeProgress({ a: 'done' }, NOW, { a: '  src/a.ts:1 ', b: '   ' }));
+    expect(parsed.notes).toEqual({ a: 'src/a.ts:1' });
   });
 
   it('nama file memakai tanggal', () => {
@@ -30,13 +35,43 @@ describe('serializeProgress', () => {
 describe('parseProgressFile', () => {
   it('ekspor lalu impor menghasilkan progres yang sama', () => {
     const r = parseProgressFile(serializeProgress({ a: 'done', b: 'na' }, NOW), known);
-    expect(r).toEqual({ ok: true, progress: { a: 'done', b: 'na' }, done: 1, na: 1, ignored: 0, exportedAt: '2026-11-30T10:00:00.000Z' });
+    expect(r).toEqual({ ok: true, progress: { a: 'done', b: 'na' }, notes: {}, done: 1, na: 1, ignored: 0, exportedAt: '2026-11-30T10:00:00.000Z' });
   });
 
   it('mengabaikan ID yang tidak dikenal dan melaporkan jumlahnya', () => {
     const text = JSON.stringify({ app: 'kanongrid', version: 1, progress: { a: 'done', zzz: 'done', yyy: 'na' } });
     const r = parseProgressFile(text, known);
     expect(r).toMatchObject({ ok: true, progress: { a: 'done' }, done: 1, na: 0, ignored: 2 });
+  });
+
+  it('ekspor lalu impor membawa catatan', () => {
+    const r = parseProgressFile(serializeProgress({ a: 'done' }, NOW, { a: 'src/a.ts:1', c: 'PR #12' }), known);
+    expect(r).toMatchObject({ ok: true, progress: { a: 'done' }, notes: { a: 'src/a.ts:1', c: 'PR #12' } });
+  });
+
+  it('file v1 (tanpa catatan) tetap bisa diimpor', () => {
+    const text = JSON.stringify({ app: 'kanongrid', version: 1, exportedAt: '2026-01-01T00:00:00.000Z', progress: { a: 'done' } });
+    const r = parseProgressFile(text, known);
+    expect(r).toMatchObject({ ok: true, progress: { a: 'done' }, done: 1 });
+    // Tanpa field `notes`, catatan lokal tidak boleh ikut terhapus saat "Ganti semua".
+    expect(r.ok && r.notes).toBeUndefined();
+  });
+
+  it('catatan untuk ID tidak dikenal diabaikan dan ikut dihitung', () => {
+    const text = JSON.stringify({ app: 'kanongrid', version: 2, progress: { a: 'done', old: 'done' }, notes: { a: 'ok', old: 'x', gone: 'y' } });
+    expect(parseProgressFile(text, known)).toMatchObject({ ok: true, notes: { a: 'ok' }, ignored: 2 });
+  });
+
+  it('catatan dirapikan saat dibaca (panjang, spasi, bukan string)', () => {
+    const text = JSON.stringify({ app: 'kanongrid', version: 2, progress: { a: 'done' }, notes: { a: '  ' + 'z'.repeat(900), b: 7, c: '   ' } });
+    const r = parseProgressFile(text, known);
+    expect(r.ok && r.notes?.a).toHaveLength(500);
+    expect(r.ok && Object.keys(r.notes ?? {})).toEqual(['a']);
+  });
+
+  it('file yang hanya berisi catatan tetap diterima', () => {
+    const text = JSON.stringify({ app: 'kanongrid', version: 2, progress: {}, notes: { b: 'belum, lihat issue #3' } });
+    expect(parseProgressFile(text, known)).toMatchObject({ ok: true, progress: {}, notes: { b: 'belum, lihat issue #3' }, done: 0, na: 0 });
   });
 
   it('menolak JSON rusak', () => {
@@ -85,6 +120,12 @@ describe('applyImport', () => {
 
   it('replace: progres lama diganti seluruhnya', () => {
     expect(applyImport(current, { c: 'done' }, 'replace')).toEqual({ c: 'done' });
+  });
+
+  it('berlaku sama untuk catatan', () => {
+    const notes = { a: 'lama', b: 'tetap' };
+    expect(applyImport(notes, { a: 'baru', c: 'tambah' }, 'merge')).toEqual({ a: 'baru', b: 'tetap', c: 'tambah' });
+    expect(applyImport(notes, { c: 'tambah' }, 'replace')).toEqual({ c: 'tambah' });
   });
 
   it('tidak mengubah objek aslinya', () => {

@@ -3,6 +3,7 @@ import type { ModuleMeta, ProgressMap } from '../data/types';
 import { useLang } from '../i18n/LangContext';
 import type { UIKey } from '../i18n/ui';
 import { downloadText } from '../lib/clipboard';
+import { getNotes, replaceNotes, type NotesMap } from '../lib/notes';
 import { getProgress, replaceProgress } from '../lib/progress';
 import {
   applyImport,
@@ -24,7 +25,7 @@ type Status =
   | { kind: 'done'; count: number };
 
 /** Ekspor progres ke file .json dan impor kembali (di browser atau perangkat lain). */
-export function ProgressBackup({ modules, progress }: { modules: ModuleMeta[]; progress: ProgressMap }) {
+export function ProgressBackup({ modules, progress, notes }: { modules: ModuleMeta[]; progress: ProgressMap; notes: NotesMap }) {
   const { lang, t } = useLang();
   const fileRef = useRef<HTMLInputElement>(null);
   const importBtnRef = useRef<HTMLButtonElement>(null);
@@ -37,9 +38,10 @@ export function ProgressBackup({ modules, progress }: { modules: ModuleMeta[]; p
 
   const knownIds = useMemo(() => new Set(modules.flatMap((m) => m.practices.map((p) => p.id))), [modules]);
   const currentCount = Object.keys(progress).length;
+  const currentNotes = Object.keys(notes).length;
 
   const onExport = () => {
-    downloadText(progressFilename(), serializeProgress(progress), 'application/json;charset=utf-8');
+    downloadText(progressFilename(), serializeProgress(progress, new Date(), notes), 'application/json;charset=utf-8');
   };
 
   const onFile = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -75,10 +77,22 @@ export function ProgressBackup({ modules, progress }: { modules: ModuleMeta[]; p
 
   const onApply = (mode: ImportMode) => {
     if (status.kind !== 'pending') return;
-    if (mode === 'replace' && currentCount > 0 && !window.confirm(t('backup.replaceConfirm', { n: currentCount }))) return;
+    const incomingNotes = status.data.notes;
+    // File tanpa `notes` (v1, atau balasan AI tanpa catatan) tidak mengganti catatan lokal.
+    const replacesNotes = mode === 'replace' && incomingNotes !== undefined && currentNotes > 0;
+    if (mode === 'replace' && (currentCount > 0 || replacesNotes)) {
+      const msg = replacesNotes
+        ? t('backup.replaceConfirmNotes', { n: currentCount, m: currentNotes })
+        : t('backup.replaceConfirm', { n: currentCount });
+      if (!window.confirm(msg)) return;
+    }
     // Baca progres terbaru langsung dari penyimpanan, bukan dari props yang mungkin sudah usang.
-    const persisted = replaceProgress(applyImport(getProgress(), status.data.progress, mode));
-    setStatus(persisted ? { kind: 'done', count: Object.keys(status.data.progress).length } : { kind: 'error', key: 'backup.error.save' });
+    // Catatan diperlakukan sama: merge menimpa item yang sama, replace mengganti semuanya.
+    const savedProgress = replaceProgress(applyImport(getProgress(), status.data.progress, mode));
+    const savedNotes = incomingNotes ? replaceNotes(applyImport(getNotes(), incomingNotes, mode)) : true;
+    const persisted = savedProgress && savedNotes;
+    const count = new Set([...Object.keys(status.data.progress), ...Object.keys(incomingNotes ?? {})]).size;
+    setStatus(persisted ? { kind: 'done', count } : { kind: 'error', key: 'backup.error.save' });
     if (persisted) setPasteText('');
     focusImport();
   };
@@ -127,7 +141,7 @@ export function ProgressBackup({ modules, progress }: { modules: ModuleMeta[]; p
               // Teks berubah: hasil "Periksa" sebelumnya sudah tidak berlaku.
               if (status.kind === 'pending' || status.kind === 'error') setStatus({ kind: 'idle' });
             }}
-            placeholder={'{ "app": "kanongrid", "version": 1, "progress": { … } }'}
+            placeholder={'{ "app": "kanongrid", "version": 2, "progress": { … }, "notes": { … } }'}
           />
           <div className="dialog-actions">
             <button type="button" className="btn" disabled={!pasteText.trim()} onClick={onPasteRead}>
@@ -144,6 +158,9 @@ export function ProgressBackup({ modules, progress }: { modules: ModuleMeta[]; p
         {status.kind === 'pending' && (
           <div className="backup-review">
             <p>{t('backup.summary', { done: status.data.done, na: status.data.na })}</p>
+            {status.data.notes && Object.keys(status.data.notes).length > 0 && (
+              <p className="muted small">{t('backup.notes', { n: Object.keys(status.data.notes).length })}</p>
+            )}
             {status.data.ignored > 0 && <p className="muted small">{t('backup.ignored', { n: status.data.ignored })}</p>}
             {exportedAt && <p className="muted small">{t('backup.exportedAt', { date: exportedAt })}</p>}
             <p className="muted small">{t('backup.mergeHint')}</p>

@@ -21,6 +21,7 @@ KanonGrid groups system design best practices into modules so they are easy to f
 | 🔎 | Pencarian lintas bahasa di judul, ringkasan, dan tag (`/` atau `Ctrl+K`) | Cross-language search over titles, summaries, and tags (`/` or `Ctrl+K`) |
 | ⚡ | Detail modul dimuat saat dibuka, jadi halaman awal tetap ringan | Module details load on demand, keeping the first load light |
 | ✅ | Checklist dengan status selesai / N/A, progres tersimpan di browser | Checklist with done / N/A states, progress saved in the browser |
+| 📝 | Catatan/bukti per item (mis. `src/auth/hash.go:42` atau link PR), ikut di cadangan, ekspor Markdown, dan prompt AI | Per-item notes/evidence (e.g. `src/auth/hash.go:42` or a PR link), carried in backups, Markdown export, and the AI prompt |
 | 📤 | Ekspor checklist ke Markdown untuk PR, Jira, atau design review | Export checklists to Markdown for PRs, Jira, or design reviews |
 | 🤖 | Ekspor **Untuk AI**: prompt untuk Claude Code, Codex, Cursor, atau ChatGPT yang mengecek repo kamu, lalu balasan JSON-nya bisa ditempel balik sebagai progres | **For AI** export: a prompt for Claude Code, Codex, Cursor, or ChatGPT that audits your repo; paste its JSON reply back in as progress |
 | 📱 | Responsive, dengan bottom navigation dan bottom sheet di mobile | Responsive, with bottom navigation and bottom sheets on mobile |
@@ -51,12 +52,12 @@ KanonGrid groups system design best practices into modules so they are easy to f
    ```
 
    Di ChatGPT atau chat lain, cukup salin prompt-nya lalu tempel bersama kode yang relevan.
-3. Agen membalas dengan tabel bukti (`path/file:baris`) dan blok JSON progres. Kalau agennya bisa menulis file, JSON itu juga disimpan sebagai `kanongrid-progress.json`.
-4. Kembali ke KanonGrid → **Ekspor** → **Tempel dari AI** (atau **Impor file**) → **Gabungkan**.
+3. Agen membalas dengan tabel bukti (`path/file:baris`) dan blok JSON progres. Bukti atau alasan N/A tiap item ikut ditulis di `notes`. Kalau agennya bisa menulis file, JSON itu juga disimpan sebagai `kanongrid-progress.json`.
+4. Kembali ke KanonGrid → **Ekspor** → **Tempel dari AI** (atau **Impor file**) → **Gabungkan**. Buktinya muncul sebagai **Catatan** di tiap item, dan catatan yang sudah ada ikut dikirim sebagai konteks di prompt berikutnya.
 
 Prompt hanya berisi checklist, tidak ada data dari repo kamu yang dikirim ke KanonGrid. Semuanya tetap di browser.
 
-_EN: Export → **For AI** gives a prompt any coding agent can run against your repo. It replies with evidence and a progress JSON you paste back via **Paste from AI**._
+_EN: Export → **For AI** gives a prompt any coding agent can run against your repo. It replies with evidence and a progress JSON you paste back via **Paste from AI**. The evidence lands in each item's **Note**, and existing notes are sent as context in the next prompt._
 
 ## Menjalankan secara lokal / Running locally
 

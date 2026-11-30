@@ -7,15 +7,18 @@ import { toHash } from '../lib/router';
 import { CodeBlock } from './CodeBlock';
 import { Diagram } from './Diagram';
 import { Icon } from './Icon';
+import { PracticeNote } from './PracticeNote';
 
 interface Props {
   module: Module;
   practice: Practice;
   status?: PracticeStatus;
+  /** Catatan/bukti user untuk item ini. */
+  note?: string;
   focused?: boolean;
 }
 
-export function PracticeCard({ module, practice, status, focused }: Props) {
+export function PracticeCard({ module, practice, status, note = '', focused }: Props) {
   const { lang, t, tx, tl } = useLang();
   const [open, setOpen] = useState(!!focused);
   const [linkCopied, setLinkCopied] = useState(false);
@@ -64,6 +67,11 @@ export function PracticeCard({ module, practice, status, focused }: Props) {
             <span className={`badge prio-${practice.priority}`}>{t(`priority.${practice.priority}`)}</span>
             {na && <span className="badge badge-na">{t('practice.naBadge')}</span>}
             {practice.diagram && <span className="meta-hint">{t('practice.hasDiagram')}</span>}
+            {note && (
+              <span className="meta-hint meta-note">
+                <Icon name="note" size={13} /> {t('note.has')}
+              </span>
+            )}
           </span>
           <span className="practice-summary">{tx(practice.summary)}</span>
           <span className="sr-only">{open ? t('practice.collapse') : t('practice.expand')}</span>
@@ -153,6 +161,8 @@ export function PracticeCard({ module, practice, status, focused }: Props) {
                 </ul>
               </section>
             )}
+
+            <PracticeNote practiceId={practice.id} note={note} />
 
             <div className="practice-foot">
               <div className="tags">
